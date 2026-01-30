@@ -18,8 +18,7 @@ import com.android.wallpaper.base.GLRenderScene;
 import com.android.wallpaper.fall.MathUtils;
 import com.android.wallpaper.util.GLUtil;
 import com.android.wallpaper.util.TextureUtil;
-// 替换为你的项目实际包名
-import com.your.package.name.R;
+import com.android.wallpaper.R;
 
 import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.opengles.GL10;

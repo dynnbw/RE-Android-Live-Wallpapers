@@ -52,12 +52,17 @@ public class GLUtil {
      * 转换错误码为可读字符串
      */
     private static String getErrorString(int error) {
-        return switch (error) {
-            case GLES20.GL_INVALID_ENUM -> "GL_INVALID_ENUM";
-            case GLES20.GL_INVALID_VALUE -> "GL_INVALID_VALUE";
-            case GLES20.GL_INVALID_OPERATION -> "GL_INVALID_OPERATION";
-            case GLES20.GL_OUT_OF_MEMORY -> "GL_OUT_OF_MEMORY";
-            default -> "UNKNOWN_ERROR(" + error + ")";
-        };
+        switch (error) {
+            case GLES20.GL_INVALID_ENUM:
+                return "GL_INVALID_ENUM";
+            case GLES20.GL_INVALID_VALUE:
+                return "GL_INVALID_VALUE";
+            case GLES20.GL_INVALID_OPERATION:
+                return "GL_INVALID_OPERATION";
+            case GLES20.GL_OUT_OF_MEMORY:
+                return "GL_OUT_OF_MEMORY";
+            default:
+                return "UNKNOWN_ERROR(" + error + ")";
+        }
     }
 }
