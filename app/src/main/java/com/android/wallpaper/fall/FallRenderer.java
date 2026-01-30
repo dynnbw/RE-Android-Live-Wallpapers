@@ -2,17 +2,17 @@ package com.android.wallpaper.fall;
 
 import android.content.Context;
 import android.opengl.GLES20;
+import android.opengl.GLSurfaceView;
 import android.opengl.Matrix;
 import android.util.Log;
 
 import com.android.wallpaper.base.GLRenderScene;
 import com.android.wallpaper.util.GLUtil;
 import com.android.wallpaper.util.TextureUtil;
-
-// 修复：替换为你项目的实际包名（必须和build.gradle中applicationId一致）
-// 例如：如果你的build.gradle中applicationId是"com.android.wallpaper"，则导入这个包的R
 import com.android.wallpaper.R;
 
+import javax.microedition.khronos.egl.EGLConfig;
+import javax.microedition.khronos.opengles.GL10;
 import java.nio.FloatBuffer;
 import java.nio.ShortBuffer;
 

@@ -239,6 +239,7 @@ public class GrassRenderer extends GLRenderScene {
         u = rx0 * q[0] + ry1 * q[1];
         q = g2[b11];
         v = rx1 * q[0] + ry1 * q[1];
+        b = MathUtils.lerp(u, v, sx);
         b = MathUtils.lerp(a, b, sy);
 
         return 1.5f * b;

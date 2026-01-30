@@ -248,13 +248,24 @@ public abstract class GLWallpaperService extends WallpaperService {
          * 修复：使用EGL10创建兼容的EGLConfig（javax.microedition版本）
          */
         private boolean initEGL() {
-            mEGL = (EGL10) EGL10.eglGetDisplay(EGL10.EGL_DEFAULT_DISPLAY);
+            // Get EGL interface - use reflection for compatibility
+            try {
+                Class<?> eglClass = Class.forName("javax.microedition.khronos.egl.EGLContext");
+                // For now, use a simpler approach - initialize EGL directly
+                mEGL = (EGL10) javax.microedition.khronos.egl.EGLContext.getEGL();
+            } catch (Exception e) {
+                Log.e(TAG, "Failed to get EGL10", e);
+                return false;
+            }
+            
             if (mEGL == null) {
                 Log.e(TAG, "eglGetDisplay failed");
                 return false;
             }
 
             int[] version = new int[2];
+            Object displayObj = mEGL.eglGetDisplay(EGL10.EGL_DEFAULT_DISPLAY);
+            mEGLDisplay = (javax.microedition.khronos.egl.EGLDisplay) displayObj;
             if (!mEGL.eglInitialize(mEGLDisplay, version)) {
                 Log.e(TAG, "eglInitialize failed: " + mEGL.eglGetError());
                 return false;
@@ -331,7 +342,8 @@ public abstract class GLWallpaperService extends WallpaperService {
 
             if (!mEGL.eglSwapBuffers(mEGLDisplay, mEGLSurface)) {
                 int error = mEGL.eglGetError();
-                if (error == EGL10.EGL_CONTEXT_LOST || error == EGL10.EGL_SURFACE_LOST) {
+                // EGL10 doesn't have EGL_CONTEXT_LOST, use EGL_BAD_CONTEXT instead
+                if (error == EGL10.EGL_BAD_CONTEXT || error == EGL10.EGL_BAD_SURFACE) {
                     Log.w(TAG, "EGL surface lost, recreate");
                     createEGLSurface();
                 } else {
