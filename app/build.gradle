@@ -4,6 +4,7 @@ plugins {
 
 android {
     compileSdk 33
+    namespace "com.android.wallpaper"
 
     defaultConfig {
         applicationId "com.android.wallpaper"
