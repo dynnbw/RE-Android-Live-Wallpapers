@@ -2,4 +2,10 @@
 <resources>
     <string name="app_name">AndroidLiveWallpapers</string>
     <string name="wallpaper_name">Simple Live Wallpaper</string>
+    <string name="wallpaper_grass">"天空草地"</string>
+    <string name="wallpaper_grass_author">"Google"</string>
+    <string name="wallpaper_grass_desc">"一片片草叶在白天或夜晚的天空下轻轻摇曳。"</string>
+    <string name="wallpaper_fall">"水面落叶"</string>
+    <string name="wallpaper_fall_author">"Google"</string>
+    <string name="wallpaper_fall_desc">"秋叶飘零&lt;br&gt;落入下方微波荡漾的池塘：&lt;br&gt;流体背景风格"</string>
 </resources>
