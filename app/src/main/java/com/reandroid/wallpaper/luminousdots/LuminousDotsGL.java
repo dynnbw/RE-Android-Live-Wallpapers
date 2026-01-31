@@ -317,11 +317,11 @@ public class LuminousDotsGL extends GLESScene {
 
             // draw models
                 if (mMUpPattern != null) {
-                    mMUpPattern.draw(mIndicesBuffer, 0, mScale, System.currentTimeMillis(), 0.0f, 1.0f, mSpeed);
+                    mMUpPattern.draw(mIndicesBuffer, 0, mScale, System.currentTimeMillis(), 0.0f, 1.0f);
                     checkGLError("mMUpPattern.draw");
                 }
                 if (mMDownPattern != null) {
-                    mMDownPattern.draw(mIndicesBuffer, 0, mScale, System.currentTimeMillis(), 0.0f, 1.0f, mSpeed);
+                    mMDownPattern.draw(mIndicesBuffer, 0, mScale, System.currentTimeMillis(), 0.0f, 1.0f);
                     checkGLError("mMDownPattern.draw");
                 }
 
@@ -337,7 +337,7 @@ public class LuminousDotsGL extends GLESScene {
                     checkGLError("glBindTexture glow");
                 GLES20.glUniform1i(SmallGLUT.mObjTexLoc, 0);
                     checkGLError("glUniform1i glowTexLoc");
-                glow.draw(mIndicesBuffer, 0, mScale, System.currentTimeMillis(), 0.0f, 1.0f, mSpeed);
+                glow.draw(mIndicesBuffer, 0, mScale, System.currentTimeMillis(), 0.0f, 1.0f, 0);
                     checkGLError("glow.draw");
                 gi++;
             }
