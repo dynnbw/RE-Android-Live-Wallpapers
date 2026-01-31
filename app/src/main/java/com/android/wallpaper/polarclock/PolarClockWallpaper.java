@@ -1,582 +1,467 @@
-/*
- * Copyright (C) 2009 The Android Open Source Project
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *      http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 package com.android.wallpaper.polarclock;
 
-import android.service.wallpaper.WallpaperService;
-import android.graphics.Canvas;
-import android.graphics.Rect;
-import android.graphics.Paint;
-import android.graphics.Color;
-import android.graphics.RectF;
-import android.view.SurfaceHolder;
-import android.content.IntentFilter;
-import android.content.Intent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.res.XmlResourceParser;
-
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.RectF;
 import android.os.Handler;
-import android.os.SystemClock;
+import android.service.wallpaper.WallpaperService;
 import android.text.format.Time;
-import android.util.MathUtils;
 import android.util.Log;
-
+import android.view.SurfaceHolder;
+import androidx.core.view.ViewCompat;
+import com.android.wallpaper.R;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.TimeZone;
-import java.io.IOException;
-
 import org.xmlpull.v1.XmlPullParserException;
-import static org.xmlpull.v1.XmlPullParser.*;
 
-import com.android.wallpaper.R;
-
+/* loaded from: classes.dex */
 public class PolarClockWallpaper extends WallpaperService {
+    static final int BACKGROUND_COLOR = -1;
     private static final String LOG_TAG = "PolarClock";
-    
-    static final String SHARED_PREFS_NAME = "polar_clock_settings";
-
+    static final String PREF_PALETTE = "palette";
     static final String PREF_SHOW_SECONDS = "show_seconds";
     static final String PREF_VARIABLE_LINE_WIDTH = "variable_line_width";
-    static final String PREF_PALETTE = "palette";
-
-    static final int BACKGROUND_COLOR = 0xffffffff;
+    static final String SHARED_PREFS_NAME = "polar_clock_settings";
+    private IntentFilter mFilter;
+    private final Handler mHandler = new Handler();
 
     static abstract class ClockPalette {
+        public abstract int getBackgroundColor();
+
+        public abstract int getDayColor(float f);
+
+        public abstract int getHourColor(float f);
+
+        public abstract String getId();
+
+        public abstract int getMinuteColor(float f);
+
+        public abstract int getMonthColor(float f);
+
+        public abstract int getSecondColor(float f);
+
+        ClockPalette() {
+        }
+
         public static ClockPalette parseXmlPaletteTag(XmlResourceParser xrp) {
             String kind = xrp.getAttributeValue(null, "kind");
             if ("cycling".equals(kind)) {
                 return CyclingClockPalette.parseXmlPaletteTag(xrp);
-            } else {
-                return FixedClockPalette.parseXmlPaletteTag(xrp);
             }
+            return FixedClockPalette.parseXmlPaletteTag(xrp);
         }
-
-        public abstract int getBackgroundColor();
-
-        // forAngle should be on [0.0,1.0) but 1.0 must be tolerated
-        public abstract int getSecondColor(float forAngle);
-
-        public abstract int getMinuteColor(float forAngle);
-
-        public abstract int getHourColor(float forAngle);
-
-        public abstract int getDayColor(float forAngle);
-
-        public abstract int getMonthColor(float forAngle);
-
-        public abstract String getId();
-
     }
 
     static class FixedClockPalette extends ClockPalette {
-        protected String mId;
-        protected int mBackgroundColor;
-        protected int mSecondColor;
-        protected int mMinuteColor;
-        protected int mHourColor;
-        protected int mDayColor;
-        protected int mMonthColor;
-
         private static FixedClockPalette sFallbackPalette = null;
+        protected int mBackgroundColor;
+        protected int mDayColor;
+        protected int mHourColor;
+        protected String mId;
+        protected int mMinuteColor;
+        protected int mMonthColor;
+        protected int mSecondColor;
 
         public static FixedClockPalette getFallback() {
             if (sFallbackPalette == null) {
-                sFallbackPalette = new FixedClockPalette();
-                sFallbackPalette.mId = "default";
-                sFallbackPalette.mBackgroundColor = Color.WHITE;
-                sFallbackPalette.mSecondColor =
-                    sFallbackPalette.mMinuteColor =
-                    sFallbackPalette.mHourColor =
-                    sFallbackPalette.mDayColor =
-                    sFallbackPalette.mMonthColor =
-                    Color.BLACK;
+                FixedClockPalette fixedClockPalette = new FixedClockPalette();
+                sFallbackPalette = fixedClockPalette;
+                fixedClockPalette.mId = "default";
+                fixedClockPalette.mBackgroundColor = -1;
+                fixedClockPalette.mMonthColor = ViewCompat.MEASURED_STATE_MASK;
+                fixedClockPalette.mDayColor = ViewCompat.MEASURED_STATE_MASK;
+                fixedClockPalette.mHourColor = ViewCompat.MEASURED_STATE_MASK;
+                fixedClockPalette.mMinuteColor = ViewCompat.MEASURED_STATE_MASK;
+                fixedClockPalette.mSecondColor = ViewCompat.MEASURED_STATE_MASK;
             }
             return sFallbackPalette;
         }
 
-        private FixedClockPalette() { }
+        private FixedClockPalette() {
+        }
 
         public static ClockPalette parseXmlPaletteTag(XmlResourceParser xrp) {
-            final FixedClockPalette pal = new FixedClockPalette();
+            FixedClockPalette pal = new FixedClockPalette();
             pal.mId = xrp.getAttributeValue(null, "id");
-            String val;
-            if ((val = xrp.getAttributeValue(null, "background")) != null)
+            String val = xrp.getAttributeValue(null, "background");
+            if (val != null) {
                 pal.mBackgroundColor = Color.parseColor(val);
-            if ((val = xrp.getAttributeValue(null, "second")) != null)
-                pal.mSecondColor = Color.parseColor(val);
-            if ((val = xrp.getAttributeValue(null, "minute")) != null)
-                pal.mMinuteColor = Color.parseColor(val);
-            if ((val = xrp.getAttributeValue(null, "hour")) != null)
-                pal.mHourColor = Color.parseColor(val);
-            if ((val = xrp.getAttributeValue(null, "day")) != null)
-                pal.mDayColor = Color.parseColor(val);
-            if ((val = xrp.getAttributeValue(null, "month")) != null)
-                pal.mMonthColor = Color.parseColor(val);
-            return (pal.mId == null) ? null : pal;
+            }
+            String val2 = xrp.getAttributeValue(null, "second");
+            if (val2 != null) {
+                pal.mSecondColor = Color.parseColor(val2);
+            }
+            String val3 = xrp.getAttributeValue(null, "minute");
+            if (val3 != null) {
+                pal.mMinuteColor = Color.parseColor(val3);
+            }
+            String val4 = xrp.getAttributeValue(null, "hour");
+            if (val4 != null) {
+                pal.mHourColor = Color.parseColor(val4);
+            }
+            String val5 = xrp.getAttributeValue(null, "day");
+            if (val5 != null) {
+                pal.mDayColor = Color.parseColor(val5);
+            }
+            String val6 = xrp.getAttributeValue(null, "month");
+            if (val6 != null) {
+                pal.mMonthColor = Color.parseColor(val6);
+            }
+            if (pal.mId == null) {
+                return null;
+            }
+            return pal;
         }
 
-        @Override
+        @Override // com.android.wallpaper.polarclock.PolarClockWallpaper.ClockPalette
         public int getBackgroundColor() {
-            return mBackgroundColor;
+            return this.mBackgroundColor;
         }
 
-        @Override
+        @Override // com.android.wallpaper.polarclock.PolarClockWallpaper.ClockPalette
         public int getSecondColor(float forAngle) {
-            return mSecondColor;
+            return this.mSecondColor;
         }
 
-        @Override
+        @Override // com.android.wallpaper.polarclock.PolarClockWallpaper.ClockPalette
         public int getMinuteColor(float forAngle) {
-            return mMinuteColor;
+            return this.mMinuteColor;
         }
 
-        @Override
+        @Override // com.android.wallpaper.polarclock.PolarClockWallpaper.ClockPalette
         public int getHourColor(float forAngle) {
-            return mHourColor;
+            return this.mHourColor;
         }
 
-        @Override
+        @Override // com.android.wallpaper.polarclock.PolarClockWallpaper.ClockPalette
         public int getDayColor(float forAngle) {
-            return mDayColor;
+            return this.mDayColor;
         }
 
-        @Override
+        @Override // com.android.wallpaper.polarclock.PolarClockWallpaper.ClockPalette
         public int getMonthColor(float forAngle) {
-            return mMonthColor;
+            return this.mMonthColor;
         }
 
-        @Override
+        @Override // com.android.wallpaper.polarclock.PolarClockWallpaper.ClockPalette
         public String getId() {
-            return mId;
+            return this.mId;
         }
-
     }
 
     static class CyclingClockPalette extends ClockPalette {
-        protected String mId;
-        protected int mBackgroundColor;
-        protected float mSaturation;
-        protected float mBrightness;
-
         private static final int COLORS_CACHE_COUNT = 720;
-        private final int[] mColors = new int[COLORS_CACHE_COUNT];
-
         private static CyclingClockPalette sFallbackPalette = null;
+        protected int mBackgroundColor;
+        protected float mBrightness;
+        private final int[] mColors = new int[COLORS_CACHE_COUNT];
+        protected String mId;
+        protected float mSaturation;
 
         public static CyclingClockPalette getFallback() {
             if (sFallbackPalette == null) {
-                sFallbackPalette = new CyclingClockPalette();
-                sFallbackPalette.mId = "default_c";
-                sFallbackPalette.mBackgroundColor = Color.WHITE;
-                sFallbackPalette.mSaturation = 0.8f;
-                sFallbackPalette.mBrightness = 0.9f;
-                sFallbackPalette.computeIntermediateColors();
+                CyclingClockPalette cyclingClockPalette = new CyclingClockPalette();
+                sFallbackPalette = cyclingClockPalette;
+                cyclingClockPalette.mId = "default_c";
+                cyclingClockPalette.mBackgroundColor = -1;
+                cyclingClockPalette.mSaturation = 0.8f;
+                cyclingClockPalette.mBrightness = 0.9f;
+                cyclingClockPalette.computeIntermediateColors();
             }
             return sFallbackPalette;
         }
 
-        private CyclingClockPalette() { }
+        private CyclingClockPalette() {
+        }
 
         private void computeIntermediateColors() {
-            final int[] colors = mColors;
-            final int count = colors.length;
-            float invCount = 1.0f / (float) COLORS_CACHE_COUNT;
+            int[] colors = this.mColors;
+            int count = colors.length;
+            float[] hsb = new float[3];
             for (int i = 0; i < count; i++) {
-                colors[i] = Color.HSBtoColor(i * invCount, mSaturation, mBrightness);
+                hsb[0] = i * 0.0013888889f * 360.0f;
+                hsb[1] = this.mSaturation;
+                hsb[2] = this.mBrightness;
+                colors[i] = Color.HSVToColor(hsb);
             }
         }
 
         public static ClockPalette parseXmlPaletteTag(XmlResourceParser xrp) {
-            final CyclingClockPalette pal = new CyclingClockPalette();
+            CyclingClockPalette pal = new CyclingClockPalette();
             pal.mId = xrp.getAttributeValue(null, "id");
-            String val;
-            if ((val = xrp.getAttributeValue(null, "background")) != null)
+            String val = xrp.getAttributeValue(null, "background");
+            if (val != null) {
                 pal.mBackgroundColor = Color.parseColor(val);
-            if ((val = xrp.getAttributeValue(null, "saturation")) != null)
-                pal.mSaturation = Float.parseFloat(val);
-            if ((val = xrp.getAttributeValue(null, "brightness")) != null)
-                pal.mBrightness = Float.parseFloat(val);
+            }
+            String val2 = xrp.getAttributeValue(null, "saturation");
+            if (val2 != null) {
+                pal.mSaturation = Float.parseFloat(val2);
+            }
+            String val3 = xrp.getAttributeValue(null, "brightness");
+            if (val3 != null) {
+                pal.mBrightness = Float.parseFloat(val3);
+            }
             if (pal.mId == null) {
                 return null;
-            } else {
-                pal.computeIntermediateColors();
-                return pal;
             }
+            pal.computeIntermediateColors();
+            return pal;
         }
-        @Override
+
+        @Override // com.android.wallpaper.polarclock.PolarClockWallpaper.ClockPalette
         public int getBackgroundColor() {
-            return mBackgroundColor;
+            return this.mBackgroundColor;
         }
 
-        @Override
+        @Override // com.android.wallpaper.polarclock.PolarClockWallpaper.ClockPalette
         public int getSecondColor(float forAngle) {
-            if (forAngle >= 1.0f || forAngle < 0.0f) forAngle = 0.0f;
-            return mColors[((int) (forAngle * COLORS_CACHE_COUNT))];
+            if (forAngle >= 1.0f || forAngle < 0.0f) {
+                forAngle = 0.0f;
+            }
+            return this.mColors[(int) (720.0f * forAngle)];
         }
 
-        @Override
+        @Override // com.android.wallpaper.polarclock.PolarClockWallpaper.ClockPalette
         public int getMinuteColor(float forAngle) {
-            if (forAngle >= 1.0f || forAngle < 0.0f) forAngle = 0.0f;
-            return mColors[((int) (forAngle * COLORS_CACHE_COUNT))];
+            if (forAngle >= 1.0f || forAngle < 0.0f) {
+                forAngle = 0.0f;
+            }
+            return this.mColors[(int) (720.0f * forAngle)];
         }
 
-        @Override
+        @Override // com.android.wallpaper.polarclock.PolarClockWallpaper.ClockPalette
         public int getHourColor(float forAngle) {
-            if (forAngle >= 1.0f || forAngle < 0.0f) forAngle = 0.0f;
-            return mColors[((int) (forAngle * COLORS_CACHE_COUNT))];
+            if (forAngle >= 1.0f || forAngle < 0.0f) {
+                forAngle = 0.0f;
+            }
+            return this.mColors[(int) (720.0f * forAngle)];
         }
 
-        @Override
+        @Override // com.android.wallpaper.polarclock.PolarClockWallpaper.ClockPalette
         public int getDayColor(float forAngle) {
-            if (forAngle >= 1.0f || forAngle < 0.0f) forAngle = 0.0f;
-            return mColors[((int) (forAngle * COLORS_CACHE_COUNT))];
+            if (forAngle >= 1.0f || forAngle < 0.0f) {
+                forAngle = 0.0f;
+            }
+            return this.mColors[(int) (720.0f * forAngle)];
         }
 
-        @Override
+        @Override // com.android.wallpaper.polarclock.PolarClockWallpaper.ClockPalette
         public int getMonthColor(float forAngle) {
-            if (forAngle >= 1.0f || forAngle < 0.0f) forAngle = 0.0f;
-            return mColors[((int) (forAngle * COLORS_CACHE_COUNT))];
+            if (forAngle >= 1.0f || forAngle < 0.0f) {
+                forAngle = 0.0f;
+            }
+            return this.mColors[(int) (720.0f * forAngle)];
         }
 
-        @Override
+        @Override // com.android.wallpaper.polarclock.PolarClockWallpaper.ClockPalette
         public String getId() {
-            return mId;
+            return this.mId;
         }
     }
 
-    private final Handler mHandler = new Handler();
-
-    private IntentFilter mFilter;
-
-    @Override
+    @Override // android.service.wallpaper.WallpaperService, android.app.Service
     public void onCreate() {
         super.onCreate();
-
-        mFilter = new IntentFilter();
-        mFilter.addAction(Intent.ACTION_TIMEZONE_CHANGED);
+        IntentFilter intentFilter = new IntentFilter();
+        this.mFilter = intentFilter;
+        intentFilter.addAction("android.intent.action.TIMEZONE_CHANGED");
     }
 
-    @Override
+    @Override // android.service.wallpaper.WallpaperService, android.app.Service
     public void onDestroy() {
         super.onDestroy();
     }
 
-    public Engine onCreateEngine() {
+    @Override // android.service.wallpaper.WallpaperService
+    public WallpaperService.Engine onCreateEngine() {
         return new ClockEngine();
     }
 
-    class ClockEngine extends Engine implements SharedPreferences.OnSharedPreferenceChangeListener {
-        private static final float SMALL_RING_THICKNESS = 8.0f;
-        private static final float MEDIUM_RING_THICKNESS = 16.0f;
-        private static final float LARGE_RING_THICKNESS = 32.0f;
-
+    class ClockEngine extends WallpaperService.Engine implements SharedPreferences.OnSharedPreferenceChangeListener {
         private static final float DEFAULT_RING_THICKNESS = 24.0f;
-
-        private static final float SMALL_GAP = 14.0f;
         private static final float LARGE_GAP = 38.0f;
-
-        private final HashMap<String, ClockPalette> mPalettes = new HashMap<String, ClockPalette>();
+        private static final float LARGE_RING_THICKNESS = 32.0f;
+        private static final float MEDIUM_RING_THICKNESS = 16.0f;
+        private static final float SMALL_GAP = 14.0f;
+        private static final float SMALL_RING_THICKNESS = 8.0f;
+        private Time mCalendar;
+        private final Runnable mDrawClock;
+        private float mOffsetX;
+        private final Paint mPaint;
         private ClockPalette mPalette;
-
+        private final HashMap<String, ClockPalette> mPalettes;
         private SharedPreferences mPrefs;
+        private final RectF mRect;
         private boolean mShowSeconds;
         private boolean mVariableLineWidth;
-
-        private boolean mWatcherRegistered;
-        private Time mCalendar;
-
-        private final Paint mPaint = new Paint();
-        private final RectF mRect = new RectF();
-
-        private float mOffsetX;
-
-        private final BroadcastReceiver mWatcher = new BroadcastReceiver() {
-            public void onReceive(Context context, Intent intent) {
-                final String timeZone = intent.getStringExtra("time-zone");
-                mCalendar = new Time(TimeZone.getTimeZone(timeZone).getID());
-                drawFrame();
-            }
-        };
-
-        private final Runnable mDrawClock = new Runnable() {
-            public void run() {
-                drawFrame();
-            }
-        };
         private boolean mVisible;
+        private final BroadcastReceiver mWatcher;
+        private boolean mWatcherRegistered;
 
         ClockEngine() {
-            XmlResourceParser xrp = getResources().getXml(R.xml.polar_clock_palettes);
+            super();
+            this.mPalettes = new HashMap<>();
+            this.mPaint = new Paint();
+            this.mRect = new RectF();
+            this.mWatcher = new BroadcastReceiver() { // from class: com.android.wallpaper.polarclock.PolarClockWallpaper.ClockEngine.1
+                @Override // android.content.BroadcastReceiver
+                public void onReceive(Context context, Intent intent) {
+                    String timeZone = intent.getStringExtra("time-zone");
+                    ClockEngine.this.mCalendar = new Time(TimeZone.getTimeZone(timeZone).getID());
+                    ClockEngine.this.drawFrame();
+                }
+            };
+            this.mDrawClock = new Runnable() { // from class: com.android.wallpaper.polarclock.PolarClockWallpaper.ClockEngine.2
+                @Override // java.lang.Runnable
+                public void run() {
+                    ClockEngine.this.drawFrame();
+                }
+            };
+            XmlResourceParser xrp = PolarClockWallpaper.this.getResources().getXml(R.xml.polar_clock_palettes);
             try {
-                int what = xrp.getEventType();
-                while (what != END_DOCUMENT) {
-                    if (what == START_TAG) {
-                        if ("palette".equals(xrp.getName())) {
-                            ClockPalette pal = ClockPalette.parseXmlPaletteTag(xrp);
-                            if (pal.getId() != null) {
-                                mPalettes.put(pal.getId(), pal);
+                try {
+                    for (int what = xrp.getEventType(); what != 1; what = xrp.next()) {
+                        if (what == 2) {
+                            if (PolarClockWallpaper.PREF_PALETTE.equals(xrp.getName())) {
+                                ClockPalette pal = ClockPalette.parseXmlPaletteTag(xrp);
+                                if (pal.getId() != null) {
+                                    this.mPalettes.put(pal.getId(), pal);
+                                }
                             }
                         }
                     }
-                    what = xrp.next();
+                } catch (IOException e) {
+                    Log.e(PolarClockWallpaper.LOG_TAG, "An error occured during wallpaper configuration:", e);
+                } catch (XmlPullParserException e2) {
+                    Log.e(PolarClockWallpaper.LOG_TAG, "An error occured during wallpaper configuration:", e2);
                 }
-            } catch (IOException e) {
-                Log.e(LOG_TAG, "An error occured during wallpaper configuration:", e);
-            } catch (XmlPullParserException e) {
-                Log.e(LOG_TAG, "An error occured during wallpaper configuration:", e);
+                this.mPalette = CyclingClockPalette.getFallback();
             } finally {
                 xrp.close();
             }
-
-            mPalette = CyclingClockPalette.getFallback();
         }
 
-        @Override
+        @Override // android.service.wallpaper.WallpaperService.Engine
         public void onCreate(SurfaceHolder surfaceHolder) {
             super.onCreate(surfaceHolder);
-
-            mPrefs = PolarClockWallpaper.this.getSharedPreferences(SHARED_PREFS_NAME, 0);
-            mPrefs.registerOnSharedPreferenceChangeListener(this);
-
-            // load up user's settings
-            onSharedPreferenceChanged(mPrefs, null);
-
-            mCalendar = new Time();
-            mCalendar.setToNow();
-
-            final Paint paint = mPaint;
+            SharedPreferences sharedPreferences = PolarClockWallpaper.this.getSharedPreferences(PolarClockWallpaper.SHARED_PREFS_NAME, 0);
+            this.mPrefs = sharedPreferences;
+            sharedPreferences.registerOnSharedPreferenceChangeListener(this);
+            onSharedPreferenceChanged(this.mPrefs, null);
+            Time time = new Time();
+            this.mCalendar = time;
+            time.setToNow();
+            Paint paint = this.mPaint;
             paint.setAntiAlias(true);
             paint.setStrokeWidth(DEFAULT_RING_THICKNESS);
             paint.setStrokeCap(Paint.Cap.ROUND);
             paint.setStyle(Paint.Style.STROKE);
-
             if (isPreview()) {
-                mOffsetX = 0.5f;            
+                this.mOffsetX = 0.5f;
             }
         }
 
-        @Override
+        @Override // android.service.wallpaper.WallpaperService.Engine
         public void onDestroy() {
             super.onDestroy();
-            if (mWatcherRegistered) {
-                mWatcherRegistered = false;
-                unregisterReceiver(mWatcher);
+            if (this.mWatcherRegistered) {
+                this.mWatcherRegistered = false;
+                PolarClockWallpaper.this.unregisterReceiver(this.mWatcher);
             }
-            mHandler.removeCallbacks(mDrawClock);
+            PolarClockWallpaper.this.mHandler.removeCallbacks(this.mDrawClock);
         }
 
-        public void onSharedPreferenceChanged(SharedPreferences sharedPreferences,
-                String key) {
-
+        @Override // android.content.SharedPreferences.OnSharedPreferenceChangeListener
+        public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
             boolean changed = false;
-            if (key == null || PREF_SHOW_SECONDS.equals(key)) {
-                mShowSeconds = sharedPreferences.getBoolean(
-                    PREF_SHOW_SECONDS, true);
+            if (key == null || PolarClockWallpaper.PREF_SHOW_SECONDS.equals(key)) {
+                this.mShowSeconds = sharedPreferences.getBoolean(PolarClockWallpaper.PREF_SHOW_SECONDS, true);
                 changed = true;
             }
-            if (key == null || PREF_VARIABLE_LINE_WIDTH.equals(key)) {
-                mVariableLineWidth = sharedPreferences.getBoolean(
-                    PREF_VARIABLE_LINE_WIDTH, true);
+            if (key == null || PolarClockWallpaper.PREF_VARIABLE_LINE_WIDTH.equals(key)) {
+                this.mVariableLineWidth = sharedPreferences.getBoolean(PolarClockWallpaper.PREF_VARIABLE_LINE_WIDTH, true);
                 changed = true;
             }
-            if (key == null || PREF_PALETTE.equals(key)) {
-                String paletteId = sharedPreferences.getString(
-                    PREF_PALETTE, "");
-                ClockPalette pal = mPalettes.get(paletteId);
+            if (key == null || PolarClockWallpaper.PREF_PALETTE.equals(key)) {
+                String paletteId = sharedPreferences.getString(PolarClockWallpaper.PREF_PALETTE, "");
+                ClockPalette pal = this.mPalettes.get(paletteId);
                 if (pal != null) {
-                    mPalette = pal;
+                    this.mPalette = pal;
                     changed = true;
                 }
             }
-
-            if (mVisible && changed) {
+            if (this.mVisible && changed) {
                 drawFrame();
             }
         }
 
-        @Override
+        @Override // android.service.wallpaper.WallpaperService.Engine
         public void onVisibilityChanged(boolean visible) {
-            mVisible = visible;
+            this.mVisible = visible;
             if (visible) {
-                if (!mWatcherRegistered) {
-                    mWatcherRegistered = true;
-                    registerReceiver(mWatcher, mFilter, null, mHandler);
+                if (!this.mWatcherRegistered) {
+                    this.mWatcherRegistered = true;
+                    PolarClockWallpaper polarClockWallpaper = PolarClockWallpaper.this;
+                    polarClockWallpaper.registerReceiver(this.mWatcher, polarClockWallpaper.mFilter, null, PolarClockWallpaper.this.mHandler);
                 }
-                mCalendar = new Time();
-                mCalendar.setToNow();
+                Time time = new Time();
+                this.mCalendar = time;
+                time.setToNow();
             } else {
-                if (mWatcherRegistered) {
-                    mWatcherRegistered = false;
-                    unregisterReceiver(mWatcher);
+                if (this.mWatcherRegistered) {
+                    this.mWatcherRegistered = false;
+                    PolarClockWallpaper.this.unregisterReceiver(this.mWatcher);
                 }
-                mHandler.removeCallbacks(mDrawClock);
+                PolarClockWallpaper.this.mHandler.removeCallbacks(this.mDrawClock);
             }
             drawFrame();
         }
 
-        @Override
+        @Override // android.service.wallpaper.WallpaperService.Engine
         public void onSurfaceChanged(SurfaceHolder holder, int format, int width, int height) {
             super.onSurfaceChanged(holder, format, width, height);
             drawFrame();
         }
 
-        @Override
+        @Override // android.service.wallpaper.WallpaperService.Engine
         public void onSurfaceCreated(SurfaceHolder holder) {
             super.onSurfaceCreated(holder);
         }
 
-        @Override
+        @Override // android.service.wallpaper.WallpaperService.Engine
         public void onSurfaceDestroyed(SurfaceHolder holder) {
             super.onSurfaceDestroyed(holder);
-            mVisible = false;
-            mHandler.removeCallbacks(mDrawClock);
+            this.mVisible = false;
+            PolarClockWallpaper.this.mHandler.removeCallbacks(this.mDrawClock);
         }
 
-        @Override
-        public void onOffsetsChanged(float xOffset, float yOffset,
-                float xStep, float yStep, int xPixels, int yPixels) {
-            if (isPreview()) return;
-
-            mOffsetX = xOffset;
+        @Override // android.service.wallpaper.WallpaperService.Engine
+        public void onOffsetsChanged(float xOffset, float yOffset, float xStep, float yStep, int xPixels, int yPixels) {
+            if (isPreview()) {
+                return;
+            }
+            this.mOffsetX = xOffset;
             drawFrame();
         }
 
+        /* JADX WARN: Removed duplicated region for block: B:19:0x01fe  */
+        /*
+            Code decompiled incorrectly, please refer to instructions dump.
+            To view partially-correct add '--show-bad-code' argument
+        */
         void drawFrame() {
-            if (mPalette == null) {
-                Log.w("PolarClockWallpaper", "no palette?!");
-                return;
-            }
-
-            final SurfaceHolder holder = getSurfaceHolder();
-            final Rect frame = holder.getSurfaceFrame();
-            final int width = frame.width();
-            final int height = frame.height();
-
-            Canvas c = null;
-            try {
-                c = holder.lockCanvas();
-                if (c != null) {
-                    final Time calendar = mCalendar;
-                    final Paint paint = mPaint;
-
-                    final long millis = System.currentTimeMillis();
-                    calendar.set(millis);
-                    calendar.normalize(false);
-
-                    int s = width / 2;
-                    int t = height / 2;
-
-                    c.drawColor(mPalette.getBackgroundColor());
-
-                    c.translate(s + MathUtils.lerp(s, -s, mOffsetX), t);
-                    c.rotate(-90.0f);
-                    if (height < width) {
-                        c.scale(0.9f, 0.9f);
-                    }
-
-                    float size = Math.min(width, height) * 0.5f - DEFAULT_RING_THICKNESS;
-                    final RectF rect = mRect;
-                    rect.set(-size, -size, size, size);
-                    float angle;
-
-                    float lastRingThickness = DEFAULT_RING_THICKNESS;
-
-                    if (mShowSeconds) {
-                        // Draw seconds  
-                        angle = (float) (millis % 60000) / 60000.0f;
-                        //Log.d("PolarClock", "millis=" + millis + ", angle=" + angle);
-                        paint.setColor(mPalette.getSecondColor(angle));
-
-                        if (mVariableLineWidth) {
-                            lastRingThickness = SMALL_RING_THICKNESS;
-                            paint.setStrokeWidth(lastRingThickness);
-                        }
-                        c.drawArc(rect, 0.0f, angle * 360.0f, false, paint);
-                    }
-
-                    // Draw minutes
-                    size -= (SMALL_GAP + lastRingThickness);
-                    rect.set(-size, -size, size, size);
-
-                    angle = ((calendar.minute * 60.0f + calendar.second) % 3600) / 3600.0f;
-                    paint.setColor(mPalette.getMinuteColor(angle));
-
-                    if (mVariableLineWidth) {
-                        lastRingThickness = MEDIUM_RING_THICKNESS;
-                        paint.setStrokeWidth(lastRingThickness);
-                    }
-                    c.drawArc(rect, 0.0f, angle * 360.0f, false, paint);
-
-                    // Draw hours
-                    size -= (SMALL_GAP + lastRingThickness);
-                    rect.set(-size, -size, size, size);
-
-                    angle = ((calendar.hour * 60.0f + calendar.minute) % 1440) / 1440.0f;
-                    paint.setColor(mPalette.getHourColor(angle));
-
-                    if (mVariableLineWidth) {
-                        lastRingThickness = LARGE_RING_THICKNESS;
-                        paint.setStrokeWidth(lastRingThickness);
-                    }
-                    c.drawArc(rect, 0.0f, angle * 360.0f, false, paint);
-
-                    // Draw day
-                    size -= (LARGE_GAP + lastRingThickness);
-                    rect.set(-size, -size, size, size);
-
-                    angle = (calendar.monthDay - 1) /
-                            (float) (calendar.getActualMaximum(Time.MONTH_DAY) - 1);
-                    paint.setColor(mPalette.getDayColor(angle));
-
-                    if (mVariableLineWidth) {
-                        lastRingThickness = MEDIUM_RING_THICKNESS;
-                        paint.setStrokeWidth(lastRingThickness);
-                    }
-                    c.drawArc(rect, 0.0f, angle * 360.0f, false, paint);
-
-                    // Draw month
-                    size -= (SMALL_GAP + lastRingThickness);
-                    rect.set(-size, -size, size, size);
-
-                    angle = (calendar.month) / 11.0f; // NB: month is already on [0..11]
-
-                    paint.setColor(mPalette.getMonthColor(angle));
-
-                    if (mVariableLineWidth) {
-                        lastRingThickness = LARGE_RING_THICKNESS;
-                        paint.setStrokeWidth(lastRingThickness);
-                    }
-                    c.drawArc(rect, 0.0f, angle * 360.0f, false, paint);
-                }
-            } finally {
-                if (c != null) holder.unlockCanvasAndPost(c);
-            }
-
-            mHandler.removeCallbacks(mDrawClock);
-            if (mVisible) {
-                if (mShowSeconds) {
-                    mHandler.postDelayed(mDrawClock, 1000 / 25);
-                } else {
-                    // If we aren't showing seconds, we don't need to update
-                    // nearly as often.
-                    mHandler.postDelayed(mDrawClock, 2000);
-                }
-            }
+            /*
+                Method dump skipped, instructions count: 514
+                To view this dump add '--comments-level debug' option
+            */
+            throw new UnsupportedOperationException("Method not decompiled: com.android.wallpaper.polarclock.PolarClockWallpaper.ClockEngine.drawFrame():void");
         }
     }
 }

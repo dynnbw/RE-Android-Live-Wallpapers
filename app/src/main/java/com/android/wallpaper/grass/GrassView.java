@@ -1,43 +1,86 @@
-/*
- * Copyright (C) 2009 The Android Open Source Project
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *      http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
-
 package com.android.wallpaper.grass;
 
-import android.renderscript.RSSurfaceView;
-import android.renderscript.RenderScriptGL;
 import android.content.Context;
-import android.view.SurfaceHolder;
+import android.opengl.GLSurfaceView;
+import android.util.AttributeSet;
+import android.view.MotionEvent;
+import javax.microedition.khronos.egl.EGLConfig;
+import javax.microedition.khronos.opengles.GL10;
 
-class GrassView extends RSSurfaceView {
+/* loaded from: classes.dex */
+public class GrassView extends GLSurfaceView implements GLSurfaceView.Renderer {
+    private static final String TAG = "GrassView";
+    private GrassGL mGrassGL;
+    private long mLastFrameTime;
 
     public GrassView(Context context) {
         super(context);
-        setFocusable(true);
-        setFocusableInTouchMode(true);
+        init();
     }
 
-    public void surfaceChanged(SurfaceHolder holder, int format, int w, int h) {
-        super.surfaceChanged(holder, format, w, h);
+    public GrassView(Context context, AttributeSet attrs) {
+        super(context, attrs);
+        init();
+    }
 
-        RenderScriptGL.SurfaceConfig sc = new RenderScriptGL.SurfaceConfig();
-        RenderScriptGL RS = createRenderScriptGL(sc);
-        GrassRS render = new GrassRS(getContext(), w, h);
-        render.init(RS, getResources(), false);
-        render.setOffset(0.5f, 0.0f, 0, 0);
-        render.start();
+    private void init() {
+        setEGLContextClientVersion(2);
+        setRenderer(this);
+        setRenderMode(1);
+        setPreserveEGLContextOnPause(true);
+    }
+
+    public void resume() {
+        onResume();
+    }
+
+    public void pause() {
+        onPause();
+    }
+
+    public void setGrassResources(GrassGL grassGL) {
+        this.mGrassGL = grassGL;
+    }
+
+    @Override // android.opengl.GLSurfaceView.Renderer
+    public void onSurfaceCreated(GL10 gl, EGLConfig config) {
+        GrassGL grassGL = this.mGrassGL;
+        if (grassGL != null) {
+            grassGL.setResources(getResources());
+            this.mGrassGL.start();
+        }
+        this.mLastFrameTime = System.currentTimeMillis();
+    }
+
+    @Override // android.opengl.GLSurfaceView.Renderer
+    public void onSurfaceChanged(GL10 gl, int width, int height) {
+        GrassGL grassGL = this.mGrassGL;
+        if (grassGL != null) {
+            grassGL.resize(width, height);
+        }
+    }
+
+    @Override // android.opengl.GLSurfaceView.Renderer
+    public void onDrawFrame(GL10 gl) {
+        long now = System.currentTimeMillis();
+        GrassGL grassGL = this.mGrassGL;
+        if (grassGL != null) {
+            grassGL.drawFrame(now);
+        }
+        this.mLastFrameTime = now;
+    }
+
+    @Override // android.view.View
+    public boolean onTouchEvent(MotionEvent event) {
+        return super.onTouchEvent(event);
+    }
+
+    @Override // android.opengl.GLSurfaceView
+    public void onPause() {
+        super.onPause();
+        GrassGL grassGL = this.mGrassGL;
+        if (grassGL != null) {
+            grassGL.stop();
+        }
     }
 }
