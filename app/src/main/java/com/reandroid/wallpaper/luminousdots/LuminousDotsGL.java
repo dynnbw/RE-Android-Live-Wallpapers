@@ -1,0 +1,482 @@
+package com.reandroid.wallpaper.luminousdots;
+
+import android.content.res.Resources;
+import android.opengl.GLES20;
+import android.opengl.Matrix;
+import android.os.SystemClock;
+import android.util.Log;
+
+import com.reandroid.wallpaper.R;
+import com.reandroid.wallpaper.gles.GLESScene;
+import com.reandroid.wallpaper.gles.RawResourceLoader;
+import com.reandroid.wallpaper.luminousdots.classes.GraphicCell;
+import com.reandroid.wallpaper.luminousdots.classes.ConstGraphic;
+import com.reandroid.wallpaper.luminousdots.classes.Const;
+import com.reandroid.wallpaper.luminousdots.classes.Model;
+import com.reandroid.wallpaper.luminousdots.classes.Glow;
+import com.reandroid.wallpaper.luminousdots.utils.ESShader;
+import com.reandroid.wallpaper.luminousdots.utils.PatternSetting;
+import com.reandroid.wallpaper.luminousdots.utils.SmallGLUT;
+import com.reandroid.wallpaper.musicvis.GLTextureUtils;
+
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.FloatBuffer;
+import java.nio.ShortBuffer;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * 简化的 LuminousDots 场景骨架。
+ * 后续会把原始渲染逻辑逐步迁移到此类以实现 100% 视觉还原。
+ */
+public class LuminousDotsGL extends GLESScene {
+    private int mProgram;
+    private int maPosition;
+    private int maTexCoord;
+    private int muMVP;
+
+    private FloatBuffer mVertexBuffer;
+    private FloatBuffer mTexCoordBuffer;
+
+    private final float[] mProjection = new float[16];
+    private final float[] mModel = new float[16];
+    private final float[] mMVP = new float[16];
+
+    // textures
+    private int mGlowTex0;
+    private int mGlowTex1;
+    private int mGlowTex2;
+    private int mObjTex0;
+    private int mObjTex1;
+    private int mObjTex2;
+
+    private GraphicCell mGraphicCell;
+    private PatternSetting mPatternSetting;
+    private ConstGraphic mConst = new ConstGraphic();
+    private Model mMUpPattern;
+    private Model mMDownPattern;
+    private short[] mIndices;
+    private ShortBuffer mIndicesBuffer;
+    private ConcurrentHashMap<Integer, com.reandroid.wallpaper.luminousdots.classes.Glow> mGlowList = new ConcurrentHashMap<>();
+    private boolean mInitialized = false;
+    private float mScale = 1.0f;
+    private static final String TAG = "LuminousDotsGL";
+    private float mSpeed = 5.0f;
+    private boolean mTouchFeedback = true;
+
+    // 设置项更新接口
+    public void updateSettings(float speed, boolean touchFeedback) {
+        mSpeed = speed;
+        mTouchFeedback = touchFeedback;
+    }
+
+    // 动画定时与过渡控制（移植自原渲染器的布局/透明度控制）
+    private long alphaEventTimer = System.currentTimeMillis();
+    private float mLayoutSpeedTimer = 5000.0f; // ms
+    private float mLayoutMiddleTimer = 2000.0f; // ms
+    private float mLayoutEndTimer = 8000.0f; // ms
+    private long mNoViewedTimerGap = 0;
+    private float uAlpha = 1.0f;
+
+        // 旋转与相机控制（来自原 LuminousDotsRenderer）
+        private final float[][] rotateType = new float[][]{
+            {180.0f, 1.0f, 0.0f, 0.0f},
+            {0.0f, 1.0f, 0.0f, 0.0f},
+            {180.0f, 0.0f, 1.0f, 0.0f},
+            {180.0f, 0.0f, 0.0f, 1.0f}
+        };
+        private final int[][] rotateArrIdx = new int[][]{
+            {0,1},{2,1},{2,3},{1,3},{1,0},{3,0},{3,2},{0,2}
+        };
+        private int rotateLayerIdx = 4;
+        private int rotateIdxLeftUp = 1;
+        private int rotateIdxRightUp = 1;
+        private int rotateIdxLeftDown = 1;
+        private int rotateIdxRightDown = 1;
+        private int rotateIdxGlow = 1;
+        private final int[][] arrTimeRotateXY = new int[][]{{25,25},{50,0},{25,-25},{0,-50},{-25,-25},{-50,0},{-25,25},{0,50}};
+        private int rotateTimerIdx = 0;
+        private float speedTimeRotate = 0.15f;
+        private boolean isStartRotate = true;
+        private float cameraPx = 0.0f;
+        private float cameraPy = 50.0f;
+
+    // 更新过渡/透明度状态
+    private void updateAction() {
+        long SystemTimer = System.currentTimeMillis() - mNoViewedTimerGap;
+        long delta = SystemTimer - alphaEventTimer;
+        if (delta > (long) mLayoutMiddleTimer) {
+            if (uAlpha <= 0.0f) {
+                increaseRotateIdx(true);
+                rotateLayerIdx++;
+                if (rotateLayerIdx > 3) rotateLayerIdx = 0;
+            }
+            float v = ((float) (delta) - mLayoutMiddleTimer) / mLayoutSpeedTimer;
+            if (v >= 1.0f) {
+                uAlpha = 1.0f;
+                if (delta > (long) mLayoutEndTimer) {
+                    alphaEventTimer = SystemTimer;
+                }
+            } else {
+                uAlpha = v;
+            }
+        } else if (delta > 0) {
+            float v = (mLayoutSpeedTimer - ((float) delta)) / mLayoutSpeedTimer;
+            if (v < 0.0f) v = 0.0f;
+            uAlpha = v;
+        }
+        // camera smooth transition when not starting rotate
+        if (!isStartRotate) {
+            cameraPx += (arrTimeRotateXY[rotateTimerIdx][0] - cameraPx) * speedTimeRotate;
+            cameraPy += (arrTimeRotateXY[rotateTimerIdx][1] - cameraPy) * speedTimeRotate;
+        }
+    }
+
+    private void increaseRotateIdx(boolean forward) {
+        if (forward) {
+            rotateIdxLeftUp = checkRotateIdx(rotateIdxLeftUp + 1, true);
+            rotateIdxRightUp = checkRotateIdx(rotateIdxRightUp + 1, true);
+            rotateIdxLeftDown = checkRotateIdx(rotateIdxLeftDown + 1, true);
+            rotateIdxRightDown = checkRotateIdx(rotateIdxRightDown + 1, true);
+            rotateIdxGlow = checkRotateIdx(rotateIdxGlow + 1, true);
+        } else {
+            rotateIdxLeftUp = checkRotateIdx(rotateIdxLeftUp - 1, false);
+            rotateIdxRightUp = checkRotateIdx(rotateIdxRightUp - 1, false);
+            rotateIdxLeftDown = checkRotateIdx(rotateIdxLeftDown - 1, false);
+            rotateIdxRightDown = checkRotateIdx(rotateIdxRightDown - 1, false);
+            rotateIdxGlow = checkRotateIdx(rotateIdxGlow - 1, false);
+        }
+    }
+
+    private int checkRotateIdx(int idx, boolean forward) {
+        if (idx < 0) idx = rotateArrIdx.length - 1;
+        if (idx >= rotateArrIdx.length) idx = 0;
+        return idx;
+    }
+
+    private void checkGLError(String op) {
+        int error = GLES20.glGetError();
+        if (error != GLES20.GL_NO_ERROR) {
+            Log.e(TAG, op + ": glError " + error);
+        }
+    }
+
+    public LuminousDotsGL(int width, int height) {
+        super(width, height);
+    }
+
+    @Override
+    protected void onCreate() {
+        // 尝试使用原渲染器中的着色器声明（精简版）以兼容原有属性/uniform
+        final String vs = "uniform int uIsGradiatObj;                         \t\t\t\nvarying  float vIsGradiatObj;                         \t\t\nuniform float u_BatteryAlpha;                               \nuniform float u_gradiantUpYStart;                         \nuniform float u_gradiantDownYStart;                     \nuniform float u_gradiantYUpGap;                     \t\t\nuniform float u_gradiantYDownGap;                     \t\nuniform mat4 u_mvpMatrix;                   \t\t\t\t\nattribute vec3 a_position;                        \t\t\t\t\nattribute vec2 a_texCoord;   \t\t\t\t\t\t\t\nvarying vec2 v_texCoord;     \t\t\t\t\t\t\t\nvarying float vAlpha; \t\t\t\t\t\t\t\t\nattribute vec4 aColor;\t\t\t\t\t\t\t\t\t\nvarying vec4 vColor;\t\t\t\t \t\t\t\t\nvoid main()                                          \t\t\t\t\n{                                                    \t\t\t\t\t\t\n \t\tv_texCoord = a_texCoord;  \t\t\t\t\t\t\t\n  \tgl_Position.xyz = a_position;                      \t\t\n  \tgl_Position.w = 1.0;                      \t\t\t\t\t\n \tgl_Position = u_mvpMatrix * gl_Position;  \t\t\t\n  \tvColor = aColor;\t\t\t\t\t\t\t\t\t\t\n  \tvIsGradiatObj = float(uIsGradiatObj);\t\t\t\t\t\t\n  \tvAlpha = 1.0;\t\t\t\t\t\t\t\t\t\n\tif( vIsGradiatObj <  1.0 )\t\t\t\t\t\t\t\n\t\tvColor.a = aColor.a * u_BatteryAlpha;\t\t\t\n  \t\tvAlpha = vColor.a;\t\t\t\t\t\t\t\n\t} \t\t\t\t\t\t\t\n  \t\tfloat gradiantAlpha = 1.0;                \t\t\t\t\n  \t\tif(gl_Position.y < u_gradiantDownYStart && gl_Position.y < 0.0){     \t\t\t\n  \t\t\tif(u_gradiantYDownGap > (u_gradiantDownYStart - gl_Position.y )){\t\t\n  \t\t\t\tgradiantAlpha = 1.0  - ( (u_gradiantDownYStart - gl_Position.y) / u_gradiantYDownGap);\t\n  \t\t\t}else{\t\t\t\t\t\t\t\n  \t\t\t\tgradiantAlpha = 0.0;\t\t\t\t\n  \t\t\t}\t\t\t\t\t\n  \t\t}\t\t\t\t\t\t\t\n \t\tif(gl_Position.y > u_gradiantUpYStart && gl_Position.y > 0.0){     \t\t\t\n  \t\t\tif(u_gradiantYUpGap > ( gl_Position.y - u_gradiantUpYStart )){\t\t\n  \t\t\t\tgradiantAlpha = 1.0  - ( (gl_Position.y - u_gradiantUpYStart) / u_gradiantYUpGap);\t\n  \t\t\t}else{\t\t\t\t\t\t\t\n  \t\t\t\tgradiantAlpha = 0.0;\t\t\t\t\n  \t\t\t}\t\t\t\t\t\n  \t\t}\t\t\t\t\t\t\n  vAlpha = vAlpha * gradiantAlpha;\t\t\t\n}";
+        final String fs = "precision mediump float;                             \t\t\t\nvarying vec2 v_texCoord;                            \t\t\t\t\nvarying float vAlpha; \t\t\t\t\t\t\t\t\t\nvarying vec4 vColor; \t\t\t\t\t\t\t\t\t\nvarying float v_TexIdx;\t\t\t \t\t\t\t\t\nuniform float uAlpha;                         \t\t\t\t\t\t\nuniform vec4 uColor;                         \t\t\t\t\t\t\nuniform sampler2D s_texture;                         \t\t\t\nuniform sampler2D s_texture1;                         \t\t\t\nvarying float vIsGradiatObj;                         \t\t\t\t\nvoid main()                                          \t\t\t\t\n{                                                    \t\t\t\t\n  \tvec4 baseColor;\t\t\t\t\t\t\t\t\t\n\tbaseColor = texture2D( s_texture, v_texCoord );\t\t\n\tif(vIsGradiatObj >= 1.0)\t\t\t\t\t\t\t\n \t\tbaseColor = uColor;\t\t\t\t\t\t\t\n\telse \t\t\t\t\t\t\t\t\t\t\t\n\t\tbaseColor = baseColor*vColor;\t\t\t\t\t\n  \tgl_FragColor = baseColor*vAlpha*uAlpha;\t\t\t\t\n}";
+        final String vs_fixed =
+            "uniform int uIsGradiatObj;\n" +
+            "uniform float u_BatteryAlpha;\n" +
+            "uniform float u_gradiantUpYStart;\n" +
+            "uniform float u_gradiantDownYStart;\n" +
+            "uniform float u_gradiantYUpGap;\n" +
+            "uniform float u_gradiantYDownGap;\n" +
+            "uniform mat4 u_mvpMatrix;\n" +
+            "attribute vec3 a_position;\n" +
+            "attribute vec2 a_texCoord;\n" +
+            "attribute vec4 aColor;\n" +
+            "varying vec2 v_texCoord;\n" +
+            "varying float vAlpha;\n" +
+            "varying vec4 vColor;\n" +
+            "varying float vIsGradiatObj;\n" +
+            "void main() {\n" +
+            "    v_texCoord = a_texCoord;\n" +
+            "    vec4 pos = vec4(a_position, 1.0);\n" +
+            "    gl_Position = u_mvpMatrix * pos;\n" +
+            "    vColor = aColor;\n" +
+            "    vIsGradiatObj = float(uIsGradiatObj);\n" +
+            "    vAlpha = 1.0;\n" +
+            "    if (vIsGradiatObj < 1.0) {\n" +
+            "        vColor.a = aColor.a * u_BatteryAlpha;\n" +
+            "        vAlpha = vColor.a;\n" +
+            "    }\n" +
+            "    float gradiantAlpha = 1.0;\n" +
+            "    if (gl_Position.y < u_gradiantDownYStart && gl_Position.y < 0.0) {\n" +
+            "        if (u_gradiantYDownGap > (u_gradiantDownYStart - gl_Position.y)) {\n" +
+            "            gradiantAlpha = 1.0 - ((u_gradiantDownYStart - gl_Position.y) / u_gradiantYDownGap);\n" +
+            "        } else {\n" +
+            "            gradiantAlpha = 0.0;\n" +
+            "        }\n" +
+            "    }\n" +
+            "    if (gl_Position.y > u_gradiantUpYStart && gl_Position.y > 0.0) {\n" +
+            "        if (u_gradiantYUpGap > (gl_Position.y - u_gradiantUpYStart)) {\n" +
+            "            gradiantAlpha = 1.0 - ((gl_Position.y - u_gradiantUpYStart) / u_gradiantYUpGap);\n" +
+            "        } else {\n" +
+            "            gradiantAlpha = 0.0;\n" +
+            "        }\n" +
+            "    }\n" +
+            "    vAlpha = vAlpha * gradiantAlpha;\n" +
+            "}\n";
+        mProgram = ESShader.loadProgram(vs_fixed, fs);
+        if (mProgram == 0) {
+            Log.w(TAG, "shader program failed to compile");
+        }
+        // log program info and check link status
+        try {
+            int[] linkStatus = new int[1];
+            GLES20.glGetProgramiv(mProgram, GLES20.GL_LINK_STATUS, linkStatus, 0);
+            String progLog = GLES20.glGetProgramInfoLog(mProgram);
+            Log.i(TAG, "Program linkStatus=" + linkStatus[0] + " infoLog=" + progLog);
+            checkGLError("glGetProgramInfoLog");
+        } catch (Exception _e) {
+            Log.w(TAG, "Unable to query shader program info", _e);
+        }
+        // store locations into SmallGLUT shared fields
+        SmallGLUT.mProgramObject = mProgram;
+        SmallGLUT.mMVPLoc = GLES20.glGetUniformLocation(mProgram, "u_mvpMatrix");
+        SmallGLUT.mObjTexLoc = GLES20.glGetUniformLocation(mProgram, "s_texture");
+        SmallGLUT.mColorLoc = GLES20.glGetUniformLocation(mProgram, "uColor");
+        SmallGLUT.mAlphaLoc = GLES20.glGetUniformLocation(mProgram, "uAlpha");
+        SmallGLUT.mBatteryAlphaLoc = GLES20.glGetUniformLocation(mProgram, "u_BatteryAlpha");
+        SmallGLUT.mGradiantDownStartLoc = GLES20.glGetUniformLocation(mProgram, "u_gradiantDownYStart");
+        SmallGLUT.mGradiantUpStartLoc = GLES20.glGetUniformLocation(mProgram, "u_gradiantUpYStart");
+        SmallGLUT.mGradiantGapUpLoc = GLES20.glGetUniformLocation(mProgram, "u_gradiantYUpGap");
+        SmallGLUT.mGradiantGapDownLoc = GLES20.glGetUniformLocation(mProgram, "u_gradiantYDownGap");
+        SmallGLUT.mIsGradiantLoc = GLES20.glGetUniformLocation(mProgram, "uIsGradiatObj");
+        maPosition = GLES20.glGetAttribLocation(mProgram, "a_position");
+        maTexCoord = GLES20.glGetAttribLocation(mProgram, "a_texCoord");
+        // populate SmallGLUT shared handles (legacy code expects these static fields)
+        SmallGLUT.maPositionHandle = maPosition;
+        SmallGLUT.maTextureHandle = maTexCoord;
+        SmallGLUT.maColorHandle = GLES20.glGetAttribLocation(mProgram, "aColor");
+        SmallGLUT.maAlphaHandle = GLES20.glGetAttribLocation(mProgram, "aAlpha");
+
+        float[] verts = new float[]{ -1f, -1f, 0f, 1f, -1f, 0f, -1f, 1f, 0f, 1f, 1f, 0f };
+        float[] tex = new float[]{0f,1f, 1f,1f, 0f,0f, 1f,0f};
+
+        mVertexBuffer = ByteBuffer.allocateDirect(verts.length * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
+        mVertexBuffer.put(verts).position(0);
+        mTexCoordBuffer = ByteBuffer.allocateDirect(tex.length * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
+        mTexCoordBuffer.put(tex).position(0);
+
+        // 纹理将在 resize/初始化阶段通过 GLTextureUtils 加载
+        mPatternSetting = new PatternSetting(mConst);
+    }
+
+    @Override
+    public void resize(int width, int height) {
+        super.resize(width, height);
+        float ratio = (float) width / (float) height;
+        Matrix.orthoM(mProjection, 0, -ratio, ratio, -1, 1, -1, 1);
+        // 更新 SmallGLUT 全局信息，供工具类使用
+        SmallGLUT.mWidth = width;
+        SmallGLUT.mHeight = height;
+        System.arraycopy(mProjection, 0, SmallGLUT.mProjMatrix, 0, mProjection.length);
+
+        // 初始化纹理与网格（延迟初始化，保证 resources 可用）
+        if (!mInitialized) {
+            try {
+                mGlowTex0 = GLTextureUtils.loadTexture(mResources, R.drawable.glowdot);
+            } catch (Exception e) { mGlowTex0 = 0; }
+            try { mGlowTex1 = GLTextureUtils.loadTexture(mResources, R.drawable.glowbox); } catch (Exception e) { mGlowTex1 = 0; }
+            try { mGlowTex2 = GLTextureUtils.loadTexture(mResources, R.drawable.glowround); } catch (Exception e) { mGlowTex2 = 0; }
+            try { mObjTex0 = GLTextureUtils.loadTexture(mResources, R.drawable.dot0); } catch (Exception e) { mObjTex0 = 0; }
+            try { mObjTex1 = GLTextureUtils.loadTexture(mResources, R.drawable.round0); } catch (Exception e) { mObjTex1 = 0; }
+            try { mObjTex2 = GLTextureUtils.loadTexture(mResources, R.drawable.icon_box); } catch (Exception e) { mObjTex2 = 0; }
+
+            Log.i(TAG, "Textures loaded: glow0="+mGlowTex0+" glow1="+mGlowTex1+" glow2="+mGlowTex2+" obj0="+mObjTex0+" obj1="+mObjTex1+" obj2="+mObjTex2);
+
+            // 构建 GraphicCell 网格，使用对角线 / 32 作为参考（近似原实现）
+            int diag = (int) Math.hypot(width, height);
+            int cellSize = Math.max(8, diag / 32);
+            int cols = width / cellSize + 2;
+            int rows = height / cellSize + 2;
+            int pages = 3; // 保留若干页
+            mGraphicCell = new GraphicCell(cols, rows, pages);
+            // create model instances (use square obj count approximated by max(cols,rows))
+            int objCnt = Math.max(8, Math.min(32, Math.max(cols, rows)));
+            mMUpPattern = new Model(mConst, objCnt, pages);
+            mMDownPattern = new Model(mConst, objCnt, pages);
+            // create base pattern buffers
+            createConst();
+            mInitialized = true;
+            Log.i(TAG, "Initialized LuminousDotsGL textures and GraphicCell: cols=" + cols + " rows=" + rows + " cellSize=" + cellSize);
+        }
+    }
+
+    // initialize indices, patterns and glow list
+    private boolean createConst() {
+        try {
+            // prepare indices for quads (triangle list per quad)
+            int maxQuads = 1024;
+            mIndices = new short[maxQuads * 6];
+            int idx = 0;
+            int v = 0;
+            for (int q = 0; q < maxQuads; q++) {
+                short s = (short) (v);
+                mIndices[idx++] = (short) (s + 0);
+                mIndices[idx++] = (short) (s + 1);
+                mIndices[idx++] = (short) (s + 2);
+                mIndices[idx++] = (short) (s + 2);
+                mIndices[idx++] = (short) (s + 1);
+                mIndices[idx++] = (short) (s + 3);
+                v += 4;
+            }
+            mIndicesBuffer = ByteBuffer.allocateDirect(mIndices.length * 2).order(ByteOrder.nativeOrder()).asShortBuffer();
+            mIndicesBuffer.put(mIndices).position(0);
+
+            // create initial patterns using PatternSetting
+            if (mMUpPattern != null && mMUpPattern.mGraphicCell != null) {
+                FloatBuffer bufUp = mMUpPattern.mGraphicCell.getAttrBuffer(0);
+                if (bufUp == null) {
+                    // allocate
+                    bufUp = ByteBuffer.allocateDirect(4 * 12 * 1024 * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
+                }
+                mMUpPattern.mGraphicCell.setAttrBuffer(0, mPatternSetting.createPattern(0, bufUp, new com.reandroid.wallpaper.luminousdots.classes.ConstGraphicPattern_UR().OBJ_PATTERN, mConst.objColor, 32, false, false, 32));
+            }
+            if (mMDownPattern != null && mMDownPattern.mGraphicCell != null) {
+                FloatBuffer bufDown = mMDownPattern.mGraphicCell.getAttrBuffer(0);
+                if (bufDown == null) {
+                    bufDown = ByteBuffer.allocateDirect(4 * 12 * 1024 * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
+                }
+                mMDownPattern.mGraphicCell.setAttrBuffer(0, mPatternSetting.createPattern(0, bufDown, new com.reandroid.wallpaper.luminousdots.classes.ConstGraphicPattern_UR().OBJ_PATTERN_DOWN, mConst.objColor, 32, false, false, 32));
+            }
+
+            // setup glow list from ConstGraphic.GLOW_POS
+            mGlowList.clear();
+            int[][] glowPos = mConst.GLOW_POS;
+            for (int i = 0; i < glowPos.length; i++) {
+                int[] gp = glowPos[i];
+                com.reandroid.wallpaper.luminousdots.classes.Glow glow = new com.reandroid.wallpaper.luminousdots.classes.Glow(mConst, 1);
+                // initialize a simple attr for glow
+                glow.mGraphicCell.oneDotSetting(0, 0, new float[]{gp[0], gp[1], 0.0f, 1.0f, 0.016f,0.016f,0.016f,1.0f,0,0,0,0}, 16, 16, false);
+                glow.mGraphicCell.commitPattern(0, System.currentTimeMillis());
+                mGlowList.put(i, glow);
+            }
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    @Override
+    public void drawFrame(long timeMs) {
+        if (mProgram == 0) return;
+        GLES20.glViewport(0, 0, mWidth, mHeight);
+        // diagnostic: clear to magenta so missing draw is obvious (默认调试色)
+        GLES20.glClearColor(1f, 0f, 1f, 1f);
+        GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);
+
+        GLES20.glUseProgram(mProgram);
+        checkGLError("glUseProgram");
+
+        // MVP
+        Matrix.setIdentityM(mModel, 0);
+        Matrix.multiplyMM(mMVP, 0, mProjection, 0, mModel, 0);
+        GLES20.glUniformMatrix4fv(SmallGLUT.mMVPLoc, 1, false, mMVP, 0);
+        checkGLError("glUniformMatrix4fv");
+        // set basic uniform defaults (battery/gradient/color/alpha)
+        // update transitional alpha state
+        updateAction();
+        GLES20.glUniform1f(SmallGLUT.mAlphaLoc, uAlpha);
+        GLES20.glUniform4f(SmallGLUT.mColorLoc, 1.0f, 1.0f, 1.0f, 1.0f);
+        if (SmallGLUT.mBatteryAlphaLoc >= 0) GLES20.glUniform1f(SmallGLUT.mBatteryAlphaLoc, 1.0f);
+        if (SmallGLUT.mGradiantDownStartLoc >= 0) GLES20.glUniform1f(SmallGLUT.mGradiantDownStartLoc, -10000.0f);
+        if (SmallGLUT.mGradiantUpStartLoc >= 0) GLES20.glUniform1f(SmallGLUT.mGradiantUpStartLoc, 10000.0f);
+        if (SmallGLUT.mGradiantGapUpLoc >= 0) GLES20.glUniform1f(SmallGLUT.mGradiantGapUpLoc, 10000.0f);
+        if (SmallGLUT.mGradiantGapDownLoc >= 0) GLES20.glUniform1f(SmallGLUT.mGradiantGapDownLoc, 10000.0f);
+        if (SmallGLUT.mIsGradiantLoc >= 0) GLES20.glUniform1i(SmallGLUT.mIsGradiantLoc, 0);
+        // enable blending (legacy wallpaper uses additive/premultiplied blending)
+        GLES20.glEnable(GLES20.GL_BLEND);
+        GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA);
+
+        // bind texture unit 0
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE0);
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, mObjTex0 != 0 ? mObjTex0 : mObjTex1);
+        checkGLError("glBindTexture obj");
+        GLES20.glUniform1i(SmallGLUT.mObjTexLoc, 0);
+        checkGLError("glUniform1i objTexLoc");
+
+        // Prefer drawing using Model/Glow objects if initialized
+        if (mMUpPattern != null && mMUpPattern.mGraphicCell != null) {
+            // draw up/down patterns
+            // bind object texture
+            GLES20.glActiveTexture(GLES20.GL_TEXTURE0);
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, mObjTex0 != 0 ? mObjTex0 : mObjTex1);
+            GLES20.glUniform1i(SmallGLUT.mObjTexLoc, 0);
+
+            // draw models
+                if (mMUpPattern != null) {
+                    mMUpPattern.draw(mIndicesBuffer, 0, mScale, System.currentTimeMillis(), 0.0f, 1.0f);
+                    checkGLError("mMUpPattern.draw");
+                }
+                if (mMDownPattern != null) {
+                    mMDownPattern.draw(mIndicesBuffer, 0, mScale, System.currentTimeMillis(), 0.0f, 1.0f);
+                    checkGLError("mMDownPattern.draw");
+                }
+
+            // draw glows (may use different glow textures)
+            int[] texGlow = new int[]{mGlowTex0, mGlowTex1, mGlowTex2};
+            int gi = 0;
+            for (Integer key : mGlowList.keySet()) {
+                com.reandroid.wallpaper.luminousdots.classes.Glow glow = mGlowList.get(key);
+                if (glow == null) continue;
+                int tex = texGlow[gi % texGlow.length];
+                GLES20.glActiveTexture(GLES20.GL_TEXTURE0);
+                GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, tex != 0 ? tex : mGlowTex0);
+                    checkGLError("glBindTexture glow");
+                GLES20.glUniform1i(SmallGLUT.mObjTexLoc, 0);
+                    checkGLError("glUniform1i glowTexLoc");
+                glow.draw(mIndicesBuffer, 0, mScale, System.currentTimeMillis(), 0.0f, 1.0f, 0);
+                    checkGLError("glow.draw");
+                gi++;
+            }
+            // Ensure motion threads for models and glows are running
+            long now = System.currentTimeMillis();
+            try {
+                if (mMUpPattern != null) {
+                    mMUpPattern.mGraphicCell.eventTimer = now;
+                    mMUpPattern.setMotionThread(0, mSpeed, Const.mSpeedTimer);
+                    mMUpPattern.startMotionThread(now);
+                }
+                if (mMDownPattern != null) {
+                    mMDownPattern.mGraphicCell.eventTimer = now;
+                    mMDownPattern.setMotionThread(0, mSpeed, Const.mSpeedTimer);
+                    mMDownPattern.startMotionThread(now);
+                }
+                int gi2 = 0;
+                for (Integer key2 : mGlowList.keySet()) {
+                    com.reandroid.wallpaper.luminousdots.classes.Glow g = mGlowList.get(key2);
+                    if (g == null) continue;
+                    g.mGraphicCell.eventTimer = now;
+                    g.setMotionThread(0, mSpeed, Const.mSpeedTimer);
+                    g.startMotionThread(now);
+                    gi2++;
+                }
+            } catch (Exception ignored) {}
+        } else {
+            // fallback: draw full-screen quad
+            GLES20.glEnableVertexAttribArray(maPosition);
+            GLES20.glVertexAttribPointer(maPosition, 3, GLES20.GL_FLOAT, false, 0, mVertexBuffer);
+            if (maTexCoord >= 0) {
+                GLES20.glEnableVertexAttribArray(maTexCoord);
+                GLES20.glVertexAttribPointer(maTexCoord, 2, GLES20.GL_FLOAT, false, 0, mTexCoordBuffer);
+            }
+            GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4);
+            GLES20.glDisableVertexAttribArray(maPosition);
+            if (maTexCoord >= 0) GLES20.glDisableVertexAttribArray(maTexCoord);
+        }
+    }
+
+    @Override
+    public void release() {
+        if (mProgram != 0) {
+            GLES20.glDeleteProgram(mProgram);
+            mProgram = 0;
+        }
+        // delete textures
+        int[] t = new int[1];
+        if (mGlowTex0 != 0) { t[0] = mGlowTex0; GLES20.glDeleteTextures(1, t, 0); mGlowTex0 = 0; }
+        if (mGlowTex1 != 0) { t[0] = mGlowTex1; GLES20.glDeleteTextures(1, t, 0); mGlowTex1 = 0; }
+        if (mGlowTex2 != 0) { t[0] = mGlowTex2; GLES20.glDeleteTextures(1, t, 0); mGlowTex2 = 0; }
+        if (mObjTex0 != 0) { t[0] = mObjTex0; GLES20.glDeleteTextures(1, t, 0); mObjTex0 = 0; }
+        if (mObjTex1 != 0) { t[0] = mObjTex1; GLES20.glDeleteTextures(1, t, 0); mObjTex1 = 0; }
+        if (mObjTex2 != 0) { t[0] = mObjTex2; GLES20.glDeleteTextures(1, t, 0); mObjTex2 = 0; }
+    }
+}
