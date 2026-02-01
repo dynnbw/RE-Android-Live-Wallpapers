@@ -222,11 +222,13 @@
     <string name="pref_grass_night_invert">Invert night sky</string>
     <string name="pref_grass_sun">Show sun</string>
     <string name="pref_grass_width">Grass width</string>
+    <string name="pref_live_preview">Live preview</string>
     <string name="pref_open_wallpaper_picker">Open wallpaper picker</string>
     <string name="preference_copied">\"%1$s\" copied to clipboard.</string>
     <string name="search_menu_title">Search</string>
-    <string name="settings_tab_fall">Fall</string>
-    <string name="settings_tab_grass">Grass</string>
+    <string name="settings_entry_config">Configuration</string>
+    <string name="settings_entry_fall">Water Surface Leaves</string>
+    <string name="settings_entry_grass">Sky &amp; Grass</string>
     <string name="settings_title">Live Wallpaper Settings</string>
     <string name="status_bar_notification_info_overflow">999+</string>
     <string name="summary_collapsed_preference_list">%1$s, %2$s</string>

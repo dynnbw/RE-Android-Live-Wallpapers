@@ -1,11 +1,18 @@
 package com.android.wallpaper.settings;
 
+import android.content.ActivityNotFoundException;
+import android.content.ComponentName;
+import android.content.Intent;
 import android.os.Bundle;
 import androidx.core.content.ContextCompat;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.SwitchPreferenceCompat;
 import com.android.wallpaper.R;
+import com.android.wallpaper.gles.GLESPreviewView;
+import com.android.wallpaper.gles.GLESScene;
+import com.android.wallpaper.grass.GrassGLRS;
+import com.android.wallpaper.grass.GrassWallpaper;
 
 /* loaded from: classes.dex */
 public class GrassSettingsFragment extends PreferenceFragmentCompat {
@@ -16,31 +23,53 @@ public class GrassSettingsFragment extends PreferenceFragmentCompat {
     @Override // androidx.preference.PreferenceFragmentCompat
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         setPreferencesFromResource(R.xml.prefs_grass, rootKey);
+        PreviewPreference preview = (PreviewPreference) findPreference("pref_preview");
+        if (preview != null) {
+            preview.setSceneFactory(new GLESPreviewView.SceneFactory() { // from class: com.android.wallpaper.settings.GrassSettingsFragment$$ExternalSyntheticLambda0
+                @Override // com.android.wallpaper.gles.GLESPreviewView.SceneFactory
+                public final GLESScene create(int i, int i2) {
+                    return GrassSettingsFragment.lambda$onCreatePreferences$0(i, i2);
+                }
+            });
+        }
         this.mAccurateSunPref = (SwitchPreferenceCompat) findPreference(WallpaperSettings.KEY_GRASS_ACCURATE_SUN);
         this.mSunPref = (SwitchPreferenceCompat) findPreference(WallpaperSettings.KEY_GRASS_SUN);
         updateSunToggleState();
         SwitchPreferenceCompat switchPreferenceCompat = this.mAccurateSunPref;
         if (switchPreferenceCompat != null) {
-            switchPreferenceCompat.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() { // from class: com.android.wallpaper.settings.GrassSettingsFragment$$ExternalSyntheticLambda0
-                @Override // androidx.preference.Preference.OnPreferenceChangeListener
-                public final boolean onPreferenceChange(Preference preference, Object obj) {
-                    return GrassSettingsFragment.this.m6x958acdec(preference, obj);
-                }
-            });
-        }
-        SwitchPreferenceCompat switchPreferenceCompat2 = this.mSunPref;
-        if (switchPreferenceCompat2 != null) {
-            switchPreferenceCompat2.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() { // from class: com.android.wallpaper.settings.GrassSettingsFragment$$ExternalSyntheticLambda1
+            switchPreferenceCompat.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() { // from class: com.android.wallpaper.settings.GrassSettingsFragment$$ExternalSyntheticLambda1
                 @Override // androidx.preference.Preference.OnPreferenceChangeListener
                 public final boolean onPreferenceChange(Preference preference, Object obj) {
                     return GrassSettingsFragment.this.m7xafa64c8b(preference, obj);
                 }
             });
         }
+        SwitchPreferenceCompat switchPreferenceCompat2 = this.mSunPref;
+        if (switchPreferenceCompat2 != null) {
+            switchPreferenceCompat2.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() { // from class: com.android.wallpaper.settings.GrassSettingsFragment$$ExternalSyntheticLambda2
+                @Override // androidx.preference.Preference.OnPreferenceChangeListener
+                public final boolean onPreferenceChange(Preference preference, Object obj) {
+                    return GrassSettingsFragment.this.m8xc9c1cb2a(preference, obj);
+                }
+            });
+        }
+        Preference openPicker = findPreference("pref_open_wallpaper_picker");
+        if (openPicker != null) {
+            openPicker.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() { // from class: com.android.wallpaper.settings.GrassSettingsFragment$$ExternalSyntheticLambda3
+                @Override // androidx.preference.Preference.OnPreferenceClickListener
+                public final boolean onPreferenceClick(Preference preference) {
+                    return GrassSettingsFragment.this.m9xe3dd49c9(preference);
+                }
+            });
+        }
     }
 
-    /* renamed from: lambda$onCreatePreferences$0$com-android-wallpaper-settings-GrassSettingsFragment, reason: not valid java name */
-    /* synthetic */ boolean m6x958acdec(Preference preference, Object newValue) {
+    static /* synthetic */ GLESScene lambda$onCreatePreferences$0(int width, int height) {
+        return new GrassGLRS(width, height);
+    }
+
+    /* renamed from: lambda$onCreatePreferences$1$com-android-wallpaper-settings-GrassSettingsFragment, reason: not valid java name */
+    /* synthetic */ boolean m7xafa64c8b(Preference preference, Object newValue) {
         if (!(newValue instanceof Boolean) || !((Boolean) newValue).booleanValue()) {
             updateSunToggleState();
             return true;
@@ -57,10 +86,29 @@ public class GrassSettingsFragment extends PreferenceFragmentCompat {
         return false;
     }
 
-    /* renamed from: lambda$onCreatePreferences$1$com-android-wallpaper-settings-GrassSettingsFragment, reason: not valid java name */
-    /* synthetic */ boolean m7xafa64c8b(Preference preference, Object newValue) {
+    /* renamed from: lambda$onCreatePreferences$2$com-android-wallpaper-settings-GrassSettingsFragment, reason: not valid java name */
+    /* synthetic */ boolean m8xc9c1cb2a(Preference preference, Object newValue) {
         updateSunToggleState();
         return true;
+    }
+
+    /* renamed from: lambda$onCreatePreferences$3$com-android-wallpaper-settings-GrassSettingsFragment, reason: not valid java name */
+    /* synthetic */ boolean m9xe3dd49c9(Preference pref) {
+        launchLivePreview(GrassWallpaper.class);
+        return true;
+    }
+
+    private void launchLivePreview(Class<?> wallpaperClass) {
+        ComponentName component = new ComponentName(requireContext(), wallpaperClass);
+        Intent intent = new Intent("android.service.wallpaper.LIVE_WALLPAPER_CHOOSER");
+        intent.putExtra("android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT", component);
+        try {
+            startActivity(intent);
+        } catch (ActivityNotFoundException e) {
+            Intent fallback = new Intent("android.service.wallpaper.CHANGE_LIVE_WALLPAPER");
+            fallback.putExtra("android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT", component);
+            startActivity(fallback);
+        }
     }
 
     @Override // androidx.fragment.app.Fragment

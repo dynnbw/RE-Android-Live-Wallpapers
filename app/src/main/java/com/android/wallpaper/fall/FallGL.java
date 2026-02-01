@@ -370,7 +370,10 @@ public class FallGL extends GLESScene {
     }
 
     private int loadTexture(int resourceId) {
-        Bitmap bitmap = BitmapFactory.decodeResource(this.mResources, resourceId);
+        BitmapFactory.Options options = new BitmapFactory.Options();
+        options.inScaled = false;
+        options.inPreferredConfig = Bitmap.Config.ARGB_8888;
+        Bitmap bitmap = BitmapFactory.decodeResource(this.mResources, resourceId, options);
         if (bitmap == null) {
             Log.e(TAG, "Failed to decode resource: " + resourceId);
             return 0;
@@ -379,8 +382,8 @@ public class FallGL extends GLESScene {
         int[] texture = new int[1];
         GLES20.glGenTextures(1, texture, 0);
         GLES20.glBindTexture(3553, texture[0]);
-        GLES20.glTexParameteri(3553, 10241, 9729);
-        GLES20.glTexParameteri(3553, 10240, 9729);
+        GLES20.glTexParameteri(3553, 10241, 9728);
+        GLES20.glTexParameteri(3553, 10240, 9728);
         GLES20.glTexParameteri(3553, 10242, 33071);
         GLES20.glTexParameteri(3553, 10243, 33071);
         GLUtils.texImage2D(3553, 0, bitmap, 0);
@@ -400,8 +403,8 @@ public class FallGL extends GLESScene {
         int[] texture = new int[1];
         GLES20.glGenTextures(1, texture, 0);
         GLES20.glBindTexture(3553, texture[0]);
-        GLES20.glTexParameteri(3553, 10241, 9729);
-        GLES20.glTexParameteri(3553, 10240, 9729);
+        GLES20.glTexParameteri(3553, 10241, 9728);
+        GLES20.glTexParameteri(3553, 10240, 9728);
         GLUtils.texImage2D(3553, 0, bitmap, 0);
         bitmap.recycle();
         return texture[0];

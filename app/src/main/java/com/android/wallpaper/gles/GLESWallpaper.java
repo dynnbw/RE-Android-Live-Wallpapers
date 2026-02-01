@@ -99,6 +99,8 @@ public abstract class GLESWallpaper extends WallpaperService {
             this.mVisible = visible;
             if (visible) {
                 startRenderer();
+            } else {
+                stopRenderer();
             }
         }
 
@@ -282,7 +284,7 @@ public abstract class GLESWallpaper extends WallpaperService {
                 }
                 long frameTime = System.currentTimeMillis() - now;
                 int[] attribList2 = attribList;
-                long sleep = Math.max(10L, 16 - frameTime);
+                long sleep = Math.max(10L, 33 - frameTime);
                 try {
                     Thread.sleep(sleep);
                 } catch (InterruptedException e) {

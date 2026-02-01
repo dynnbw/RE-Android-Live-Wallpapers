@@ -96,6 +96,42 @@ public class SunCalculator {
         return 90.0d - zenith;
     }
 
+    public double computeHourAngle(Calendar calendar) {
+        long millis = calendar.getTimeInMillis();
+        double d = millis;
+        Double.isNaN(d);
+        double t = (((d / 8.64E7d) + 2440587.5d) - 2451545.0d) / 36525.0d;
+        double l0 = (((36000.76983d * t) + 280.46646d) + ((3.032E-4d * t) * t)) % 360.0d;
+        if (l0 < 0.0d) {
+            l0 += 360.0d;
+        }
+        double m = ((35999.05029d * t) + 357.52911d) - ((1.537E-4d * t) * t);
+        double e = (0.016708634d - (4.2037E-5d * t)) - ((1.267E-7d * t) * t);
+        double y = Math.tan(Math.toRadians(11.7196455d));
+        double y2 = y * y;
+        double eqTime = Math.toDegrees(((((Math.sin(Math.toRadians(l0) * 2.0d) * y2) - ((e * 2.0d) * Math.sin(Math.toRadians(m)))) + ((((e * 4.0d) * y2) * Math.sin(Math.toRadians(m))) * Math.cos(Math.toRadians(l0) * 2.0d))) - (((0.5d * y2) * y2) * Math.sin(Math.toRadians(l0) * 4.0d))) - (((1.25d * e) * e) * Math.sin(Math.toRadians(m) * 2.0d))) * 4.0d;
+        int hour = calendar.get(11);
+        int minute = calendar.get(12);
+        int second = calendar.get(13);
+        double jd = hour;
+        Double.isNaN(jd);
+        double t2 = minute;
+        Double.isNaN(t2);
+        double d2 = (jd * 60.0d) + t2;
+        double d3 = second;
+        Double.isNaN(d3);
+        double localMinutes = d2 + (d3 / 60.0d);
+        double offset = this.mTimeZone.getOffset(millis);
+        Double.isNaN(offset);
+        double tzOffsetHours = offset / 3600000.0d;
+        double trueSolarTime = (((localMinutes + eqTime) + (this.mLongitude * 4.0d)) - (60.0d * tzOffsetHours)) % 1440.0d;
+        if (trueSolarTime < 0.0d) {
+            trueSolarTime += 1440.0d;
+        }
+        double hourAngle = (trueSolarTime / 4.0d) - 180.0d;
+        return hourAngle < -180.0d ? hourAngle + 360.0d : hourAngle;
+    }
+
     public boolean isSunRising(Calendar calendar) {
         Calendar prev = (Calendar) calendar.clone();
         prev.add(12, -1);
@@ -148,9 +184,9 @@ public class SunCalculator {
         double lst = (((lng / 15.0d) + (h / 15.0d)) - (ra / 15.0d)) % 24.0d;
         double ra2 = this.mLongitude;
         double localTime = lst - (ra2 / 15.0d);
-        double rawOffset = this.mTimeZone.getRawOffset();
-        Double.isNaN(rawOffset);
-        double utcOffset = rawOffset / 3600000.0d;
+        double offset = this.mTimeZone.getOffset(calendar.getTimeInMillis());
+        Double.isNaN(offset);
+        double utcOffset = offset / 3600000.0d;
         double localTimeZone = (localTime + utcOffset) % 24.0d;
         if (localTimeZone < 0.0d) {
             return localTimeZone + 24.0d;

@@ -13,18 +13,9 @@
             android:layout_height="wrap_content"
             android:title="@string/settings_title"
             app:titleTextColor="@color/md_theme_onPrimary"/>
-        <com.google.android.material.tabs.TabLayout
-            android:id="@+id/tab_layout"
-            android:background="@color/md_theme_primary"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:tabIndicatorAnimationDuration="200"
-            app:tabIndicatorColor="@color/md_theme_onPrimary"
-            app:tabSelectedTextColor="@color/md_theme_onPrimary"
-            app:tabTextColor="@color/md_theme_onPrimary"/>
     </com.google.android.material.appbar.AppBarLayout>
-    <androidx.viewpager2.widget.ViewPager2
-        android:id="@+id/view_pager"
+    <FrameLayout
+        android:id="@+id/settings_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         app:layout_behavior="@string/appbar_scrolling_view_behavior"/>

@@ -238,8 +238,8 @@ public class GrassGL extends GLESScene {
 
     private void loadSingleTexture(int resId, int texId) {
         GLES20.glBindTexture(3553, texId);
-        GLES20.glTexParameteri(3553, 10241, 9729);
-        GLES20.glTexParameteri(3553, 10240, 9729);
+        GLES20.glTexParameteri(3553, 10241, 9728);
+        GLES20.glTexParameteri(3553, 10240, 9728);
         GLES20.glTexParameteri(3553, 10242, 10497);
         GLES20.glTexParameteri(3553, 10243, 10497);
         Bitmap bitmap = null;
@@ -247,6 +247,7 @@ public class GrassGL extends GLESScene {
             try {
                 BitmapFactory.Options options = new BitmapFactory.Options();
                 options.inScaled = false;
+                options.inPreferredConfig = Bitmap.Config.ARGB_8888;
                 bitmap = BitmapFactory.decodeResource(this.mResources, resId, options);
                 if (bitmap == null) {
                     Log.w(TAG, "Bitmap decode failed for resId: " + resId);

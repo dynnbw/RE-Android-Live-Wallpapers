@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <Preference
+        android:title="@string/settings_entry_config"
+        android:key="pref_config"
+        app:fragment="com.android.wallpaper.settings.ConfigSettingsFragment"/>
+    <Preference
+        android:title="@string/settings_entry_fall"
+        android:key="pref_fall"
+        app:fragment="com.android.wallpaper.settings.FallSettingsFragment"/>
+    <Preference
+        android:title="@string/settings_entry_grass"
+        android:key="pref_grass"
+        app:fragment="com.android.wallpaper.settings.GrassSettingsFragment"/>
+</PreferenceScreen>

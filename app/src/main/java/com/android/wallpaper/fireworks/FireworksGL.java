@@ -648,8 +648,8 @@ public class FireworksGL extends GLESScene {
         int[] tex = new int[1];
         GLES20.glGenTextures(1, tex, 0);
         GLES20.glBindTexture(3553, tex[0]);
-        GLES20.glTexParameteri(3553, 10241, 9729);
-        GLES20.glTexParameteri(3553, 10240, 9729);
+        GLES20.glTexParameteri(3553, 10241, 9728);
+        GLES20.glTexParameteri(3553, 10240, 9728);
         GLES20.glTexParameteri(3553, 10242, repeat ? 10497 : 33071);
         GLES20.glTexParameteri(3553, 10243, repeat ? 10497 : 33071);
         GLUtils.texImage2D(3553, 0, bmp, 0);

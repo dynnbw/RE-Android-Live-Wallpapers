@@ -361,7 +361,7 @@ public class GrassGLRS extends GLESScene {
         int[] tex = new int[1];
         GLES20.glGenTextures(1, tex, 0);
         GLES20.glBindTexture(3553, tex[0]);
-        GLES20.glTexParameteri(3553, 10241, mipmap ? 9987 : 9728);
+        GLES20.glTexParameteri(3553, 10241, mipmap ? 9984 : 9728);
         GLES20.glTexParameteri(3553, 10240, 9728);
         GLES20.glTexParameteri(3553, 10242, repeat ? 10497 : 33071);
         GLES20.glTexParameteri(3553, 10243, repeat ? 10497 : 33071);
@@ -377,7 +377,7 @@ public class GrassGLRS extends GLESScene {
         int[] tex = new int[1];
         GLES20.glGenTextures(1, tex, 0);
         GLES20.glBindTexture(3553, tex[0]);
-        GLES20.glTexParameteri(3553, 10241, 9987);
+        GLES20.glTexParameteri(3553, 10241, 9984);
         GLES20.glTexParameteri(3553, 10240, 9728);
         GLES20.glTexParameteri(3553, 10242, 10497);
         GLES20.glTexParameteri(3553, 10243, 10497);
@@ -909,7 +909,8 @@ public class GrassGLRS extends GLESScene {
     }
 
     private void updateAccurateWeights() {
-        float wNight;
+        float duskToNightStart;
+        float duskEnd;
         long nowMs = System.currentTimeMillis();
         updateLocationFromSystem(nowMs);
         TimeZone tz = TimeZone.getDefault();
@@ -985,45 +986,125 @@ public class GrassGLRS extends GLESScene {
         if (j != 0 && nowMs - j < intervalMs) {
             return;
         }
-        float wSunrise = 0.0f;
         float wSunset = 0.0f;
         float wSky = 0.0f;
-        if (rising) {
+        float nowMinutes = (now.get(11) * 60.0f) + now.get(12) + (now.get(13) / 60.0f);
+        float sunriseMin = (float) (sunrise * 60.0d);
+        float sunsetMin = (float) (sunset * 60.0d);
+        if (sunriseMin >= 0.0f && sunriseMin < 1440.0f && sunsetMin > 0.0f && sunsetMin <= 1440.0f && sunsetMin > sunriseMin) {
+            float sunriseMin2 = sunriseMin + 20.0f;
+            float dawnHoldEnd = sunriseMin + 40.0f;
+            float dawnToDayEnd = sunriseMin + 60.0f;
+            float duskStart = sunsetMin - 80.0f;
+            float sunsetMin2 = duskStart + 40.0f;
+            float wNight = sunsetMin2 + 20.0f;
+            float wSunrise = wNight + 50.0f;
+            if (!isBetweenClock(nowMinutes, sunriseMin, sunriseMin2)) {
+                if (isBetweenClock(nowMinutes, sunriseMin2, dawnHoldEnd)) {
+                    duskEnd = 1.0f;
+                    duskToNightStart = 0.0f;
+                } else if (!isBetweenClock(nowMinutes, dawnHoldEnd, dawnToDayEnd)) {
+                    if (!isBetweenClock(nowMinutes, duskStart, sunsetMin2)) {
+                        if (isBetweenClock(nowMinutes, sunsetMin2, wNight)) {
+                            wSunset = 1.0f;
+                            duskToNightStart = 0.0f;
+                            duskEnd = 0.0f;
+                        } else if (!isBetweenClock(nowMinutes, wNight, wSunrise)) {
+                            if (isBetweenClock(nowMinutes, dawnToDayEnd, duskStart)) {
+                                wSky = 1.0f;
+                                duskToNightStart = 0.0f;
+                                duskEnd = 0.0f;
+                            } else {
+                                duskToNightStart = 1.0f;
+                                duskEnd = 0.0f;
+                            }
+                        } else {
+                            float t = clockProgress(nowMinutes, wNight, wSunrise);
+                            duskToNightStart = t;
+                            wSunset = 1.0f - t;
+                            duskEnd = 0.0f;
+                        }
+                    } else {
+                        float t2 = clockProgress(nowMinutes, duskStart, sunsetMin2);
+                        wSunset = t2;
+                        wSky = 1.0f - t2;
+                        duskToNightStart = 0.0f;
+                        duskEnd = 0.0f;
+                    }
+                } else {
+                    float t3 = clockProgress(nowMinutes, dawnHoldEnd, dawnToDayEnd);
+                    wSky = t3;
+                    duskEnd = 1.0f - t3;
+                    duskToNightStart = 0.0f;
+                }
+            } else {
+                float t4 = clockProgress(nowMinutes, sunriseMin, sunriseMin2);
+                duskEnd = t4;
+                duskToNightStart = 1.0f - t4;
+            }
+        } else if (rising) {
             if (altitude <= -6.0d) {
-                wNight = 1.0f;
+                duskToNightStart = 1.0f;
+                duskEnd = 0.0f;
             } else if (altitude <= 0.0d) {
-                wNight = 1.0f - ((float) ((altitude + 6.0d) / 6.0d));
-                wSunrise = 1.0f - wNight;
+                duskToNightStart = 1.0f - ((float) ((altitude + 6.0d) / 6.0d));
+                duskEnd = 1.0f - duskToNightStart;
             } else if (altitude <= 5.0d) {
-                wSunrise = (float) ((5.0d - altitude) / 5.0d);
-                wSky = 1.0f - wSunrise;
-                wNight = 0.0f;
+                duskEnd = (float) ((5.0d - altitude) / 5.0d);
+                wSky = 1.0f - duskEnd;
+                duskToNightStart = 0.0f;
             } else {
                 wSky = 1.0f;
-                wNight = 0.0f;
+                duskToNightStart = 0.0f;
+                duskEnd = 0.0f;
             }
         } else if (altitude >= 5.0d) {
             wSky = 1.0f;
-            wNight = 0.0f;
+            duskToNightStart = 0.0f;
+            duskEnd = 0.0f;
         } else if (altitude >= 0.0d) {
             float wSky2 = (float) (altitude / 5.0d);
             wSunset = 1.0f - wSky2;
             wSky = wSky2;
-            wNight = 0.0f;
+            duskToNightStart = 0.0f;
+            duskEnd = 0.0f;
         } else if (altitude >= -6.0d) {
             float wSunset2 = (float) ((altitude + 6.0d) / 6.0d);
-            wNight = 1.0f - wSunset2;
+            duskToNightStart = 1.0f - wSunset2;
             wSunset = wSunset2;
+            duskEnd = 0.0f;
         } else {
-            wNight = 1.0f;
+            duskToNightStart = 1.0f;
+            duskEnd = 0.0f;
         }
         float[] fArr5 = this.mAccurateWeights;
-        fArr5[0] = wNight;
-        fArr5[1] = wSunrise;
+        fArr5[0] = duskToNightStart;
+        fArr5[1] = duskEnd;
         fArr5[2] = wSunset;
         fArr5[3] = wSky;
         this.mLastWeightUpdateMs = nowMs;
         this.mLastSunAltitude = altitude;
+    }
+
+    private boolean isBetweenClock(float now, float start, float end) {
+        return start <= end ? now >= start && now < end : now >= start || now < end;
+    }
+
+    private float clockProgress(float now, float start, float end) {
+        float duration;
+        float duration2;
+        if (start <= end) {
+            duration2 = end - start;
+            duration = now - start;
+        } else {
+            float duration3 = (1440.0f - start) + end;
+            duration = now >= start ? now - start : (1440.0f - start) + now;
+            duration2 = duration3;
+        }
+        if (duration2 <= 0.0f) {
+            return 0.0f;
+        }
+        return clamp(duration / duration2, 0.0f, 1.0f);
     }
 
     private void updateLocationFromSystem(long nowMs) {
@@ -1105,61 +1186,31 @@ public class GrassGLRS extends GLESScene {
     }
 
     private void drawSun() {
-        double nowSec;
-        double setSec;
+        float sunX;
         if (this.mSunCalculator == null) {
-            return;
-        }
-        double d = this.mLastSunriseOfficialHour;
-        if (d <= 0.0d) {
-            d = this.mLastSunriseHour;
-        }
-        double riseHour = d;
-        double d2 = this.mLastSunsetOfficialHour;
-        if (d2 <= 0.0d) {
-            d2 = this.mLastSunsetHour;
-        }
-        double setHour = d2;
-        if (riseHour <= 0.0d || setHour <= 0.0d || riseHour >= 24.0d || setHour >= 24.0d) {
             return;
         }
         if (this.mSpriteBuffer == null) {
             this.mSpriteBuffer = ByteBuffer.allocateDirect(64).order(ByteOrder.nativeOrder()).asFloatBuffer();
         }
         Calendar now = Calendar.getInstance(this.mTimeZone);
-        double d3 = now.get(11);
-        Double.isNaN(d3);
-        double d4 = now.get(12);
-        Double.isNaN(d4);
-        double d5 = (d3 * 3600.0d) + (d4 * 60.0d);
-        double d6 = now.get(13);
-        Double.isNaN(d6);
-        double nowSec2 = d5 + d6;
-        double riseSec = riseHour * 3600.0d;
-        double setSec2 = 3600.0d * setHour;
-        if (setSec2 == riseSec) {
-            return;
-        }
-        if (setSec2 >= riseSec) {
-            nowSec = nowSec2;
-            setSec = setSec2;
+        double sunrise = this.mLastSunriseOfficialHour;
+        double sunset = this.mLastSunsetOfficialHour;
+        if (sunrise >= 0.0d && sunrise < 24.0d && sunset > 0.0d && sunset <= 24.0d && sunset > sunrise) {
+            float nowHours = now.get(11) + (now.get(12) / 60.0f) + (now.get(13) / 3600.0f);
+            float ratio = clamp((nowHours - ((float) sunrise)) / ((float) (sunset - sunrise)), -0.1f, 1.1f);
+            float ratioX = (1.4f * ratio) - 0.1f;
+            float sunX2 = this.mWidth * clamp(ratioX, -0.1f, 1.1f);
+            sunX = sunX2;
         } else {
-            double setSec3 = setSec2 + 86400.0d;
-            if (nowSec2 >= riseSec) {
-                nowSec = nowSec2;
-                setSec = setSec3;
-            } else {
-                nowSec = nowSec2 + 86400.0d;
-                setSec = setSec3;
-            }
+            double hourAngleDeg = this.mSunCalculator.computeHourAngle(now);
+            float ratioX2 = clamp((float) ((180.0d + hourAngleDeg) / 360.0d), -0.1f, 1.1f);
+            float ratioExtended = (1.4f * ratioX2) - 0.1f;
+            sunX = this.mWidth * clamp(ratioExtended, -0.1f, 1.1f);
         }
-        double ratioX = (nowSec - riseSec) / (setSec - riseSec);
-        double d7 = this.mWidth;
-        Double.isNaN(d7);
-        float sunX = (float) (d7 * ratioX);
         float clampedAlt = clamp((float) this.mLastSunAltitude, 0.0f, 90.0f);
         float sunY = this.mHeight * (1.0f - (clampedAlt / 90.0f));
-        float size = this.mWidth * 0.18f;
+        float size = this.mWidth * 0.32f;
         float alpha = clamp((float) ((this.mLastSunAltitude + 6.0d) / 12.0d), 0.0f, 1.0f);
         GLES20.glUseProgram(this.mBackgroundProgram);
         GLES20.glBlendFunc(770, 771);

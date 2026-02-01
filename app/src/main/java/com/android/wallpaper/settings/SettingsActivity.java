@@ -2,37 +2,65 @@ package com.android.wallpaper.settings;
 
 import android.os.Bundle;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.viewpager2.widget.ViewPager2;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
+import androidx.preference.Preference;
+import androidx.preference.PreferenceFragmentCompat;
 import com.android.wallpaper.R;
 import com.google.android.material.appbar.MaterialToolbar;
-import com.google.android.material.tabs.TabLayout;
-import com.google.android.material.tabs.TabLayoutMediator;
 
 /* loaded from: classes.dex */
-public class SettingsActivity extends AppCompatActivity {
+public class SettingsActivity extends AppCompatActivity implements PreferenceFragmentCompat.OnPreferenceStartFragmentCallback {
     @Override // androidx.fragment.app.FragmentActivity, androidx.activity.ComponentActivity, androidx.core.app.ComponentActivity, android.app.Activity
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_settings);
         MaterialToolbar toolbar = (MaterialToolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
-        ViewPager2 viewPager = (ViewPager2) findViewById(R.id.view_pager);
-        TabLayout tabLayout = (TabLayout) findViewById(R.id.tab_layout);
-        SettingsPagerAdapter adapter = new SettingsPagerAdapter(this);
-        viewPager.setAdapter(adapter);
-        new TabLayoutMediator(tabLayout, viewPager, new TabLayoutMediator.TabConfigurationStrategy() { // from class: com.android.wallpaper.settings.SettingsActivity$$ExternalSyntheticLambda0
-            @Override // com.google.android.material.tabs.TabLayoutMediator.TabConfigurationStrategy
-            public final void onConfigureTab(TabLayout.Tab tab, int i) {
-                SettingsActivity.lambda$onCreate$0(tab, i);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
+        if (savedInstanceState == null) {
+            getSupportFragmentManager().beginTransaction().replace(R.id.settings_container, new SettingsMainFragment()).commit();
+            setTitle(R.string.settings_title);
+        }
+        getSupportFragmentManager().addOnBackStackChangedListener(new FragmentManager.OnBackStackChangedListener() { // from class: com.android.wallpaper.settings.SettingsActivity$$ExternalSyntheticLambda0
+            @Override // androidx.fragment.app.FragmentManager.OnBackStackChangedListener
+            public final void onBackStackChanged() {
+                SettingsActivity.this.m10x8e3c0407();
             }
-        }).attach();
+        });
     }
 
-    static /* synthetic */ void lambda$onCreate$0(TabLayout.Tab tab, int position) {
-        if (position == 0) {
-            tab.setText(R.string.settings_tab_fall);
-        } else {
-            tab.setText(R.string.settings_tab_grass);
+    /* renamed from: lambda$onCreate$0$com-android-wallpaper-settings-SettingsActivity, reason: not valid java name */
+    /* synthetic */ void m10x8e3c0407() {
+        if (getSupportFragmentManager().getBackStackEntryCount() == 0) {
+            setTitle(R.string.settings_title);
         }
+    }
+
+    @Override // androidx.preference.PreferenceFragmentCompat.OnPreferenceStartFragmentCallback
+    public boolean onPreferenceStartFragment(PreferenceFragmentCompat caller, Preference pref) {
+        String fragmentClass = pref.getFragment();
+        if (fragmentClass == null) {
+            return false;
+        }
+        Fragment fragment = getSupportFragmentManager().getFragmentFactory().instantiate(getClassLoader(), fragmentClass);
+        fragment.setArguments(pref.getExtras());
+        getSupportFragmentManager().beginTransaction().replace(R.id.settings_container, fragment).addToBackStack(pref.getKey()).commit();
+        CharSequence title = pref.getTitle();
+        if (title != null) {
+            setTitle(title);
+            return true;
+        }
+        return true;
+    }
+
+    @Override // androidx.appcompat.app.AppCompatActivity
+    public boolean onSupportNavigateUp() {
+        if (getSupportFragmentManager().popBackStackImmediate()) {
+            return true;
+        }
+        return super.onSupportNavigateUp();
     }
 }
