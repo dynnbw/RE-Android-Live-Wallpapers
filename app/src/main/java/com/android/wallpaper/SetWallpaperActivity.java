@@ -6,9 +6,11 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import com.android.wallpaper.fall.FallWallpaper;
+import com.android.wallpaper.fireworks.FireworksWallpaper;
 import com.android.wallpaper.galaxy.GalaxyWallpaper;
 import com.android.wallpaper.grass.GrassWallpaper;
 import com.android.wallpaper.nexus.NexusWallpaper;
+import com.android.wallpaper.wildworld.WildWorldWallpaper;
 
 /* loaded from: classes.dex */
 public class SetWallpaperActivity extends Activity {
@@ -30,9 +32,23 @@ public class SetWallpaperActivity extends Activity {
         Log.d(TAG, "Setting wallpaper: " + wallpaper);
         String lowerCase = wallpaper.toLowerCase();
         switch (lowerCase.hashCode()) {
+            case -1984841208:
+                if (lowerCase.equals("wildworld")) {
+                    c = 3;
+                    break;
+                }
+                c = 65535;
+                break;
             case -1253268720:
                 if (lowerCase.equals("galaxy")) {
                     c = 1;
+                    break;
+                }
+                c = 65535;
+                break;
+            case -264202484:
+                if (lowerCase.equals("fireworks")) {
+                    c = 4;
                     break;
                 }
                 c = 65535;
@@ -64,6 +80,12 @@ public class SetWallpaperActivity extends Activity {
                 break;
             case 2:
                 wallpaperClass = NexusWallpaper.class;
+                break;
+            case 3:
+                wallpaperClass = WildWorldWallpaper.class;
+                break;
+            case 4:
+                wallpaperClass = FireworksWallpaper.class;
                 break;
             default:
                 wallpaperClass = FallWallpaper.class;

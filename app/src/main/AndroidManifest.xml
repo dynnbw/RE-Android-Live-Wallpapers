@@ -13,6 +13,7 @@
     <original-package android:name="com.android.wallpaper"/>
     <uses-feature android:name="android.software.live_wallpaper"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <uses-permission android:name="android.permission.CAMERA"/>
     <application
         android:label="@string/wallpapers"
@@ -20,6 +21,16 @@
         android:debuggable="true"
         android:extractNativeLibs="true"
         android:appComponentFactory="androidx.core.app.CoreComponentFactory">
+        <activity
+            android:theme="@style/Theme.WallpaperSettings"
+            android:label="@string/settings_title"
+            android:name="com.android.wallpaper.settings.SettingsActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
         <activity
             android:theme="@android:style/Theme.NoTitleBar.Fullscreen"
             android:label="Set Wallpaper"
@@ -114,6 +125,32 @@
             <meta-data
                 android:name="android.service.wallpaper"
                 android:resource="@xml/fall"/>
+        </service>
+        <service
+            android:label="@string/wallpaper_wildworld"
+            android:name="com.android.wallpaper.wildworld.WildWorldWallpaper"
+            android:permission="android.permission.BIND_WALLPAPER"
+            android:enabled="@bool/config_enable_wildworld_wallpaper"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/wildworld"/>
+        </service>
+        <service
+            android:label="@string/wallpaper_fireworks"
+            android:name="com.android.wallpaper.fireworks.FireworksWallpaper"
+            android:permission="android.permission.BIND_WALLPAPER"
+            android:enabled="@bool/config_enable_fireworks_wallpaper"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/fireworks"/>
         </service>
         <activity
             android:theme="@android:style/Theme"

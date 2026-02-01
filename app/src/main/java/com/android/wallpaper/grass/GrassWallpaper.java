@@ -7,6 +7,6 @@ import com.android.wallpaper.gles.GLESWallpaper;
 public class GrassWallpaper extends GLESWallpaper {
     @Override // com.android.wallpaper.gles.GLESWallpaper
     protected GLESScene createScene(int width, int height) {
-        return new GrassGL(width, height);
+        return new GrassGLRS(width, height);
     }
 }

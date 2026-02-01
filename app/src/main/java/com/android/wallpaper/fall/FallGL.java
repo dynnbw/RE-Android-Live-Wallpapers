@@ -11,6 +11,7 @@ import android.opengl.Matrix;
 import android.util.Log;
 import com.android.wallpaper.R;
 import com.android.wallpaper.gles.GLESScene;
+import com.android.wallpaper.settings.WallpaperSettings;
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -22,8 +23,8 @@ import java.util.Random;
 
 /* loaded from: classes.dex */
 public class FallGL extends GLESScene {
+    private static final int DEFAULT_LEAVES_COUNT = 14;
     private static final float LEAF_SIZE = 0.55f;
-    private static final int LEAVES_COUNT = 14;
     private static final int MAX_DROPS = 10;
     private static final int MESH_RESOLUTION = 48;
     private static final float RIPPLE_SPEED = 0.3f;
@@ -39,7 +40,9 @@ public class FallGL extends GLESScene {
     private float mGlHeight;
     private float mGlWidth;
     private boolean mInitialized;
+    private int mLastLeafCount;
     private long mLastTimeMs;
+    private int mLeafCount;
     private Leaf[] mLeaves;
     private int mLeavesTexture;
     private float[] mMVPMatrix;
@@ -130,6 +133,8 @@ public class FallGL extends GLESScene {
     public FallGL(int width, int height) {
         super(width, height);
         this.mRandom = new Random();
+        this.mLeafCount = 14;
+        this.mLastLeafCount = 14;
         this.mProjectionMatrix = new float[16];
         this.mViewMatrix = new float[16];
         this.mModelMatrix = new float[16];
@@ -167,17 +172,20 @@ public class FallGL extends GLESScene {
             return;
         }
         this.mInitialized = true;
-        this.mLeaves = new Leaf[14];
+        int fallLeafCount = WallpaperSettings.getFallLeafCount(14);
+        this.mLeafCount = fallLeafCount;
+        this.mLastLeafCount = fallLeafCount;
+        this.mLeaves = new Leaf[fallLeafCount];
         int i = 0;
         while (true) {
-            if (i >= 14) {
+            if (i >= this.mLeafCount) {
                 break;
             }
             this.mLeaves[i] = new Leaf();
             this.mLeaves[i].init(this.mRandom, 8, false);
             i++;
         }
-        Log.d(TAG, "Prepared 14 leaves");
+        Log.d(TAG, "Prepared " + this.mLeafCount + " leaves");
         this.mDrops = new Drop[10];
         for (int i2 = 0; i2 < 10; i2++) {
             this.mDrops[i2] = new Drop();
@@ -569,6 +577,17 @@ public class FallGL extends GLESScene {
     }
 
     private void updateLeaves() {
+        int desiredCount = WallpaperSettings.getFallLeafCount(14);
+        if (desiredCount != this.mLastLeafCount && desiredCount > 0) {
+            this.mLeafCount = desiredCount;
+            this.mLastLeafCount = desiredCount;
+            this.mLeaves = new Leaf[desiredCount];
+            for (int i = 0; i < this.mLeafCount; i++) {
+                this.mLeaves[i] = new Leaf();
+                this.mLeaves[i].init(this.mRandom, 8, false);
+            }
+            Log.d(TAG, "Updated leaf count to " + this.mLeafCount);
+        }
         for (Leaf leaf : this.mLeaves) {
             if (leaf.altitude <= 0.0f) {
                 if (!leaf.rippled) {

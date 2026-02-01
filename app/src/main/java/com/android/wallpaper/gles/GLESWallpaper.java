@@ -1,5 +1,6 @@
 package com.android.wallpaper.gles;
 
+import android.content.Context;
 import android.content.res.Resources;
 import android.graphics.Rect;
 import android.opengl.EGL14;
@@ -15,10 +16,19 @@ import android.view.SurfaceHolder;
 
 /* loaded from: classes.dex */
 public abstract class GLESWallpaper extends WallpaperService {
+    private static Context sAppContext;
+
     protected abstract GLESScene createScene(int i, int i2);
+
+    public static Context getAppContext() {
+        return sAppContext;
+    }
 
     @Override // android.service.wallpaper.WallpaperService
     public WallpaperService.Engine onCreateEngine() {
+        if (sAppContext == null) {
+            sAppContext = getApplicationContext();
+        }
         System.out.println("===== onCreateEngine called =====");
         Log.d("GLESWallpaper", "===== onCreateEngine called =====");
         try {
@@ -89,8 +99,6 @@ public abstract class GLESWallpaper extends WallpaperService {
             this.mVisible = visible;
             if (visible) {
                 startRenderer();
-            } else {
-                stopRenderer();
             }
         }
 
@@ -198,20 +206,23 @@ public abstract class GLESWallpaper extends WallpaperService {
             SurfaceHolder surfaceHolder = this.mHolder;
             Surface surface = surfaceHolder == null ? null : surfaceHolder.getSurface();
             Log.d("GLESWallpaper", "Surface: holder=" + (this.mHolder != null) + ", surface=" + (surface != null) + ", isValid=" + (surface != null ? surface.isValid() : false));
+            EGLSurface eglSurface2 = EGL14.EGL_NO_SURFACE;
             if (surface != null && surface.isValid()) {
                 int[] surfaceAttribs = {12344};
-                EGLSurface eglSurface2 = EGL14.eglCreateWindowSurface(display, config, surface, surfaceAttribs, 0);
-                eglSurface = eglSurface2;
+                EGLSurface eglSurface3 = EGL14.eglCreateWindowSurface(display, config, surface, surfaceAttribs, 0);
+                eglSurface = eglSurface3;
             } else {
-                eglSurface = null;
+                eglSurface = eglSurface2;
             }
             Log.d("GLESWallpaper", "EGL surface created: " + ((eglSurface == null || eglSurface == EGL14.EGL_NO_SURFACE) ? false : true));
-            if (eglSurface == null) {
-                Log.e("GLESWallpaper", "ERROR: eglSurface is null, stopping");
+            if (eglSurface == null || eglSurface == EGL14.EGL_NO_SURFACE) {
+                Log.e("GLESWallpaper", "ERROR: eglSurface invalid, stopping");
                 this.mRunning = false;
             }
-            EGL14.eglMakeCurrent(display, eglSurface, eglSurface, context);
-            Log.d("GLESWallpaper", "EGL made current");
+            if (this.mRunning) {
+                EGL14.eglMakeCurrent(display, eglSurface, eglSurface, context);
+                Log.d("GLESWallpaper", "EGL made current");
+            }
             GLESScene gLESScene = this.mScene;
             if (gLESScene == null && this.mHolder != null) {
                 Log.d("GLESWallpaper", "Scene is null in GL thread, creating now as fallback");
@@ -247,20 +258,29 @@ public abstract class GLESWallpaper extends WallpaperService {
             Log.d("GLESWallpaper", "mScene.start() completed");
             long lastTime = System.currentTimeMillis();
             int frameCount = 0;
-            while (this.mRunning && this.mVisible) {
-                long now = System.currentTimeMillis();
+            while (true) {
+                if (!this.mRunning) {
+                    break;
+                }
                 long lastTime2 = lastTime;
+                long now = System.currentTimeMillis();
                 GLESScene gLESScene3 = this.mScene;
                 if (gLESScene3 != null) {
                     gLESScene3.drawFrame(now);
                 }
-                EGL14.eglSwapBuffers(display, eglSurface);
+                if (!EGL14.eglSwapBuffers(display, eglSurface)) {
+                    int error = EGL14.eglGetError();
+                    Log.e("GLESWallpaper", "eglSwapBuffers failed, error=0x" + Integer.toHexString(error));
+                    Log.e("GLESWallpaper", "eglSwapBuffers failed, stopping renderer");
+                    this.mRunning = false;
+                    break;
+                }
+                EGLConfig config2 = config;
                 int frameCount2 = frameCount + 1;
                 if (frameCount2 % 60 == 0) {
                     Log.d("GLESWallpaper", "Frame count: " + frameCount2);
                 }
                 long frameTime = System.currentTimeMillis() - now;
-                EGLConfig config2 = config;
                 int[] attribList2 = attribList;
                 long sleep = Math.max(10L, 16 - frameTime);
                 try {
@@ -268,9 +288,9 @@ public abstract class GLESWallpaper extends WallpaperService {
                 } catch (InterruptedException e) {
                 }
                 frameCount = frameCount2;
-                lastTime = lastTime2;
                 attribList = attribList2;
                 config = config2;
+                lastTime = lastTime2;
             }
             Log.d("GLESWallpaper", "===== GL THREAD EXIT LOOP: mRunning=" + this.mRunning + ", mVisible=" + this.mVisible);
             GLESScene gLESScene4 = this.mScene;
@@ -282,6 +302,7 @@ public abstract class GLESWallpaper extends WallpaperService {
             EGL14.eglDestroyContext(display, context);
             EGL14.eglTerminate(display);
             Log.d("GLESWallpaper", "===== GL THREAD STOPPED =====");
+            this.mThread = null;
         }
     }
 }

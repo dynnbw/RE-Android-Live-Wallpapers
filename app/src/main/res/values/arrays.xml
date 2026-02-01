@@ -38,4 +38,20 @@
     <item>palette_oceanic</item>
     <item>palette_zenburn</item>
   </string-array>
+<array name="grass_color_entries">
+        <item>@string/grass_color_default</item>
+        <item>@string/grass_color_green</item>
+        <item>@string/grass_color_blue</item>
+        <item>@string/grass_color_red</item>
+        <item>@string/grass_color_purple</item>
+        <item>@string/grass_color_yellow</item>
+    </array>
+<array name="grass_color_values">
+        <item>default</item>
+        <item>#66BB6A</item>
+        <item>#42A5F5</item>
+        <item>#EF5350</item>
+        <item>#AB47BC</item>
+        <item>#E9B534</item>
+    </array>
 </resources>

@@ -1,50 +1,69 @@
 <?xml version="1.0" encoding="utf-8"?>
-
 <palettes>
-  <!-- basic white polar clock with color-cycling rings -->
-  <palette kind="cycling"
-    id="palette_white_c"
-    background="#FFFFFFFF"
-    saturation="0.8" brightness="0.9" />
-  <!-- same as above, but on black -->
-  <palette kind="cycling"
-    id="palette_black_c"
-    background="#FF000000"
-    saturation="1.0" brightness="0.25" />
-  <!-- a nice gray color scheme with an orange seconds ring -->
-  <palette kind="fixed"
-    id="palette_gray"
-    background="#FF555555"
-    second="#FFCC8800" minute="#FF333333" hour="#FF000000"
-    day="#FF999999" month="#FF777777" />
-  <!-- smooth black with a purple cast -->
-  <palette kind="fixed"
-    id="palette_violet"
-    background="#FF181020"
-    second="#FF602070" minute="#603050" hour="#FF040008"
-    day="#FF706080" month="#FF403050" />
-  <!-- green on black -->
-  <palette kind="fixed"
-    id="palette_matrix"
-    background="#FF002200"
-    second="#FF00FF00" minute="#FF00BB00" hour="#FF007700"
-    day="#FF00AA00" month="#FF006600" />
-  <!-- orange -->
-  <palette kind="fixed"
-    id="palette_halloween"
-    background="#FF884400"
-    second="#FFFFFF00" minute="#FFFF8800" hour="#FFFF8800"
-    day="#FF000000" month="#FF000000" />
-  <!-- based on Zenburn by Jani Nurminen -->
-  <palette kind="fixed"
-    id="palette_zenburn"
-    background="#FF3f3f3f"
-    second="#FF8aCCCF" minute="#FFCB9292" hour="#FFCCDC90"
-    day="#FFDCA3A3" month="#FF7f9f7f" />
-  <!-- electric blue -->
-  <palette kind="fixed"
-    id="palette_oceanic"
-    background="#FF000066"
-    second="#FF6666FF" minute="#FF0000FF" hour="#FF0000AA"
-    day="#FF000033" month="#FF000011" />
+    <palette
+        background="#ffffffff"
+        brightness="0.9"
+        id="palette_white_c"
+        kind="cycling"
+        saturation="0.8"/>
+    <palette
+        background="#ff000000"
+        brightness="0.25"
+        id="palette_black_c"
+        kind="cycling"
+        saturation="1"/>
+    <palette
+        background="#ff555555"
+        day="#ff999999"
+        hour="#ff000000"
+        id="palette_gray"
+        kind="fixed"
+        minute="#ff333333"
+        month="#ff777777"
+        second="#ffcc8800"/>
+    <palette
+        background="#ff181020"
+        day="#ff706080"
+        hour="#ff040008"
+        id="palette_violet"
+        kind="fixed"
+        minute="#603050"
+        month="#ff403050"
+        second="#ff602070"/>
+    <palette
+        background="#ff002200"
+        day="#ff00aa00"
+        hour="#ff007700"
+        id="palette_matrix"
+        kind="fixed"
+        minute="#ff00bb00"
+        month="#ff006600"
+        second="#ff00ff00"/>
+    <palette
+        background="#ff884400"
+        day="#ff000000"
+        hour="#ffff8800"
+        id="palette_halloween"
+        kind="fixed"
+        minute="#ffff8800"
+        month="#ff000000"
+        second="#ffffff00"/>
+    <palette
+        background="#ff3f3f3f"
+        day="#ffdca3a3"
+        hour="#ffccdc90"
+        id="palette_zenburn"
+        kind="fixed"
+        minute="#ffcb9292"
+        month="#ff7f9f7f"
+        second="#ff8acccf"/>
+    <palette
+        background="#ff000066"
+        day="#ff000033"
+        hour="#ff0000aa"
+        id="palette_oceanic"
+        kind="fixed"
+        minute="#ff0000ff"
+        month="#ff000011"
+        second="#ff6666ff"/>
 </palettes>

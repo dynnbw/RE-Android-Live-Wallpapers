@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <SeekBarPreference
+        android:max="40"
+        android:title="@string/pref_fall_leaf_count"
+        android:key="pref_fall_leaf_count"
+        android:defaultValue="14"
+        app:showSeekBarValue="true"/>
+    <Preference android:title="@string/pref_open_wallpaper_picker">
+        <intent android:action="android.intent.action.SET_WALLPAPER"/>
+    </Preference>
+</PreferenceScreen>
