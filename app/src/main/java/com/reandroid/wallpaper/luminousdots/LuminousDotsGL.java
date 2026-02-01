@@ -61,17 +61,6 @@ public class LuminousDotsGL extends GLESScene {
     private boolean mInitialized = false;
     private float mScale = 1.0f;
     private static final String TAG = "LuminousDotsGL";
-    // 强制全屏粉色模式标志与颜色
-    private boolean mForcePink = false;
-    private final float[] mPinkColor = new float[]{1.0f, 0.0f, 0.5f, 1.0f}; // 默认鲜粉色
-
-    public void setForcePink(boolean enable) {
-        mForcePink = enable;
-    }
-
-    public void setPinkColor(float r, float g, float b, float a) {
-        mPinkColor[0] = r; mPinkColor[1] = g; mPinkColor[2] = b; mPinkColor[3] = a;
-    }
     private float mSpeed = 5.0f;
     private boolean mTouchFeedback = true;
 
@@ -286,13 +275,6 @@ public class LuminousDotsGL extends GLESScene {
     public void drawFrame(long timeMs) {
         if (mProgram == 0) return;
         GLES20.glViewport(0, 0, mWidth, mHeight);
-        // 如果开启强制粉色模式，则直接用粉色清屏并返回
-        if (mForcePink) {
-            GLES20.glClearColor(mPinkColor[0], mPinkColor[1], mPinkColor[2], mPinkColor[3]);
-            GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);
-            return;
-        }
-
         // diagnostic: clear to magenta so missing draw is obvious (默认调试色)
         GLES20.glClearColor(1f, 0f, 1f, 1f);
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);
