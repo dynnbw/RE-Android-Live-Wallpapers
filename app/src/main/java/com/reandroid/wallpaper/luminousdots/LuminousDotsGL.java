@@ -77,6 +77,11 @@ public class LuminousDotsGL extends GLESScene {
     private float mLayoutEndTimer = 8000.0f; // ms
     private long mNoViewedTimerGap = 0;
     private float uAlpha = 1.0f;
+    // Random pattern management
+    private java.util.concurrent.ConcurrentHashMap<Integer, com.reandroid.wallpaper.luminousdots.classes.RandomModel> mapRandomPattern = new java.util.concurrent.ConcurrentHashMap<>();
+    private java.util.concurrent.ConcurrentHashMap<Integer, com.reandroid.wallpaper.luminousdots.utils.RandomPatternThread> patternThreadList = new java.util.concurrent.ConcurrentHashMap<>();
+    private long createRandomPatternTimer = System.currentTimeMillis();
+    private int mMaxRandomCnt = 0;
 
         // 旋转与相机控制（来自原 LuminousDotsRenderer）
         private final float[][] rotateType = new float[][]{
@@ -152,6 +157,37 @@ public class LuminousDotsGL extends GLESScene {
         if (idx < 0) idx = rotateArrIdx.length - 1;
         if (idx >= rotateArrIdx.length) idx = 0;
         return idx;
+    }
+
+    // 创建随机图案（简化移植）
+    private void createRandomPattern(int arrIdx) {
+        try {
+            com.reandroid.wallpaper.luminousdots.classes.RandomPatternAttr attr = new com.reandroid.wallpaper.luminousdots.classes.RandomPatternAttr(arrIdx, mapRandomPattern, mConst, 4, 16, 0, 0, 5, 5, mSpeed);
+            com.reandroid.wallpaper.luminousdots.utils.RandomPatternThread t = new com.reandroid.wallpaper.luminousdots.utils.RandomPatternThread(attr);
+            t.SystemTimer = System.currentTimeMillis();
+            patternThreadList.put(arrIdx, t);
+            t.start();
+        } catch (Exception e) {
+            Log.w(TAG, "createRandomPattern failed", e);
+        }
+    }
+
+    private void deleteAllRandomPattern() {
+        try {
+            mapRandomPattern.clear();
+        } catch (Exception ignored) {}
+    }
+
+    private void deleteAllPatternThread() {
+        try {
+            for (Integer k : patternThreadList.keySet()) {
+                Thread t = patternThreadList.get(k);
+                if (t != null && t.isAlive()) {
+                    t.interrupt();
+                }
+            }
+            patternThreadList.clear();
+        } catch (Exception ignored) {}
     }
 
     private void checkGLError(String op) {
