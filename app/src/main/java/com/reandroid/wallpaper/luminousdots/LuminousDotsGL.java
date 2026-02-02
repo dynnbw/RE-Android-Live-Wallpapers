@@ -190,6 +190,25 @@ public class LuminousDotsGL extends GLESScene {
         } catch (Exception ignored) {}
     }
 
+    private void updateRandomPattern() {
+        synchronized (patternThreadList) {
+            for (Integer num : patternThreadList.keySet()) {
+                try {
+                    com.reandroid.wallpaper.luminousdots.utils.RandomPatternThread randomPatternThread = patternThreadList.get(num);
+                    if (randomPatternThread != null && !randomPatternThread.isRunning) {
+                        randomPatternThread.interrupt();
+                        patternThreadList.remove(num);
+                    }
+                    if (randomPatternThread != null) {
+                        randomPatternThread.SystemTimer = System.currentTimeMillis();
+                    }
+                } catch (java.util.ConcurrentModificationException e) {
+                    Log.e(TAG, "Update random pattern ", e);
+                }
+            }
+        }
+    }
+
     private void checkGLError(String op) {
         int error = GLES20.glGetError();
         if (error != GLES20.GL_NO_ERROR) {
@@ -446,6 +465,32 @@ public class LuminousDotsGL extends GLESScene {
                     mMDownPattern.draw(mIndicesBuffer, 0, mScale, System.currentTimeMillis(), 0.0f, 1.0f);
                     checkGLError("mMDownPattern.draw");
                 }
+
+            // draw random patterns (来自原渲染器的顺序: models -> random patterns -> glows)
+            long nowRand = System.currentTimeMillis();
+            if (mMUpPattern != null) {
+                synchronized (mapRandomPattern) {
+                    for (Integer num : mapRandomPattern.keySet()) {
+                        try {
+                            com.reandroid.wallpaper.luminousdots.classes.RandomModel randomModel = mapRandomPattern.get(num);
+                            if (randomModel != null) {
+                                randomModel.setRotateAng(rotateType[rotateArrIdx[0][0]][0], rotateType[rotateArrIdx[0][0]][1], rotateType[rotateArrIdx[0][0]][2], rotateType[rotateArrIdx[0][0]][3]);
+                                randomModel.draw(mIndicesBuffer, 0, mScale, nowRand, cameraPx, cameraPy, Const.mSpeedTimer);
+                                if (randomModel.isEventEnd && patternThreadList.get(num) == null) {
+                                    createRandomPattern(num.intValue());
+                                } else {
+                                    randomModel.startMotionThread(nowRand);
+                                }
+                            }
+                        } catch (java.util.ConcurrentModificationException e) {
+                            Log.e(TAG, "Drawing random pattern", e);
+                        }
+                    }
+                }
+            }
+
+            // update random pattern thread list (clear finished threads)
+            updateRandomPattern();
 
             // draw glows (may use different glow textures)
             int[] texGlow = new int[]{mGlowTex0, mGlowTex1, mGlowTex2};
