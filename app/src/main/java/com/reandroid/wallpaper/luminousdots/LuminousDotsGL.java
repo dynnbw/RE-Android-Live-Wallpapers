@@ -69,6 +69,11 @@ public class LuminousDotsGL extends GLESScene {
     public void updateSettings(float speed, boolean touchFeedback) {
         mSpeed = speed;
         mTouchFeedback = touchFeedback;
+        // propagate to global const used by motion threads
+        try {
+            Const.mSpeed = speed;
+            Const.mSpeedTimer = speed;
+        } catch (Exception ignored) {}
     }
 
     // 动画定时与过渡控制（移植自原渲染器的布局/透明度控制）
@@ -539,6 +544,26 @@ public class LuminousDotsGL extends GLESScene {
                     checkGLError("glow.draw");
                 gi++;
             }
+            // 清理已结束的触摸/临时 glow，防止无限增长
+            try {
+                long nowCleanup = System.currentTimeMillis();
+                java.util.Iterator<Integer> it = mGlowList.keySet().iterator();
+                while (it.hasNext()) {
+                    Integer k = it.next();
+                    com.reandroid.wallpaper.luminousdots.classes.Glow g = mGlowList.get(k);
+                    if (g == null) { it.remove(); continue; }
+                    boolean remove = false;
+                    if (g.motionThread == null) {
+                        // 如果 motionThread 已结束，等待一小段时间再删除
+                        long t = g.mGraphicCell != null ? g.mGraphicCell.eventTimer : 0;
+                        if (nowCleanup - t > 2000) remove = true;
+                    }
+                    if (remove) {
+                        try { if (g.mGraphicCell != null) g.mGraphicCell.removeBuffer(); } catch (Exception ignored) {}
+                        mGlowList.remove(k);
+                    }
+                }
+            } catch (Exception ignored) {}
             // Ensure motion threads for models and glows are running
             long now = System.currentTimeMillis();
             try {
@@ -590,5 +615,48 @@ public class LuminousDotsGL extends GLESScene {
         if (mObjTex0 != 0) { t[0] = mObjTex0; GLES20.glDeleteTextures(1, t, 0); mObjTex0 = 0; }
         if (mObjTex1 != 0) { t[0] = mObjTex1; GLES20.glDeleteTextures(1, t, 0); mObjTex1 = 0; }
         if (mObjTex2 != 0) { t[0] = mObjTex2; GLES20.glDeleteTextures(1, t, 0); mObjTex2 = 0; }
+
+        // stop and clear glow list
+        try {
+            for (Integer k : mGlowList.keySet()) {
+                com.reandroid.wallpaper.luminousdots.classes.Glow g = mGlowList.get(k);
+                if (g != null) {
+                    try { g.stopMotionThread(); } catch (Exception ignored) {}
+                    try { if (g.mGraphicCell != null) g.mGraphicCell.removeBuffer(); } catch (Exception ignored) {}
+                }
+            }
+            mGlowList.clear();
+        } catch (Exception ignored) {}
+
+        // stop random pattern threads and clear patterns
+        try { deleteAllPatternThread(); } catch (Exception ignored) {}
+        try { deleteAllRandomPattern(); } catch (Exception ignored) {}
+    }
+
+    @Override
+    public void start() {
+        // reset timers for a fresh start
+        alphaEventTimer = System.currentTimeMillis();
+    }
+
+    @Override
+    public void stop() {
+        // stop model motion threads
+        try {
+            if (mMUpPattern != null) mMUpPattern.stopMotionThread();
+        } catch (Exception ignored) {}
+        try {
+            if (mMDownPattern != null) mMDownPattern.stopMotionThread();
+        } catch (Exception ignored) {}
+        // stop glows
+        try {
+            for (Integer k : mGlowList.keySet()) {
+                com.reandroid.wallpaper.luminousdots.classes.Glow g = mGlowList.get(k);
+                if (g != null) g.stopMotionThread();
+            }
+        } catch (Exception ignored) {}
+        // stop pattern threads and clear random patterns
+        try { deleteAllPatternThread(); } catch (Exception ignored) {}
+        try { deleteAllRandomPattern(); } catch (Exception ignored) {}
     }
 }
