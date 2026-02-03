@@ -24,6 +24,7 @@ import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import java.nio.ShortBuffer;
 import java.util.concurrent.ConcurrentHashMap;
+import android.view.MotionEvent;
 
 /**
  * 简化的 LuminousDots 场景骨架。
@@ -82,6 +83,7 @@ public class LuminousDotsGL extends GLESScene {
     private java.util.concurrent.ConcurrentHashMap<Integer, com.reandroid.wallpaper.luminousdots.utils.RandomPatternThread> patternThreadList = new java.util.concurrent.ConcurrentHashMap<>();
     private long createRandomPatternTimer = System.currentTimeMillis();
     private int mMaxRandomCnt = 0;
+    private int mNextGlowId = 1000;
 
         // 旋转与相机控制（来自原 LuminousDotsRenderer）
         private final float[][] rotateType = new float[][]{
@@ -213,6 +215,35 @@ public class LuminousDotsGL extends GLESScene {
         int error = GLES20.glGetError();
         if (error != GLES20.GL_NO_ERROR) {
             Log.e(TAG, op + ": glError " + error);
+        }
+    }
+
+    @Override
+    public void onTouchEvent(MotionEvent event) {
+        if (!mTouchFeedback) return;
+        if (event == null) return;
+        int action = event.getAction();
+        if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_MOVE) {
+            createGlowAt(event.getX(), event.getY());
+        }
+    }
+
+    // 创建触摸反馈 glow（将屏幕坐标转换为场景坐标）
+    private void createGlowAt(float px, float py) {
+        try {
+            float worldX = px - (mWidth / 2.0f);
+            float worldY = (mHeight / 2.0f) - py;
+            com.reandroid.wallpaper.luminousdots.classes.Glow glow = new com.reandroid.wallpaper.luminousdots.classes.Glow(mConst, 1);
+            float[] attr = new float[]{worldX, worldY, 0.0f, 1.0f, 0.032f, 0.032f, 0.032f, 1.0f, 0, 0, 0, 0};
+            glow.mGraphicCell.oneDotSetting(0, 0, attr, 16, 16, false);
+            glow.mGraphicCell.commitPattern(0, System.currentTimeMillis());
+            long now = System.currentTimeMillis();
+            glow.mGraphicCell.eventTimer = now;
+            glow.setMotionThread(0, mSpeed, Const.mSpeedTimer);
+            glow.startMotionThread(now);
+            mGlowList.put(mNextGlowId++, glow);
+        } catch (Exception e) {
+            Log.w(TAG, "createGlowAt failed", e);
         }
     }
 
