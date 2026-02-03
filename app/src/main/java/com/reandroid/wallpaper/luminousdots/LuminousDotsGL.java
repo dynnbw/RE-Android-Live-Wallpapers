@@ -67,12 +67,21 @@ public class LuminousDotsGL extends GLESScene {
 
     // 设置项更新接口
     public void updateSettings(float speed, boolean touchFeedback) {
+        // speed: 1..10 (SeekBar). Map to original formulas from LuminousDotsRenderer
         mSpeed = speed;
         mTouchFeedback = touchFeedback;
-        // propagate to global const used by motion threads
         try {
-            Const.mSpeed = speed;
-            Const.mSpeedTimer = speed;
+            float s = speed; // use user value directly
+            // original mapping: Const.mSpeed = (((x*13)+60)/100.0f)
+            Const.mSpeed = (((s * 13f) + 60f) / 100.0f);
+            // original mapping: Const.mSpeedTimer = (10 - x) * 650
+            Const.mSpeedTimer = (10f - s) * 650f;
+            // layout timers scale factor
+            float f3 = (((s * 4f) + 60f) / 100.0f);
+            if (f3 <= 0.01f) f3 = 0.01f;
+            mLayoutSpeedTimer = 5000.0f / f3;
+            mLayoutMiddleTimer = 5500.0f / f3;
+            mLayoutEndTimer = 11000.0f / f3;
         } catch (Exception ignored) {}
     }
 
