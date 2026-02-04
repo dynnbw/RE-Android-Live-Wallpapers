@@ -459,8 +459,8 @@ public class LuminousDotsGL extends GLESScene {
     public void drawFrame(long timeMs) {
         if (mProgram == 0) return;
         GLES20.glViewport(0, 0, mWidth, mHeight);
-        // diagnostic: clear to magenta so missing draw is obvious (默认调试色)
-        GLES20.glClearColor(1f, 0f, 1f, 1f);
+        // clear to black (remove debug magenta used earlier)
+        GLES20.glClearColor(0f, 0f, 0f, 1f);
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);
 
         GLES20.glUseProgram(mProgram);
