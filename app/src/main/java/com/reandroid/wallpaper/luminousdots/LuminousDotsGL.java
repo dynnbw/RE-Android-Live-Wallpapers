@@ -64,6 +64,8 @@ public class LuminousDotsGL extends GLESScene {
     private static final String TAG = "LuminousDotsGL";
     private float mSpeed = 5.0f;
     private boolean mTouchFeedback = true;
+    // debug frame counter for periodic logging
+    private int debugFrameCount = 0;
 
     // 设置项更新接口
     public void updateSettings(float speed, boolean touchFeedback) {
@@ -458,6 +460,9 @@ public class LuminousDotsGL extends GLESScene {
     @Override
     public void drawFrame(long timeMs) {
         if (mProgram == 0) return;
+        // debug frame counter
+        debugFrameCount++;
+        if (debugFrameCount > 1000000) debugFrameCount = 0;
         GLES20.glViewport(0, 0, mWidth, mHeight);
         // clear to black (remove debug magenta used earlier)
         GLES20.glClearColor(0f, 0f, 0f, 1f);
@@ -492,6 +497,16 @@ public class LuminousDotsGL extends GLESScene {
         checkGLError("glBindTexture obj");
         GLES20.glUniform1i(SmallGLUT.mObjTexLoc, 0);
         checkGLError("glUniform1i objTexLoc");
+
+        // Periodic debug log to diagnose black screen (low frequency)
+        if (debugFrameCount == 1 || debugFrameCount % 120 == 0) {
+            Log.i(TAG, "DBG frame=" + debugFrameCount + " program=" + mProgram
+                + " objTex0=" + mObjTex0 + " objTex1=" + mObjTex1 + " glow0=" + mGlowTex0
+                + " mMUpPattern=" + (mMUpPattern != null)
+                + " upBuf=" + (mMUpPattern != null && mMUpPattern.mGraphicCell != null && mMUpPattern.mGraphicCell.getAttrBuffer(0) != null)
+                + " mGlowList=" + mGlowList.size()
+                + " randomPattern=" + mapRandomPattern.size());
+        }
 
         // Prefer drawing using Model/Glow objects if initialized
         if (mMUpPattern != null && mMUpPattern.mGraphicCell != null) {
