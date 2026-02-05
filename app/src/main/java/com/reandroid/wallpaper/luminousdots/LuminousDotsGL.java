@@ -66,6 +66,8 @@ public class LuminousDotsGL extends GLESScene {
     private boolean mTouchFeedback = true;
     // debug frame counter for periodic logging
     private int debugFrameCount = 0;
+    // 临时调试：在屏幕上直接绘制纯色 quad 以验证 shader/绘制管线
+    private boolean DEBUG_DRAW_TEST_QUAD = false;
 
     // 设置项更新接口
     public void updateSettings(float speed, boolean touchFeedback) {
@@ -476,6 +478,27 @@ public class LuminousDotsGL extends GLESScene {
         Matrix.multiplyMM(mMVP, 0, mProjection, 0, mModel, 0);
         GLES20.glUniformMatrix4fv(SmallGLUT.mMVPLoc, 1, false, mMVP, 0);
         checkGLError("glUniformMatrix4fv");
+        // 临时诊断绘制：如果开启则直接绘制一个不受纹理影响的纯色 quad（方便判断 shader 与 attribute 是否工作）
+        if (DEBUG_DRAW_TEST_QUAD) {
+            try {
+                if (SmallGLUT.mIsGradiantLoc >= 0) GLES20.glUniform1i(SmallGLUT.mIsGradiantLoc, 1);
+                if (SmallGLUT.mColorLoc >= 0) GLES20.glUniform4f(SmallGLUT.mColorLoc, 1.0f, 0.0f, 1.0f, 1.0f); // magenta
+                GLES20.glEnableVertexAttribArray(maPosition);
+                GLES20.glVertexAttribPointer(maPosition, 3, GLES20.GL_FLOAT, false, 0, mVertexBuffer);
+                if (maTexCoord >= 0) {
+                    GLES20.glEnableVertexAttribArray(maTexCoord);
+                    GLES20.glVertexAttribPointer(maTexCoord, 2, GLES20.GL_FLOAT, false, 0, mTexCoordBuffer);
+                }
+                GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4);
+                GLES20.glDisableVertexAttribArray(maPosition);
+                if (maTexCoord >= 0) GLES20.glDisableVertexAttribArray(maTexCoord);
+                checkGLError("DEBUG_DRAW_TEST_QUAD");
+                // 绘制测试后直接返回，不执行后续复杂绘制
+                return;
+            } catch (Exception e) {
+                Log.w(TAG, "DEBUG_DRAW_TEST_QUAD failed", e);
+            }
+        }
         // set basic uniform defaults (battery/gradient/color/alpha)
         // update transitional alpha state
         updateAction();
