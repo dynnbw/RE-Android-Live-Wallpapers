@@ -67,7 +67,7 @@ public class LuminousDotsGL extends GLESScene {
     // debug frame counter for periodic logging
     private int debugFrameCount = 0;
     // 临时调试：在屏幕上直接绘制纯色 quad 以验证 shader/绘制管线
-    private boolean DEBUG_DRAW_TEST_QUAD = false;
+    private boolean DEBUG_DRAW_TEST_QUAD = true;
 
     // 设置项更新接口
     public void updateSettings(float speed, boolean touchFeedback) {
