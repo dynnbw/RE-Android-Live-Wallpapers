@@ -60,30 +60,7 @@ public class Glow {
                 Matrix.rotateM(this.mMVPMatrix, 0, this.currentRotate, this.x, this.y, this.z);
                 Matrix.scaleM(this.mMVPMatrix, 0, f, f, 1.0f);
                 GLES20.glUniformMatrix4fv(SmallGLUT.mMVPLoc, 1, false, this.mMVPMatrix, 0);
-                // debug: log draw parameters and GL state for glow
-                try {
-                    int count = 6;
-                    int indicesCap = shortBuffer != null ? shortBuffer.capacity() : -1;
-                    int indicesRem = shortBuffer != null ? shortBuffer.remaining() : -1;
-                    int[] boundTex = new int[1];
-                    GLES20.glGetIntegerv(GLES20.GL_TEXTURE_BINDING_2D, boundTex, 0);
-                    int[] currentProg = new int[1];
-                    GLES20.glGetIntegerv(GLES20.GL_CURRENT_PROGRAM, currentProg, 0);
-                        int[] posEnabled = new int[1];
-                        int[] texEnabled = new int[1];
-                        int[] alphaEnabled = new int[1];
-                        int[] colorEnabled = new int[1];
-                        try {
-                        if (SmallGLUT.maPositionHandle >= 0) GLES20.glGetVertexAttribiv(SmallGLUT.maPositionHandle, GLES20.GL_VERTEX_ATTRIB_ARRAY_ENABLED, posEnabled, 0); else posEnabled[0]=0;
-                        if (SmallGLUT.maTextureHandle >= 0) GLES20.glGetVertexAttribiv(SmallGLUT.maTextureHandle, GLES20.GL_VERTEX_ATTRIB_ARRAY_ENABLED, texEnabled, 0); else texEnabled[0]=0;
-                        if (SmallGLUT.maAlphaHandle >= 0) GLES20.glGetVertexAttribiv(SmallGLUT.maAlphaHandle, GLES20.GL_VERTEX_ATTRIB_ARRAY_ENABLED, alphaEnabled, 0); else alphaEnabled[0]=0;
-                        if (SmallGLUT.maColorHandle >= 0) GLES20.glGetVertexAttribiv(SmallGLUT.maColorHandle, GLES20.GL_VERTEX_ATTRIB_ARRAY_ENABLED, colorEnabled, 0); else colorEnabled[0]=0;
-                        } catch (Exception e) { posEnabled[0]=texEnabled[0]=alphaEnabled[0]=colorEnabled[0]=0; }
-                        Log.i(TAG, "draw glow: objCnt=" + this.objCnt + " count=" + count + " indicesCap=" + indicesCap + " indicesRem=" + indicesRem + " boundTex=" + boundTex[0] + " prog=" + currentProg[0]
-                            + " attrEnabled(pos,tex,alpha,color)=" + posEnabled[0] + "," + texEnabled[0] + "," + alphaEnabled[0] + "," + colorEnabled[0]);
-                } catch (Exception e) {
-                    Log.w(TAG, "glow draw debug failed", e);
-                }
+                // follow original renderer: set MVP and draw elements
                 GLES20.glDrawElements(4, 6, 5123, shortBuffer);
             }
         } catch (NullPointerException e) {
