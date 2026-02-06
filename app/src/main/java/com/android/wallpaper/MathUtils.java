@@ -123,7 +123,7 @@ public final class MathUtils {
     }
 
     public static float radians(float degrees) {
-        return DEG_TO_RAD * degrees;
+        return 0.017453292f * degrees;
     }
 
     public static float degrees(float radians) {

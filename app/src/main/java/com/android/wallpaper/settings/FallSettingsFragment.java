@@ -31,7 +31,7 @@ public class FallSettingsFragment extends PreferenceFragmentCompat {
             openPicker.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() { // from class: com.android.wallpaper.settings.FallSettingsFragment$$ExternalSyntheticLambda1
                 @Override // androidx.preference.Preference.OnPreferenceClickListener
                 public final boolean onPreferenceClick(Preference preference) {
-                    return FallSettingsFragment.this.m6x871cc5cc(preference);
+                    return FallSettingsFragment.this.m1146x871cc5cc(preference);
                 }
             });
         }
@@ -42,7 +42,7 @@ public class FallSettingsFragment extends PreferenceFragmentCompat {
     }
 
     /* renamed from: lambda$onCreatePreferences$1$com-android-wallpaper-settings-FallSettingsFragment, reason: not valid java name */
-    /* synthetic */ boolean m6x871cc5cc(Preference pref) {
+    /* synthetic */ boolean m1146x871cc5cc(Preference pref) {
         launchLivePreview(FallWallpaper.class);
         return true;
     }

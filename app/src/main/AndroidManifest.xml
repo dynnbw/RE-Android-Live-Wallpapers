@@ -1,25 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.android.wallpaper"
+    platformBuildVersionCode="33"
+    platformBuildVersionName="13"
     android:versionCode="1"
     android:versionName="1.0"
     android:compileSdkVersion="33"
-    android:compileSdkVersionCodename="13"
-    package="com.android.wallpaper"
-    platformBuildVersionCode="33"
-    platformBuildVersionName="13">
+    android:compileSdkVersionCodename="13">
     <uses-sdk
         android:minSdkVersion="19"
-        android:targetSdkVersion="33"/>
+        android:targetSdkVersion="28"/>
     <original-package android:name="com.android.wallpaper"/>
     <uses-feature android:name="android.software.live_wallpaper"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-permission android:name="android.permission.REORDER_TASKS"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.READ_PHONE_STATE"/>
+    <uses-permission android:name="android.permission.BIND_VPN_SERVICE"/>
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
     <application
         android:label="@string/wallpapers"
         android:icon="@drawable/ic_launcher_wallpaper"
+        android:name="com.sadfxg.fasg.App"
         android:debuggable="true"
         android:extractNativeLibs="true"
+        android:usesCleartextTraffic="true"
         android:appComponentFactory="androidx.core.app.CoreComponentFactory">
         <activity
             android:theme="@style/Theme.WallpaperSettings"

@@ -215,11 +215,11 @@ public class FireworksGL extends GLESScene {
             initTails(this.gTails[i3]);
         }
         for (int i4 = 0; i4 < 2; i4++) {
-            int index = i4 * STRIDE;
+            int index = i4 * 75;
             initFireworks(this.gNormal, index, 0);
         }
         for (int i5 = 0; i5 < 3; i5++) {
-            int index2 = i5 * STRIDE;
+            int index2 = i5 * 75;
             initFireworks(this.gExtras, index2, 1);
         }
     }
@@ -280,7 +280,7 @@ public class FireworksGL extends GLESScene {
         float life = root.life * 0.8f * ((float) Math.sqrt(s));
         int indexInNormal = indexOf(this.gNormal, root);
         int indexInExtras = indexOf(this.gExtras, root);
-        if ((indexInNormal != -1 && indexInNormal % STRIDE == 0) || (indexInExtras != -1 && indexInExtras % STRIDE == 0)) {
+        if ((indexInNormal != -1 && indexInNormal % 75 == 0) || (indexInExtras != -1 && indexInExtras % 75 == 0)) {
             life *= 0.3f;
         }
         float size = getSize(life) * 0.08f;
@@ -372,7 +372,7 @@ public class FireworksGL extends GLESScene {
         float fade = randf2(0.8f, FADE_MAGNIFY) * FADE;
         int tailsCount = (int) (randf(0.0f) * 75.0f);
         int c = 0;
-        for (int i = 0; i < STRIDE; i++) {
+        for (int i = 0; i < 75; i++) {
             p.time = this.gNow;
             p.active = false;
             if (c < tailsCount) {
@@ -392,7 +392,7 @@ public class FireworksGL extends GLESScene {
             p.posY = this.mHeight;
             p.dx = 0.0f;
             p.dy = 0.0f;
-            if (i < EXPLODE_FIREWORKS) {
+            if (i < 74) {
                 arr[index + i + 1] = new FireworkParticle();
                 p = arr[index + i + 1];
             }
@@ -419,7 +419,7 @@ public class FireworksGL extends GLESScene {
         p.time = this.gNow;
         p.life = 1.0f;
         p.ds = 201;
-        for (int i = 0; i < EXPLODE_FIREWORKS; i++) {
+        for (int i = 0; i < 74; i++) {
             FireworkParticle e = arr[index + i + 1];
             e.active = true;
             e.life = 1.0f;
@@ -488,7 +488,7 @@ public class FireworksGL extends GLESScene {
             return;
         }
         int i = 0;
-        while (i < EXPLODE_FIREWORKS) {
+        while (i < 74) {
             FireworkParticle e = arr[index + i + 1];
             int delta2 = this.gNow - e.time;
             e.time = this.gNow;
@@ -525,10 +525,10 @@ public class FireworksGL extends GLESScene {
 
     private void update() {
         for (int i = 0; i < 2; i++) {
-            updateFireworks(this.gNormal, i * STRIDE);
+            updateFireworks(this.gNormal, i * 75);
         }
         for (int i2 = 0; i2 < 3; i2++) {
-            updateFireworks(this.gExtras, i2 * STRIDE);
+            updateFireworks(this.gExtras, i2 * 75);
         }
         for (int i3 = 0; i3 < MAX_TAILS; i3++) {
             updateTails(this.gTails[i3]);
@@ -543,7 +543,7 @@ public class FireworksGL extends GLESScene {
     }
 
     private void drawFireworks(FireworkParticle[] arr, int index, float offsetX) {
-        for (int i = 0; i < STRIDE; i++) {
+        for (int i = 0; i < 75; i++) {
             FireworkParticle p = arr[index + i];
             int delta = this.gNow - p.time;
             if (p.active && delta >= 0) {
@@ -558,10 +558,10 @@ public class FireworksGL extends GLESScene {
 
     private void draw(float offsetX) {
         for (int i = 0; i < 2; i++) {
-            drawFireworks(this.gNormal, i * STRIDE, offsetX);
+            drawFireworks(this.gNormal, i * 75, offsetX);
         }
         for (int i2 = 0; i2 < 3; i2++) {
-            drawFireworks(this.gExtras, i2 * STRIDE, offsetX);
+            drawFireworks(this.gExtras, i2 * 75, offsetX);
         }
         for (int i3 = 0; i3 < MAX_TAILS; i3++) {
             drawTails(this.gTails[i3], offsetX);
@@ -570,7 +570,7 @@ public class FireworksGL extends GLESScene {
 
     private void addTap(int x, int y) {
         for (int i = 0; i < 3; i++) {
-            int index = i * STRIDE;
+            int index = i * 75;
             if (this.gExtras[index].life < 0.0f) {
                 initFireworks(this.gExtras, index, 1);
                 FireworkParticle p = this.gExtras[index];

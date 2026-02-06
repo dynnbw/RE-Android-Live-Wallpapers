@@ -27,13 +27,13 @@ public class SettingsActivity extends AppCompatActivity implements PreferenceFra
         getSupportFragmentManager().addOnBackStackChangedListener(new FragmentManager.OnBackStackChangedListener() { // from class: com.android.wallpaper.settings.SettingsActivity$$ExternalSyntheticLambda0
             @Override // androidx.fragment.app.FragmentManager.OnBackStackChangedListener
             public final void onBackStackChanged() {
-                SettingsActivity.this.m10x8e3c0407();
+                SettingsActivity.this.m1150x8e3c0407();
             }
         });
     }
 
     /* renamed from: lambda$onCreate$0$com-android-wallpaper-settings-SettingsActivity, reason: not valid java name */
-    /* synthetic */ void m10x8e3c0407() {
+    /* synthetic */ void m1150x8e3c0407() {
         if (getSupportFragmentManager().getBackStackEntryCount() == 0) {
             setTitle(R.string.settings_title);
         }

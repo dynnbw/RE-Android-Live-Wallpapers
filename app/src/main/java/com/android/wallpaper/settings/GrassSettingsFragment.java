@@ -40,7 +40,7 @@ public class GrassSettingsFragment extends PreferenceFragmentCompat {
             switchPreferenceCompat.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() { // from class: com.android.wallpaper.settings.GrassSettingsFragment$$ExternalSyntheticLambda1
                 @Override // androidx.preference.Preference.OnPreferenceChangeListener
                 public final boolean onPreferenceChange(Preference preference, Object obj) {
-                    return GrassSettingsFragment.this.m7xafa64c8b(preference, obj);
+                    return GrassSettingsFragment.this.m1147xafa64c8b(preference, obj);
                 }
             });
         }
@@ -49,7 +49,7 @@ public class GrassSettingsFragment extends PreferenceFragmentCompat {
             switchPreferenceCompat2.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() { // from class: com.android.wallpaper.settings.GrassSettingsFragment$$ExternalSyntheticLambda2
                 @Override // androidx.preference.Preference.OnPreferenceChangeListener
                 public final boolean onPreferenceChange(Preference preference, Object obj) {
-                    return GrassSettingsFragment.this.m8xc9c1cb2a(preference, obj);
+                    return GrassSettingsFragment.this.m1148xc9c1cb2a(preference, obj);
                 }
             });
         }
@@ -58,7 +58,7 @@ public class GrassSettingsFragment extends PreferenceFragmentCompat {
             openPicker.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() { // from class: com.android.wallpaper.settings.GrassSettingsFragment$$ExternalSyntheticLambda3
                 @Override // androidx.preference.Preference.OnPreferenceClickListener
                 public final boolean onPreferenceClick(Preference preference) {
-                    return GrassSettingsFragment.this.m9xe3dd49c9(preference);
+                    return GrassSettingsFragment.this.m1149xe3dd49c9(preference);
                 }
             });
         }
@@ -69,7 +69,7 @@ public class GrassSettingsFragment extends PreferenceFragmentCompat {
     }
 
     /* renamed from: lambda$onCreatePreferences$1$com-android-wallpaper-settings-GrassSettingsFragment, reason: not valid java name */
-    /* synthetic */ boolean m7xafa64c8b(Preference preference, Object newValue) {
+    /* synthetic */ boolean m1147xafa64c8b(Preference preference, Object newValue) {
         if (!(newValue instanceof Boolean) || !((Boolean) newValue).booleanValue()) {
             updateSunToggleState();
             return true;
@@ -87,13 +87,13 @@ public class GrassSettingsFragment extends PreferenceFragmentCompat {
     }
 
     /* renamed from: lambda$onCreatePreferences$2$com-android-wallpaper-settings-GrassSettingsFragment, reason: not valid java name */
-    /* synthetic */ boolean m8xc9c1cb2a(Preference preference, Object newValue) {
+    /* synthetic */ boolean m1148xc9c1cb2a(Preference preference, Object newValue) {
         updateSunToggleState();
         return true;
     }
 
     /* renamed from: lambda$onCreatePreferences$3$com-android-wallpaper-settings-GrassSettingsFragment, reason: not valid java name */
-    /* synthetic */ boolean m9xe3dd49c9(Preference pref) {
+    /* synthetic */ boolean m1149xe3dd49c9(Preference pref) {
         launchLivePreview(GrassWallpaper.class);
         return true;
     }
