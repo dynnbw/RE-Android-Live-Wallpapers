@@ -1,0 +1,5 @@
+<wallpaper xmlns:android="http://schemas.android.com/apk/res/android"
+    android:label="@string/app_name"
+    android:description="@string/app_description"
+    android:settingsActivity="com.reandroid.wallpaper.gles.luminousdots.LuminousDotsSettingsActivity"
+    android:thumbnail="@drawable_luminousdots/icon" />

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 迁移自原 settings.xml，后续将完善所有参数项 -->
+    <ListPreference
+        android:key="shapeRate"
+        android:title="@string/shape_title"
+        android:summary="@string/shape_summary"
+        android:dialogTitle="@string/shape_dialogtitle"
+        android:entries="@array/shape_preference_entries"
+        android:entryValues="@array/preference_entryvalues"
+        android:defaultValue="0" />
+    <SeekBarPreference
+        android:key="scaleRate"
+        android:title="@string/scale_title"
+        android:summary="@string/scale_summary"
+        android:max="5"
+        android:defaultValue="0" />
+    <SeekBarPreference
+        android:key="unitCnt"
+        android:title="@string/amount_title"
+        android:summary="@string/amount_summary"
+        android:max="5"
+        android:defaultValue="0" />
+    <ListPreference
+        android:key="selectColor"
+        android:title="@string/color_title"
+        android:summary="@string/color_summary"
+        android:dialogTitle="@string/color_dialogtitle"
+        android:entries="@array/color_preference_entries"
+        android:entryValues="@array/preference_entryvalues"
+        android:defaultValue="0" />
+    <ListPreference
+        android:key="unitPattern"
+        android:title="@string/pattern_title"
+        android:summary="@string/pattern_summary"
+        android:dialogTitle="@string/pattern_dialogtitle"
+        android:entries="@array/pattern_preference_entries"
+        android:entryValues="@array/preference_entryvalues"
+        android:defaultValue="0" />
+    <SeekBarPreference
+        android:key="speedRate"
+        android:title="@string/speed_title"
+        android:summary="@string/speed_summary"
+        android:max="5"
+        android:defaultValue="0" />
+</PreferenceScreen>
