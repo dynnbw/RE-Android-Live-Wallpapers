@@ -593,9 +593,9 @@ public class LuminousDotsGL extends GLESScene {
         if (SmallGLUT.mGradiantGapUpLoc >= 0) GLES20.glUniform1f(SmallGLUT.mGradiantGapUpLoc, 10000.0f);
         if (SmallGLUT.mGradiantGapDownLoc >= 0) GLES20.glUniform1f(SmallGLUT.mGradiantGapDownLoc, 10000.0f);
         if (SmallGLUT.mIsGradiantLoc >= 0) GLES20.glUniform1i(SmallGLUT.mIsGradiantLoc, 0);
-        // enable blending (legacy wallpaper uses additive/premultiplied blending)
+        // enable blending (match original renderer: SRC_ALPHA, ONE_MINUS_SRC_ALPHA)
         GLES20.glEnable(GLES20.GL_BLEND);
-        GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA);
+        GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA);
 
         // bind texture unit 0
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0);
@@ -603,6 +603,13 @@ public class LuminousDotsGL extends GLESScene {
         checkGLError("glBindTexture obj");
         GLES20.glUniform1i(SmallGLUT.mObjTexLoc, 0);
         checkGLError("glUniform1i objTexLoc");
+
+        // Setup scissor and gradient/uniforms similar to original renderer
+        float f3 = halfLayoutSize * mScale;
+        GLES20.glEnable(GLES20.GL_SCISSOR_TEST);
+        GLES20.glScissor(0, 0, mWidth, mHeight);
+        if (SmallGLUT.mIsGradiantLoc >= 0) GLES20.glUniform1i(SmallGLUT.mIsGradiantLoc, 0);
+        if (SmallGLUT.mBatteryAlphaLoc >= 0) GLES20.glUniform1f(SmallGLUT.mBatteryAlphaLoc, 1.0f);
 
         // Periodic debug log to diagnose black screen (low frequency)
         if (debugFrameCount == 1 || debugFrameCount % 120 == 0) {
