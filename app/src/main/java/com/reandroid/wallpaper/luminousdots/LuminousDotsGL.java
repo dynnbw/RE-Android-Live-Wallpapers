@@ -66,7 +66,7 @@ public class LuminousDotsGL extends GLESScene {
     private ShortBuffer mIndicesBuffer;
     private ConcurrentHashMap<Integer, com.reandroid.wallpaper.luminousdots.classes.Glow> mGlowList = new ConcurrentHashMap<>();
     private boolean mInitialized = false;
-    private float mScale = 1.0f;
+    private float mScale = 1.6f;
     private static final String TAG = "LuminousDotsGL";
     private float mSpeed = 5.0f;
     private boolean mTouchFeedback = true;
@@ -386,6 +386,8 @@ public class LuminousDotsGL extends GLESScene {
 
         // 初始化纹理与网格（延迟初始化，保证 resources 可用）
         if (!mInitialized) {
+            // mark surface setting not finished until createConst completes (match original timing)
+            isSurfaceSettingOver = false;
             try {
                 mGlowTex0 = loadTexture(mResources, R.drawable.glowdot);
             } catch (Exception e) { mGlowTex0 = 0; }
@@ -549,9 +551,9 @@ public class LuminousDotsGL extends GLESScene {
         debugFrameCount++;
         if (debugFrameCount > 1000000) debugFrameCount = 0;
         GLES20.glViewport(0, 0, mWidth, mHeight);
-        // clear to black (remove debug magenta used earlier)
+        // clear to black (match original: clear color + depth)
         GLES20.glClearColor(0f, 0f, 0f, 1f);
-        GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);
+        GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT | GLES20.GL_DEPTH_BUFFER_BIT);
 
         GLES20.glUseProgram(mProgram);
         checkGLError("glUseProgram");
