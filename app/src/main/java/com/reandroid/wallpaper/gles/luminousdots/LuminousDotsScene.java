@@ -27,7 +27,13 @@ public class LuminousDotsScene extends GLESScene {
 
     @Override
     protected void onCreate() {
-        // TODO: 初始化OpenGL资源、加载纹理、着色器、参数等
+        // 初始化OpenGL资源、加载纹理、着色器、参数等
+        // 1. 加载着色器（ESShader/SmallGLUT）
+        // 2. 加载所有.pkm纹理资源
+        // 3. 初始化主对象（Model/Glow等）
+        // 4. 初始化参数（如颜色、动画状态等）
+        // 5. 读取设置参数
+        // ...后续逐步补全...
     }
 
     @Override
