@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">发光点</string>
+    <string name="app_description">发光点平滑地移动穿过屏幕，就像有生命一样</string>
+    <string name="shape_title">点形状</string>
+    <string name="shape_summary">更改每个点的形状</string>
+    <string name="shape_dialogtitle">点形状</string>
+    <string name="color_title">点颜色方案</string>
+    <string name="color_summary">更改色彩方案</string>
+    <string name="color_dialogtitle">点颜色方案</string>
+    <string name="scale_title">点比例</string>
+    <string name="scale_summary">更改每个点的比例</string>
+    <string name="speed_title">动作速度</string>
+    <string name="speed_summary">更改移动速度</string>
+    <string name="amount_title">点数量</string>
+    <string name="amount_summary">更改点数量</string>
+    <string name="pattern_title">动作模式</string>
+    <string name="pattern_summary">更改移动图案</string>
+    <string name="pattern_dialogtitle">点图案</string>
+    <string name="seekbar_min">-5</string>
+    <string name="seekbar_middle">0</string>
+    <string name="seekbar_max">5</string>
+</resources>
