@@ -12,6 +12,7 @@ import android.util.Log;
 
 import com.reandroid.wallpaper.R;
 import com.reandroid.wallpaper.gles.GLESScene;
+import com.reandroid.wallpaper.gles.RawResourceLoader;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -234,84 +235,26 @@ public class Galaxy4GL extends GLESScene {
     private void createPrograms() {
         // 1. 背景着色器程序：绘制全屏纹理四边形
         mBgProgram = createShaderProgram(
-            // 顶点着色器：传递位置和纹理坐标
-            "attribute vec4 aPosition;\n" +
-            "attribute vec2 aTexCoord;\n" +
-            "varying vec2 vTexCoord;\n" +
-            "void main() {\n" +
-            "  gl_Position = aPosition;\n" +
-            "  vTexCoord = aTexCoord;\n" +
-            "}\n",
-            // 片段着色器：采样背景纹理
-            "precision mediump float;\n" +
-            "varying vec2 vTexCoord;\n" +
-            "uniform sampler2D uTexture;\n" +
-            "void main() {\n" +
-            "  gl_FragColor = texture2D(uTexture, vTexCoord);\n" +
-            "}\n"
+            RawResourceLoader.readRawText(mResources, R.raw.galaxy4_bg_vs),
+            RawResourceLoader.readRawText(mResources, R.raw.galaxy4_bg_fs)
         );
         
         // 2. 星云着色器程序：绘制带旋转的点精灵粒子
         mCloudProgram = createShaderProgram(
-            "uniform mat4 uMVPMatrix;\n" +
-            "attribute vec3 aPosition;\n" +
-            "attribute float aPointSize;\n" +
-            "void main() {\n" +
-            "  float angle = aPosition.x;\n" +
-            "  float dist = aPosition.y;\n" +
-            "  float z = aPosition.z;\n" +
-            "  vec3 pos = vec3(cos(angle) * dist, sin(angle) * dist, z);\n" +
-            "  gl_Position = uMVPMatrix * vec4(pos, 1.0);\n" +
-            "  float pSize = (100.0 - (pos.y * pos.y * 1.44 + pos.x * pos.x) * 400.0) * aPointSize;\n" +
-            "  gl_PointSize = max(pSize, 0.0);\n" +
-            "}\n",
-            // 片段着色器：采样星云纹理
-            "precision mediump float;\n" +
-            "uniform sampler2D uTexture;\n" +
-            "void main() {\n" +
-            "  gl_FragColor = texture2D(uTexture, gl_PointCoord);\n" +
-            "}\n"
+            RawResourceLoader.readRawText(mResources, R.raw.galaxy4_cloud_vs),
+            RawResourceLoader.readRawText(mResources, R.raw.galaxy4_cloud_fs)
         );
         
         // 3. 背景星星着色器程序：绘制固定大小的白色点精灵
         mBgStarProgram = createShaderProgram(
-            "uniform mat4 uMVPMatrix;\n" +
-            "attribute vec3 aPosition;\n" +
-            "void main() {\n" +
-            "  float angle = aPosition.x;\n" +
-            "  float dist = aPosition.y;\n" +
-            "  float z = aPosition.z;\n" +
-            "  vec3 pos = vec3(cos(angle) * dist, sin(angle) * dist, z);\n" +
-            "  gl_Position = uMVPMatrix * vec4(pos, 1.0);\n" +
-            "  gl_PointSize = 2.5;\n" +
-            "}\n",
-            // 片段着色器：固定浅灰色（模拟星星）
-            "precision mediump float;\n" +
-            "void main() {\n" +
-            "  gl_FragColor = vec4(0.768, 0.768, 0.768, 1.0);\n" +
-            "}\n"
+            RawResourceLoader.readRawText(mResources, R.raw.galaxy4_bg_star_vs),
+            RawResourceLoader.readRawText(mResources, R.raw.galaxy4_bg_star_fs)
         );
         
         // 4. 静态星星着色器程序：双纹理混合实现脉冲效果
         mStaticStarProgram = createShaderProgram(
-            "uniform mat4 uMVPMatrix;\n" +
-            "attribute vec2 aPosition;\n" +
-            "attribute float aPointSize;\n" +
-            "void main() {\n" +
-            "  gl_Position = uMVPMatrix * vec4(aPosition, 0.0, 1.0);\n" +
-            "  gl_PointSize = aPointSize;\n" +
-            "}\n",
-            // 片段着色器：根据时间混合两个星星纹理，实现脉冲效果
-            "precision mediump float;\n" +
-            "uniform sampler2D uTexture1;\n" +
-            "uniform sampler2D uTexture2;\n" +
-            "uniform float uTime;\n" +
-            "void main() {\n" +
-            "  float blend = (sin(uTime * 2.0) + 1.0) * 0.5;\n" +
-            "  vec4 color1 = texture2D(uTexture1, gl_PointCoord);\n" +
-            "  vec4 color2 = texture2D(uTexture2, gl_PointCoord);\n" +
-            "  gl_FragColor = mix(color1, color2, blend);\n" +
-            "}\n"
+            RawResourceLoader.readRawText(mResources, R.raw.galaxy4_static_star_vs),
+            RawResourceLoader.readRawText(mResources, R.raw.galaxy4_static_star_fs)
         );
         
         Log.d(TAG, "着色器程序创建完成");

@@ -10,6 +10,7 @@ import android.util.Log;
 
 import com.reandroid.wallpaper.R;
 import com.reandroid.wallpaper.gles.GLESScene;
+import com.reandroid.wallpaper.gles.RawResourceLoader;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -22,207 +23,6 @@ import java.util.Random;
  */
 public class PhaseBeamGL extends GLESScene implements SharedPreferences.OnSharedPreferenceChangeListener {
     private static final String TAG = "PhaseBeamGL";
-
-    private static final String BG_VS =
-        "varying lowp vec4 color;\n" +
-        "varying vec3 adjust;\n" +
-        "\n" +
-        "attribute vec3 ATTRIB_position;\n" +
-        "attribute float ATTRIB_offsetX;\n" +
-        "attribute vec4 ATTRIB_realColor;\n" +
-        "attribute vec3 ATTRIB_adjust;\n" +
-        "\n" +
-        "void main() {\n" +
-        "    adjust = ATTRIB_adjust;\n" +
-        "    color = ATTRIB_realColor;\n" +
-        "    gl_Position = vec4(ATTRIB_position.x + ATTRIB_offsetX/3.5, ATTRIB_position.y, 0.0, 1.0);\n" +
-        "}\n";
-
-    private static final String BG_FS =
-        "precision mediump float;\n" +
-        "\n" +
-        "varying lowp vec4 color;\n" +
-        "varying vec3 adjust;\n" +
-        "\n" +
-        "// inspired by http://www.chilliant.com/rgb2hsv.html\n" +
-        "vec3 hsl2rgb(vec3 hsl)\n" +
-        "{\n" +
-        "    const vec3 K1 = vec3(0.5, 1.0 / 3.0, 2.0 / 3.0);\n" +
-        "    const vec3 K2 = vec3(1.0, -1.0, -1.0);\n" +
-        "    const vec3 C = vec3(-1.0, 2.0, 2.0);\n" +
-        "\n" +
-        "    vec3 rgb = clamp(abs(6.0 * (hsl.xxx - K1.xyz)) * K2 + C, 0.0, 1.0);\n" +
-        "    float chroma = (1.0 - abs(2.0 * hsl.z - 1.0)) * hsl.y;\n" +
-        "    return (rgb - 0.5) * chroma + hsl.z;\n" +
-        "}\n" +
-        "\n" +
-        "void main() {\n" +
-        "    vec3 rgb = color.rgb;\n" +
-        "\n" +
-        "    if (adjust.x >= 0.0) {\n" +
-        "        vec3 hsl = adjust * vec3(1.0, 1.0, rgb.r);\n" +
-        "        rgb = hsl2rgb(hsl);\n" +
-        "    }\n" +
-        "\n" +
-        "    gl_FragColor = vec4(rgb, color.a);\n" +
-        "}\n";
-
-    private static final String DOT_VS =
-        "varying float pointSize;\n" +
-        "varying vec3 adjust;\n" +
-        "\n" +
-        "attribute vec3 ATTRIB_position;\n" +
-        "attribute float ATTRIB_offsetX;\n" +
-        "attribute vec3 ATTRIB_adjust;\n" +
-        "\n" +
-        "uniform float UNI_scaleSize;\n" +
-        "\n" +
-        "void main() {\n" +
-        "    vec4 objPos = vec4(ATTRIB_position, 1.0);\n" +
-        "    float tmpPointSize = ATTRIB_position.z*7.0;\n" +
-        "    pointSize = 0.5-tmpPointSize/1000.0;\n" +
-        "    objPos.z = 0.0;\n" +
-        "    objPos.x = objPos.x - ATTRIB_offsetX * tmpPointSize/100.0;\n" +
-        "    adjust = ATTRIB_adjust;\n" +
-        "    gl_Position = objPos;\n" +
-        "    gl_PointSize = tmpPointSize*UNI_scaleSize;\n" +
-        "}\n";
-
-    private static final String DOT_FS =
-        "precision mediump float;\n" +
-        "\n" +
-        "varying float pointSize;\n" +
-        "varying vec3 adjust;\n" +
-        "\n" +
-        "uniform sampler2D UNI_Tex0;\n" +
-        "\n" +
-        "// inspired by http://www.chilliant.com/rgb2hsv.html\n" +
-        "vec3 hsl2rgb(vec3 hsl)\n" +
-        "{\n" +
-        "    const vec3 K1 = vec3(0.5, 1.0 / 3.0, 2.0 / 3.0);\n" +
-        "    const vec3 K2 = vec3(1.0, -1.0, -1.0);\n" +
-        "    const vec3 C = vec3(-1.0, 2.0, 2.0);\n" +
-        "\n" +
-        "    vec3 rgb = clamp(abs(6.0 * (hsl.xxx - K1.xyz)) * K2 + C, 0.0, 1.0);\n" +
-        "    float chroma = (1.0 - abs(2.0 * hsl.z - 1.0)) * hsl.y;\n" +
-        "    return (rgb - 0.5) * chroma + hsl.z;\n" +
-        "}\n" +
-        "\n" +
-        "void main() {\n" +
-        "    vec3 rgb = texture2D(UNI_Tex0, gl_PointCoord).rgb;\n" +
-        "\n" +
-        "    if (adjust.x >= 0.0) {\n" +
-        "        vec3 hsl = adjust * vec3(1.0, 1.0, rgb.r);\n" +
-        "        rgb = hsl2rgb(hsl);\n" +
-        "    }\n" +
-        "\n" +
-        "    gl_FragColor = vec4(rgb, pointSize);\n" +
-        "}\n";
-
-    private static final float[] BG_MESH = new float[] {
-        -0.75f, 1.0f, 0.0f, 0.643f, 1.1f,
-        -1.25f, 1.0f, 0.0f, 0.776f, 1.035f,
-        -1.0f, 0.6f, 0.0f, 0.643f, 1.1f,
-        0.0f, 1.0f, 0.0f, 0.6f, 1.1f,
-        -0.75f, 1.0f, 0.0f, 0.643f, 1.1f,
-        -0.5f, 0.6f, 0.0f, 0.643f, 1.1f,
-        0.625f, 1.0f, 0.194f, 0.423f, 0.569f,
-        0.0f, 1.0f, 0.0f, 0.6f, 1.1f,
-        0.375f, 0.6f, 0.207f, 0.207f, 0.487f,
-        1.25f, 1.0f, 0.009f, 0.09f, 0.166f,
-        0.625f, 1.0f, 0.194f, 0.423f, 0.569f,
-        0.875f, 0.4f, 0.104f, 0.091f, 0.259f,
-        -1.0f, 0.6f, 0.0f, 0.643f, 1.1f,
-        -1.25f, 1.0f, 0.0f, 0.776f, 1.035f,
-        -1.25f, 0.2f, 0.362f, 0.315f, 0.66f,
-        -0.75f, 0.4f, 0.056f, 0.6f, 1.018f,
-        -1.0f, 0.6f, 0.0f, 0.643f, 1.1f,
-        -1.25f, 0.2f, 0.362f, 0.315f, 0.66f,
-        -0.5f, 0.6f, 0.0f, 0.643f, 1.1f,
-        -0.75f, 1.0f, 0.0f, 0.643f, 1.1f,
-        -1.0f, 0.6f, 0.0f, 0.643f, 1.1f,
-        -0.5f, 0.6f, 0.0f, 0.643f, 1.1f,
-        -1.0f, 0.6f, 0.0f, 0.643f, 1.1f,
-        -0.75f, 0.4f, 0.056f, 0.6f, 1.018f,
-        0.0f, 0.3f, 0.138f, 0.155f, 0.522f,
-        0.0f, 1.0f, 0.0f, 0.6f, 1.1f,
-        -0.5f, 0.6f, 0.0f, 0.643f, 1.1f,
-        0.0f, 0.3f, 0.138f, 0.155f, 0.522f,
-        0.375f, 0.6f, 0.207f, 0.207f, 0.487f,
-        0.0f, 1.0f, 0.0f, 0.6f, 1.1f,
-        0.875f, 0.4f, 0.104f, 0.091f, 0.259f,
-        0.625f, 1.0f, 0.194f, 0.423f, 0.569f,
-        0.375f, 0.6f, 0.207f, 0.207f, 0.487f,
-        1.25f, 0.1f, 0.16f, 0.0f, 0.25f,
-        1.25f, 1.0f, 0.009f, 0.09f, 0.166f,
-        0.875f, 0.4f, 0.104f, 0.091f, 0.259f,
-        0.375f, -0.0f, 0.104f, 0.022f, 0.198f,
-        0.375f, 0.6f, 0.207f, 0.207f, 0.487f,
-        0.0f, 0.3f, 0.138f, 0.155f, 0.522f,
-        -0.375f, -0.0f, 0.207f, 0.207f, 0.487f,
-        -0.5f, 0.6f, 0.0f, 0.643f, 1.1f,
-        -0.75f, 0.4f, 0.056f, 0.6f, 1.018f,
-        0.0f, 0.3f, 0.138f, 0.155f, 0.522f,
-        -0.5f, 0.6f, 0.0f, 0.643f, 1.1f,
-        -0.375f, -0.0f, 0.207f, 0.207f, 0.487f,
-        -0.75f, -0.1f, 0.393f, 0.189f, 0.725f,
-        -0.75f, 0.4f, 0.056f, 0.6f, 1.018f,
-        -1.25f, 0.2f, 0.362f, 0.315f, 0.66f,
-        -0.75f, -0.1f, 0.393f, 0.189f, 0.725f,
-        -1.25f, 0.2f, 0.362f, 0.315f, 0.66f,
-        -1.25f, -0.64f, 0.143f, 0.121f, 0.574f,
-        -0.375f, -0.0f, 0.207f, 0.207f, 0.487f,
-        -0.75f, 0.4f, 0.056f, 0.6f, 1.018f,
-        -0.75f, -0.1f, 0.393f, 0.189f, 0.725f,
-        0.375f, -0.0f, 0.104f, 0.022f, 0.198f,
-        0.0f, 0.3f, 0.138f, 0.155f, 0.522f,
-        -0.375f, -0.0f, 0.207f, 0.207f, 0.487f,
-        0.875f, 0.4f, 0.104f, 0.091f, 0.259f,
-        0.375f, 0.6f, 0.207f, 0.207f, 0.487f,
-        0.375f, -0.0f, 0.104f, 0.022f, 0.198f,
-        1.25f, 0.1f, 0.16f, 0.0f, 0.25f,
-        0.875f, 0.4f, 0.104f, 0.091f, 0.259f,
-        0.375f, -0.0f, 0.104f, 0.022f, 0.198f,
-        -0.375f, -0.5f, 0.086f, 0.017f, 0.315f,
-        -0.75f, -0.1f, 0.393f, 0.189f, 0.725f,
-        -1.25f, -0.64f, 0.143f, 0.121f, 0.574f,
-        -0.375f, -0.5f, 0.086f, 0.017f, 0.315f,
-        -0.375f, -0.0f, 0.207f, 0.207f, 0.487f,
-        -0.75f, -0.1f, 0.393f, 0.189f, 0.725f,
-        0.125f, -0.5f, 0.035f, 0.004f, 0.181f,
-        -0.375f, -0.0f, 0.207f, 0.207f, 0.487f,
-        -0.375f, -0.5f, 0.086f, 0.017f, 0.315f,
-        0.125f, -0.5f, 0.035f, 0.004f, 0.181f,
-        0.375f, -0.0f, 0.104f, 0.022f, 0.198f,
-        -0.375f, -0.0f, 0.207f, 0.207f, 0.487f,
-        0.625f, -0.4f, 0.022f, 0.009f, 0.095f,
-        0.375f, -0.0f, 0.104f, 0.022f, 0.198f,
-        0.125f, -0.5f, 0.035f, 0.004f, 0.181f,
-        0.625f, -0.4f, 0.022f, 0.009f, 0.095f,
-        1.25f, 0.1f, 0.16f, 0.0f, 0.25f,
-        0.375f, -0.0f, 0.104f, 0.022f, 0.198f,
-        1.25f, -1.0f, 0.0f, 0.129f, 0.259f,
-        1.25f, 0.1f, 0.16f, 0.0f, 0.25f,
-        0.625f, -0.4f, 0.022f, 0.009f, 0.095f,
-        1.25f, -1.0f, 0.0f, 0.129f, 0.259f,
-        0.625f, -0.4f, 0.022f, 0.009f, 0.095f,
-        0.375f, -1.0f, 0.0f, 0.0f, 0.0f,
-        0.375f, -1.0f, 0.0f, 0.0f, 0.0f,
-        0.625f, -0.4f, 0.022f, 0.009f, 0.095f,
-        0.125f, -0.5f, 0.035f, 0.004f, 0.181f,
-        0.375f, -1.0f, 0.0f, 0.0f, 0.0f,
-        0.125f, -0.5f, 0.035f, 0.004f, 0.181f,
-        -0.5f, -1.0f, 0.017f, 0.004f, 0.078f,
-        -0.5f, -1.0f, 0.017f, 0.004f, 0.078f,
-        0.125f, -0.5f, 0.035f, 0.004f, 0.181f,
-        -0.375f, -0.5f, 0.086f, 0.017f, 0.315f,
-        -0.5f, -1.0f, 0.017f, 0.004f, 0.078f,
-        -0.375f, -0.5f, 0.086f, 0.017f, 0.315f,
-        -1.25f, -1.0f, 0.16f, 0.008f, 0.008f,
-        -1.25f, -0.64f, 0.143f, 0.121f, 0.574f,
-        -1.25f, -1.0f, 0.16f, 0.008f, 0.008f,
-        -0.375f, -0.5f, 0.086f, 0.017f, 0.315f
-    };
 
     public static final String PREFS_NAME = "phasebeam";
     public static final String KEY_ENABLED = "enabled";
@@ -419,8 +219,12 @@ public class PhaseBeamGL extends GLESScene implements SharedPreferences.OnShared
         GLES20.glEnable(GLES20.GL_BLEND);
         GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE);
 
-        mBgProgram = createProgram(BG_VS, BG_FS);
-        mDotProgram = createProgram(DOT_VS, DOT_FS);
+        String bgVs = RawResourceLoader.readRawText(mResources, R.raw.phasebeam_bg_vs);
+        String bgFs = RawResourceLoader.readRawText(mResources, R.raw.phasebeam_bg_fs);
+        String dotVs = RawResourceLoader.readRawText(mResources, R.raw.phasebeam_dot_vs);
+        String dotFs = RawResourceLoader.readRawText(mResources, R.raw.phasebeam_dot_fs);
+        mBgProgram = createProgram(bgVs, bgFs);
+        mDotProgram = createProgram(dotVs, dotFs);
 
         if (mBgProgram == 0 || mDotProgram == 0) {
             Log.e(TAG, "Shader program creation failed");
@@ -511,19 +315,20 @@ public class PhaseBeamGL extends GLESScene implements SharedPreferences.OnShared
 
     private void loadBackgroundMesh() {
         if (mResources == null) return;
-        int count = BG_MESH.length / 5;
+        float[] mesh = RawResourceLoader.readRawFloatArray(mResources, R.raw.phasebeam_bg_mesh);
+        int count = mesh.length / 5;
         mBgVertexCount = count;
         mBgRawVertices = new float[count * 3];
         mBgBaseColors = new float[count * 3];
         for (int i = 0; i < count; i++) {
             int src = i * 5;
             int v = i * 3;
-            mBgRawVertices[v] = BG_MESH[src];
-            mBgRawVertices[v + 1] = BG_MESH[src + 1];
+            mBgRawVertices[v] = mesh[src];
+            mBgRawVertices[v + 1] = mesh[src + 1];
             mBgRawVertices[v + 2] = 0.0f;
-            mBgBaseColors[v] = BG_MESH[src + 2];
-            mBgBaseColors[v + 1] = BG_MESH[src + 3];
-            mBgBaseColors[v + 2] = BG_MESH[src + 4];
+            mBgBaseColors[v] = mesh[src + 2];
+            mBgBaseColors[v + 1] = mesh[src + 3];
+            mBgBaseColors[v + 2] = mesh[src + 4];
         }
     }
 

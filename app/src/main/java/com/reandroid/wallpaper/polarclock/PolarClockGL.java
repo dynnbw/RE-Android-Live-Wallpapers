@@ -12,6 +12,7 @@ import androidx.annotation.Nullable;
 
 import com.reandroid.wallpaper.R;
 import com.reandroid.wallpaper.gles.GLESScene;
+import com.reandroid.wallpaper.gles.RawResourceLoader;
 import com.reandroid.wallpaper.gles.GLESWallpaper;
 
 import java.nio.ByteBuffer;
@@ -346,17 +347,9 @@ public class PolarClockGL extends GLESScene implements SharedPreferences.OnShare
      */
     private void setupProgram() {
         // 顶点着色器代码：处理顶点位置和矩阵变换
-        String vertex = "attribute vec2 aPosition;\n" +
-                "uniform mat4 uMVPMatrix;\n" +
-                "void main() {\n" +
-                "  gl_Position = uMVPMatrix * vec4(aPosition, 0.0, 1.0);\n" +
-                "}\n";
+        String vertex = RawResourceLoader.readRawText(mResources, R.raw.polarclock_vs);
         // 片元着色器代码：处理像素颜色
-        String fragment = "precision mediump float;\n" +
-                "uniform vec4 uColor;\n" +
-                "void main() {\n" +
-                "  gl_FragColor = uColor;\n" +
-                "}\n";
+        String fragment = RawResourceLoader.readRawText(mResources, R.raw.polarclock_fs);
 
         // 加载并编译着色器
         int vShader = loadShader(GLES20.GL_VERTEX_SHADER, vertex);

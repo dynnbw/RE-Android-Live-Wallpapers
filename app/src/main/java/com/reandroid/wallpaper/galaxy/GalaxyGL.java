@@ -12,6 +12,7 @@ import android.util.Log;
 
 import com.reandroid.wallpaper.R;
 import com.reandroid.wallpaper.gles.GLESScene;
+import com.reandroid.wallpaper.gles.RawResourceLoader;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -200,76 +201,20 @@ public class GalaxyGL extends GLESScene {
     private void createPrograms() {
         // 1. 背景着色器程序 - 绘制带纹理的全屏四边形
         mBgProgram = createShaderProgram(
-            // 顶点着色器：传递顶点坐标和纹理坐标
-            "attribute vec4 aPosition;\n" +
-            "attribute vec2 aTexCoord;\n" +
-            "varying vec2 vTexCoord;\n" +
-            "void main() {\n" +
-            "  gl_Position = aPosition;\n" +
-            "  vTexCoord = aTexCoord;\n" +
-            "}\n",
-            // 片段着色器：采样纹理颜色
-            "precision mediump float;\n" +
-            "varying vec2 vTexCoord;\n" +
-            "uniform sampler2D uTexture;\n" +
-            "void main() {\n" +
-            "  gl_FragColor = texture2D(uTexture, vTexCoord);\n" +
-            "}\n"
+            RawResourceLoader.readRawText(mResources, R.raw.galaxy_bg_vs),
+            RawResourceLoader.readRawText(mResources, R.raw.galaxy_bg_fs)
         );
         
         // 2. 粒子着色器程序 - 完全移植自原始RenderScript实现
         mParticleProgram = createShaderProgram(
-            // 顶点着色器：计算粒子椭圆轨道位置
-            "uniform mat4 uMVPMatrix;\n" +
-            "attribute vec3 aPosition;\n" +  // 角度、距离、Z轴坐标
-            "attribute vec4 aColor;\n" +       // RGB颜色 + 点大小（Alpha通道）
-            "varying vec4 vColor;\n" +
-            "void main() {\n" +
-            "  float dist = aPosition.y;\n" +
-            "  float angle = aPosition.x;\n" +
-            "  float x = dist * sin(angle);\n" +
-            "  float y = dist * cos(angle) * 0.892;\n" +  // 应用椭圆比例
-            "  float p = dist * 5.5;\n" +    // 扭曲计算（对应ELLIPSE_TWIST * 235）
-            "  float s = cos(p);\n" +
-            "  float t = sin(p);\n" +
-            "  vec4 pos;\n" +
-            "  pos.x = t * x + s * y;\n" +
-            "  pos.y = s * x - t * y;\n" +
-            "  pos.z = aPosition.z;\n" +
-            "  pos.w = 1.0;\n" +
-            "  gl_Position = uMVPMatrix * pos;\n" +
-            "  gl_PointSize = aColor.a;\n" +  // 从Alpha通道读取点大小
-            "  vColor.rgb = aColor.rgb / 255.0;\n" +  // 转换0-255到0-1颜色范围
-            "  vColor.a = 1.0;\n" +
-            "}\n",
-            // 片段着色器：采样粒子光晕纹理并叠加颜色
-            "precision mediump float;\n" +
-            "uniform sampler2D uTexture;\n" +
-            "varying vec4 vColor;\n" +
-            "void main() {\n" +
-            "  vec4 texColor = texture2D(uTexture, gl_PointCoord);\n" +
-            "  gl_FragColor = vColor * texColor;\n" +
-            "}\n"
+            RawResourceLoader.readRawText(mResources, R.raw.galaxy_particle_vs),
+            RawResourceLoader.readRawText(mResources, R.raw.galaxy_particle_fs)
         );
         
         // 3. 光效着色器程序 - 绘制带变换的光效叠加层
         mLightProgram = createShaderProgram(
-            // 顶点着色器：应用MVP矩阵变换
-            "uniform mat4 uMVPMatrix;\n" +
-            "attribute vec4 aPosition;\n" +
-            "attribute vec2 aTexCoord;\n" +
-            "varying vec2 vTexCoord;\n" +
-            "void main() {\n" +
-            "  gl_Position = uMVPMatrix * aPosition;\n" +
-            "  vTexCoord = aTexCoord;\n" +
-            "}\n",
-            // 片段着色器：采样光效纹理
-            "precision mediump float;\n" +
-            "varying vec2 vTexCoord;\n" +
-            "uniform sampler2D uTexture;\n" +
-            "void main() {\n" +
-            "  gl_FragColor = texture2D(uTexture, vTexCoord);\n" +
-            "}\n"
+            RawResourceLoader.readRawText(mResources, R.raw.galaxy_light_vs),
+            RawResourceLoader.readRawText(mResources, R.raw.galaxy_light_fs)
         );
         
         Log.d(TAG, "着色器程序创建完成");
