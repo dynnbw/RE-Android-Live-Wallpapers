@@ -10,6 +10,12 @@ import com.reandroid.wallpaper.gles.GLESScene;
  * 仅框架，后续将逐步迁移渲染、资源、参数、动画等全部细节。
  */
 public class LuminousDotsScene extends GLESScene {
+        // ETC1/PKM纹理加载（骨架）
+        private int loadTexture(Resources res, int resId) {
+            // TODO: 实现ETC1Util.loadTexture的OpenGL加载流程，返回纹理ID
+            // 可参考原LuminousDotsRenderer.loadTexture
+            return 0;
+        }
     // 渲染相关主要字段（逐步补全）
     private boolean isVisible = true;
     private boolean isPreview = true;
