@@ -909,10 +909,12 @@ public class GrassGLRS extends GLESScene {
         GLES20.glUniformMatrix4fv(mGrassMatrixHandle, 1, false, mProjectionMatrix, 0);
 
         float grassBrightness = newB;
-        if (mNightDesaturateGrass && isNight) {
+        float nightDesat = 0.0f;
+        if (mNightDesaturateGrass) {
             grassBrightness = 1.0f;
+            nightDesat = mUseAccurateSun ? mAccurateWeights[0] : clamp(1.0f - newB, 0.0f, 1.0f);
         }
-        drawBlades(grassBrightness, x, isNight);
+        drawBlades(grassBrightness, x, nightDesat);
 
         drawSprites(dt, animNow, isNight);
     }
@@ -1633,7 +1635,7 @@ public class GrassGLRS extends GLESScene {
         return t * t * (3.0f - 2.0f * t);
     }
 
-    private void drawBlades(float brightness, float xOffset, boolean isNight) {
+    private void drawBlades(float brightness, float xOffset, float nightDesat) {
         if (!mGrassEnabled) {
             return;
         }
@@ -1643,7 +1645,7 @@ public class GrassGLRS extends GLESScene {
         float now = SystemClock.uptimeMillis() * 0.00004f;
 
         for (Blade blade : mBlades) {
-            appendBladeVertices(blade, brightness, xOffset, now, isNight, mGrassVertexBuffer);
+            appendBladeVertices(blade, brightness, xOffset, now, nightDesat, mGrassVertexBuffer);
         }
         mGrassVertexBuffer.position(0);
 
@@ -1671,7 +1673,7 @@ public class GrassGLRS extends GLESScene {
     }
 
     private void appendBladeVertices(Blade blade, float brightness, float xOffset, float now,
-                                     boolean isNight, FloatBuffer out) {
+                                     float nightDesat, FloatBuffer out) {
         float scale = blade.scale * mGrassWidthScale;
         float angle = blade.angle;
         float xpos = blade.xPos + xOffset;
@@ -1685,8 +1687,8 @@ public class GrassGLRS extends GLESScene {
             s = mGrassTintS;
             v = clamp(v * mGrassTintV, 0.0f, 1.0f);
         }
-        if (mNightDesaturateGrass && isNight) {
-            s = 0.0f;
+        if (mNightDesaturateGrass && nightDesat > 0.0f) {
+            s = mix(s, 0.0f, clamp(nightDesat, 0.0f, 1.0f));
         }
         int color = hsbToRgb(h, s, v);
         float r = Color.red(color) / 255.0f;
