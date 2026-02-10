@@ -1665,16 +1665,6 @@ public class GrassGLRS extends GLESScene {
         float g = Color.green(color) / 255.0f;
         float b = Color.blue(color) / 255.0f;
 
-        if (mUseGrassTint) {
-            float tintBrightness = clamp(brightness, 0.0f, 1.0f);
-            float tr = mGrassTintR * tintBrightness;
-            float tg = mGrassTintG * tintBrightness;
-            float tb = mGrassTintB * tintBrightness;
-            r = mix(r, tr, TINT_STRENGTH);
-            g = mix(g, tg, TINT_STRENGTH);
-            b = mix(b, tb, TINT_STRENGTH);
-        }
-
         float newAngle = (turbulencef2(blade.turbulencex, now, 4.0f) - 0.5f) * 0.5f;
         angle = clamp(angle + (newAngle + blade.offset - angle) * 0.15f, -MAX_BEND, MAX_BEND);
 
