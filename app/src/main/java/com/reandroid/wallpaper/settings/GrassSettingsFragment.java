@@ -48,6 +48,7 @@ public class GrassSettingsFragment extends PreferenceFragmentCompat {
             mAccurateSunPref.setOnPreferenceChangeListener((preference, newValue) -> {
                 boolean enable = newValue instanceof Boolean && (Boolean) newValue;
                 if (!enable) {
+                    updateSunToggleState();
                     updateMoonToggleState(false);
                     return true;
                 }
@@ -59,6 +60,7 @@ public class GrassSettingsFragment extends PreferenceFragmentCompat {
                         requireContext(), Manifest.permission.ACCESS_COARSE_LOCATION)
                         == PackageManager.PERMISSION_GRANTED;
                 if (hasFine || hasCoarse) {
+                    updateSunToggleState();
                     updateMoonToggleState(true);
                     return true;
                 }
@@ -70,6 +72,18 @@ public class GrassSettingsFragment extends PreferenceFragmentCompat {
             });
         }
 
+        if (mSunPref != null) {
+            mSunPref.setOnPreferenceChangeListener((preference, newValue) -> {
+                boolean accurateSunEnabled = mAccurateSunPref != null && mAccurateSunPref.isChecked();
+                if (!accurateSunEnabled) {
+                    mSunPref.setChecked(false);
+                    return false;
+                }
+                return true;
+            });
+        }
+
+        updateSunToggleState();
         updateMoonToggleState(mAccurateSunPref != null && mAccurateSunPref.isChecked());
 
         Preference openPicker = findPreference("pref_open_wallpaper_picker");
@@ -162,6 +176,7 @@ public class GrassSettingsFragment extends PreferenceFragmentCompat {
                 }
             }
             mAccurateSunPref.setChecked(granted);
+            updateSunToggleState();
             updateMoonToggleState(granted);
         }
     }
