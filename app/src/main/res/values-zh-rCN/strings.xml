@@ -17,37 +17,221 @@
 */
  -->
 
-<resources xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="wallpapers" msgid="7890805662847963863">"Android 动态壁纸"</string>
-    <string name="wallpaper_walkaround" msgid="5548084303782181478">"透视"</string>
-    <string name="wallpaper_walkaround_author" msgid="7292960549371044078">"Google"</string>
-    <string name="wallpaper_walkaround_desc" msgid="1714824320382778730">"通过手机进行观察，安心惬意地四处走动。"</string>
-    <string name="wallpaper_grass" msgid="4753389782988032116">"天空草地"</string>
-    <string name="wallpaper_grass_author" msgid="9197652780831360471">"Google"</string>
-    <string name="wallpaper_grass_desc" msgid="7808225799564607409">"一片片草叶在白天或夜晚的天空下轻轻摇曳。"</string>
-    <string name="wallpaper_galaxy" msgid="4698294375306738428">"星系"</string>
-    <string name="wallpaper_galaxy_author" msgid="5455561260819111338">"Google"</string>
-    <string name="wallpaper_galaxy_desc" msgid="6816969378845338629">"由缓慢旋转的星体组成的星系。"</string>
-    <string name="wallpaper_fall" msgid="1500920940722360941">"水面落叶"</string>
-    <string name="wallpaper_fall_author" msgid="8860429843949521342">"Google"</string>
-    <string name="wallpaper_fall_desc" msgid="595888373487204297">"秋叶飘零&lt;br&gt;落入下方微波荡漾的池塘：&lt;br&gt;流体背景风格"</string>
-    <string name="wallpaper_clock" msgid="6555051461698958610">"极地时钟"</string>
-    <string name="wallpaper_clock_author" msgid="8779094427834551330">"Google"</string>
-    <string name="wallpaper_clock_desc" msgid="6767980298898740026">"以顺时针圆弧的形式显示日期和时间：月、日、小时、分和秒。"</string>
-    <string name="wallpaper_nexus" msgid="3789061608411260304">"交错光幕"</string>
-    <string name="wallpaper_nexus_author" msgid="8492858637541249441">"Google"</string>
-    <string name="wallpaper_nexus_desc" msgid="5562598238151885905">"神经网络之一斑。"</string>
-    <string name="clock_settings" msgid="7837858747417927288">"极地时钟设置"</string>
-    <string name="show_seconds" msgid="8525899907567218168">"显示秒"</string>
-    <string name="variable_line_width" msgid="8487094734462263605">"让环的宽度各不相同"</string>
-    <string name="palette" msgid="1636154448241520718">"调色板"</string>
-    <string name="palette_gray" msgid="4575370050214496017">"铁灰色"</string>
-    <string name="palette_violet" msgid="6124851215872884048">"午夜"</string>
-    <string name="palette_matrix" msgid="2755109999115087511">"绿屏"</string>
-    <string name="palette_white_c" msgid="3846812107437715188">"北极熊（动态）"</string>
-    <string name="palette_black_c" msgid="1521258571661038231">"黑洞（动态）"</string>
-    <string name="palette_halloween" msgid="1502590278217616811">"南瓜派"</string>
-    <string name="palette_zenburn" msgid="5537306782860767365">"异国情调的水果沙拉"</string>
-    <string name="palette_oceanic" msgid="7336134088073550028">"蓝色激光"</string>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- General -->
+    <skip />
+    <!-- Application name -->
+    <string name="wallpapers">REAndroid 动态壁纸</string>
+
+    <!-- Wallpapers: -->
+    <skip />    
+
+    <!-- Wallpaper showing the camera preview -->
+    <string name="wallpaper_walkaround">透视</string>
+    <string name="wallpaper_walkaround_author">Google</string>
+    <string name="wallpaper_walkaround_desc">
+        透过手机观察，安心惬意地四处走动。
+    </string>
+
+    <!-- Wallpaper showing grass and the sky -->
+    <string name="wallpaper_grass">天空草地</string>
+    <string name="wallpaper_grass_author">Google</string>
+    <string name="wallpaper_grass_desc">
+        一片片草叶在白天或夜晚的天空下轻轻摇曳。
+    </string>
+    
+    <!-- Wallpaper showing a galaxy -->
+    <string name="wallpaper_galaxy">星系</string>
+    <string name="wallpaper_galaxy_author">Google</string>
+    <string name="wallpaper_galaxy_desc">
+        由缓慢旋转的星体组成的星系。
+    </string>
+
+    <!-- Wallpaper showing Galaxy 4 -->
+    <string name="wallpaper_galaxy4">星系4</string>
+    <string name="wallpaper_galaxy4_author">Google</string>
+    <string name="wallpaper_description_galaxy4">拥有旋转云彩和闪烁星星的美丽星系。</string>
+
+    <!-- Wallpaper showing phase beam -->
+    <string name="wallpaper_phasebeam">镭光</string>
+    <string name="wallpaper_phasebeam_author">Google</string>
+    <string name="wallpaper_phasebeam_desc">柔和的光束与粒子在背景中掠过。</string>
+
+    <!-- Wallpaper showing leaves floating on water -->
+    <string name="wallpaper_fall">水面落叶</string>
+    <string name="wallpaper_fall_author">Google</string>
+    <string name="wallpaper_fall_desc">
+        秋叶飘零&lt;br&gt;
+        落入下方微波荡漾的池塘：&lt;br&gt;
+        流体背景风格
+    </string>
+
+    <!-- Wallpaper showing wild world -->
+    <string name="wallpaper_wildworld">野生世界</string>
+    <string name="wallpaper_wildworld_author">MediaTek</string>
+    <string name="wallpaper_wildworld_desc">
+        史前景观，层叠运动与趣味生物。
+    </string>
+
+    <!-- Wallpaper showing fireworks -->
+    <string name="wallpaper_fireworks">烟火</string>
+    <string name="wallpaper_fireworks_author">MediaTek</string>
+    <string name="wallpaper_fireworks_desc">
+        绚丽烟花在夜空中绽放。
+    </string>
+
+    <!-- Wallpaper showing windmills -->
+    <string name="wallpaper_windmill">旋转风车</string>
+    <string name="wallpaper_windmill_author">MediaTek</string>
+    <string name="wallpaper_windmill_desc">动态天气下的起伏山丘与旋转风车。</string>
+
+    <!-- Wallpaper showing ocean weather -->
+    <string name="wallpaper_ocean">海洋天气</string>
+    <string name="wallpaper_ocean_author">MediaTek</string>
+    <string name="wallpaper_ocean_desc">海浪与天空随真实天气变化。</string>
+    
+    <!-- Wallpaper showing a clock -->
+    <string name="wallpaper_clock">极地时钟</string>
+    <string name="wallpaper_clock_author">Google</string>
+    <string name="wallpaper_clock_desc">
+        以顺时针圆弧显示日期和时间：月、日、小时、分和秒。
+    </string>
+    
+	<!-- Wallpaper showing nexus -->
+    <string name="wallpaper_nexus">交错光幕</string>
+    <string name="wallpaper_nexus_author">Google</string>
+    <string name="wallpaper_nexus_desc">
+        神经网络之一斑。
+    </string>
+
+    <!-- Wallpaper showing noise field -->
+    <string name="wallpaper_noisefield">泡泡</string>
+    <string name="wallpaper_noisefield_author">Google</string>
+    <string name="wallpaper_noisefield_desc">柔和渐变背景上的发光泡泡流动。</string>
+
+    <!-- Music visualization wallpapers -->
+    <string name="musicvis_author">Google</string>
+    <string name="wallpaper_vis2">声波</string>
+    <string name="wallpaper_vis3">频谱</string>
+    <string name="wallpaper_vis4">音量表</string>
+    <string name="wallpaper_vis5">多重可视化</string>
+    <string name="vis2_desc">绘制当前所播放任意曲目的声波。</string>
+    <string name="vis3_desc">显示当前所播放任意曲目的频谱。</string>
+    <string name="vis4_desc">模仿一个模拟测声计。</string>
+    <string name="vis5_desc">汇聚所有的音乐可视化效果，使用三维效果缓慢旋转。</string>
+    
+    <!-- Polar clock: title of settings activity -->
+    <string name="clock_settings">极地时钟设置</string>
+    <!-- Polar clock: label for "show seconds" pref -->
+    <string name="show_seconds">显示秒</string>
+    <!-- Polar clock: label for "variable widths" pref -->
+    <string name="variable_line_width">让环的宽度各不相同</string>
+    <!-- Polar clock: label for "palette" pref -->
+    <string name="palette">调色板</string>
+
+	<!-- Polar clock: palette name -->
+    <string name="palette_gray">铁灰色</string>
+	<!-- Polar clock: palette name -->
+    <string name="palette_violet">午夜</string>
+	<!-- Polar clock: palette name -->
+    <string name="palette_matrix">绿屏</string>
+	<!-- Polar clock: palette name -->
+    <string name="palette_white_c">北极熊（动态）</string>
+	<!-- Polar clock: palette name -->
+    <string name="palette_black_c">黑洞（动态）</string>
+	<!-- Polar clock: palette name -->
+    <string name="palette_halloween">南瓜派</string>
+	<!-- Polar clock: palette name -->
+    <string name="palette_zenburn">异国水果沙拉</string>
+	<!-- Polar clock: palette name -->
+    <string name="palette_oceanic">蓝色激光</string>
+
+    <!-- Settings UI -->
+    <string name="settings_title">壁纸设置</string>
+    <string name="settings_entry_config">基础配置</string>
+    <string name="settings_entry_fall">水面落叶</string>
+    <string name="settings_entry_grass">天空草地</string>
+    <string name="settings_entry_wildworld">野生世界</string>
+    <string name="settings_entry_vis5">多重可视化</string>
+    <string name="settings_entry_windmill">旋转风车</string>
+    <string name="settings_entry_ocean">海洋天气</string>
+    <string name="settings_entry_clock">极地时钟</string>
+    <string name="settings_entry_fireworks">烟火</string>
+    <string name="settings_entry_galaxy4">星系4</string>
+    <string name="settings_entry_galaxy">星系</string>
+    <string name="settings_entry_phasebeam">镭光</string>
+    <string name="settings_entry_noisefield">泡泡</string>
+    <string name="settings_entry_vis2">声波</string>
+    <string name="settings_entry_vis3">频谱</string>
+    <string name="settings_entry_vis4">VU计</string>
+
+
+    <string name="pref_fall_leaf_count">落叶数量（影响性能）</string>
+    <string name="pref_fall_green_leaves">绿色树叶</string>
+    <string name="pref_fall_max_drops">最大涟漪数量（影响性能）</string>
+
+    <string name="pref_grass_enabled">显示草地</string>
+    <string name="pref_grass_count">草叶数量（影响性能）</string>
+    <string name="pref_grass_height">草地高度</string>
+    <string name="pref_grass_width">草地宽度</string>
+    <string name="pref_grass_color">草地颜色</string>
+    <string name="pref_grass_night_invert">反转夜空</string>
+    <string name="pref_grass_night_desaturate">夜晚草地去色</string>
+    <string name="pref_grass_accurate_sun">精确计算（影响性能）</string>
+    <string name="pref_grass_sun">显示太阳（需开启精确计算）</string>
+    <string name="pref_grass_moon">显示月亮（需开启精确计算）</string>
+    <string name="pref_grass_dandelion">显示蒲公英（白天）</string>
+    <string name="pref_grass_firefly">显示萤火虫（夜晚）</string>
+    <string name="pref_grass_dandelion_count">蒲公英数量（影响性能）</string>
+    <string name="pref_grass_firefly_count">萤火虫数量（影响性能）</string>
+    <string name="pref_grass_dandelion_speed">蒲公英速度</string>
+    <string name="phasebeam_enable_recolor">调整光束颜色</string>
+    <string name="phasebeam_color_label">颜色</string>
+    <string name="phasebeam_saturation_label">饱和度</string>
+    <string name="phasebeam_brightness_label">亮度</string>
+    <!-- Galaxy 壁纸偏好设置 -->
+    <string name="pref_galaxy_particle_count">粒子数量</string>
+    <string name="pref_galaxy_particle_count_summary">星系中的粒子数量（影响性能）</string>
+
+    <!-- Galaxy 4 壁纸偏好设置 -->
+    <string name="pref_galaxy4_bg_star_count">粒子数量</string>
+    <string name="pref_galaxy4_bg_star_count_summary">星系中的粒子数量（影响性能）</string>
+    <string name="pref_galaxy4_space_cloud_count">云彩数量</string>
+    <string name="pref_galaxy4_space_cloud_count_summary">星系中的云彩数量</string>
+
+    <!-- 全局帧数设置 -->
+    <string name="pref_global_frame_rate">全局帧数</string>
+    <string name="pref_global_frame_rate_summary">设置所有壁纸的帧数（影响性能）</string>
+    <string name="pref_weather_api_notice">开启天气变换请到基础配置配置API</string>
+    <string name="pref_apply_api_title">申请API</string>
+    <string name="pref_weather_update_interval">天气更新间隔</string>
+    <string name="pref_openweather_api_key_title">OpenWeather API 密钥</string>
+    <string name="pref_openweather_api_key_dialog">请输入 OpenWeather API 密钥</string>
+    <string name="pref_openweather_api_key_summary_set">已配置 API 密钥</string>
+    <string name="pref_openweather_api_key_summary_unset">未配置 API 密钥</string>
+
+    <string name="grass_color_default">默认</string>
+    <string name="grass_color_green">绿色</string>
+    <string name="grass_color_blue">蓝色</string>
+    <string name="grass_color_red">红色</string>
+    <string name="grass_color_pink">粉色</string>
+    <string name="grass_color_purple">紫色</string>
+    <string name="grass_color_yellow">黄色</string>
+    <string name="grass_color_black">黑色</string>
+    <string name="grass_color_white">白色</string>
+
+    <string name="pref_open_wallpaper_picker">打开系统预览</string>
+    <string name="pref_open_wallpaper_chooser">打开壁纸选择器</string>
+    <string name="pref_live_preview">实时预览</string>
+    <string name="pref_musicvis_mesh_mode_title">使用原版三角条带网格</string>
+    <string name="pref_musicvis_mesh_mode_summary">开启：还原原版网格/绘制基元。关闭：当前线段网格。</string>
+
+    <string name="musicvis_permission_granted">音频权限已授予</string>
+    <string name="musicvis_permission_denied">未授予音频权限，无法获取音频可视化效果</string>
+    <string name="wallpaper_preview_not_supported">不支持壁纸预览</string>
+    <string name="miui_permission_title">需要授予权限</string>
+    <string name="miui_permission_message">小米系统需要手动授予"动态壁纸服务"权限，否则无法正常打开壁纸预览。\n\n点击确定后，请在权限管理页面找到"动态壁纸服务"并开启。</string>
+    <string name="miui_permission_go_settings">去设置</string>
+    <string name="miui_permission_continue">继续</string>
+    <string name="miui_permission_open_failed">无法打开设置页面</string>
 </resources>

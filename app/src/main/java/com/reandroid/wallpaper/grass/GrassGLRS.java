@@ -72,6 +72,7 @@ public class GrassGLRS extends GLESScene {
     private int mBackgroundProgram;
     private int mSkyProgram;
     private int mGrassProgram;
+    private int mMoonProgram;
 
     private int mBgPositionHandle;
     private int mBgTexHandle;
@@ -98,6 +99,25 @@ public class GrassGLRS extends GLESScene {
     private int mGrassMatrixHandle;
     private int mGrassSamplerHandle;
 
+    private int mMoonPositionHandle;
+    private int mMoonTexHandle;
+    private int mMoonMatrixHandle;
+    private int mMoonSamplerBaseHandle;
+    private int mMoonSamplerMaskHandle;
+    private int mMoonPhaseHandle;
+    private int mMoonBrightnessHandle;
+    private int mMoonAlphaHandle;
+    private int mMoonIsDaytimeHandle;
+    private int mMoonContrastHandle;
+    private int mMoonSaturationHandle;
+    private int mMoonBlueTintHandle;
+    private int mMoonEclipseTypeHandle;
+    private int mMoonEclipseFractionHandle;
+    private int mMoonEclipsePhaseHandle;
+    private int mMoonShadowOffsetHandle;
+    private int mMoonShadowColorHandle;
+    private int mMoonPenumbraColorHandle;
+
     private int mTexNight;
     private int mTexSunrise;
     private int mTexSunset;
@@ -106,6 +126,8 @@ public class GrassGLRS extends GLESScene {
     private int mTexAA;
     private int mTexDandelion;
     private int mTexFirefly;
+    private int mTexMoonBase;
+    private int mTexMoonMask;
 
     private Blade[] mBlades;
     private int[] mBladeSizes;
@@ -117,6 +139,7 @@ public class GrassGLRS extends GLESScene {
     private ShortBuffer mGrassIndexBuffer;
     private FloatBuffer mSpriteBuffer;
     private FloatBuffer mSkyQuadBuffer;
+    private FloatBuffer mMoonBuffer;
 
     private final float[] mProjectionMatrix = new float[16]; // 投影矩阵
     private final float[] mMVPMatrix = new float[16]; // Model-View-Projection 矩阵
@@ -127,6 +150,7 @@ public class GrassGLRS extends GLESScene {
     private boolean mNightInvert = false; // 夜晚天空是否反转
     private boolean mUseAccurateSun = false; // 是否使用精确日出日落时间
     private boolean mSunEnabled = false;  // 是否显示太阳
+    private boolean mMoonEnabled = false; // 是否显示月亮
     private float mGrassHeightScale = 1.0f; // 草地高度缩放
     private float mGrassWidthScale = 1.0f; // 草地宽度缩放
     private boolean mUseGrassTint = false; // 是否启用草地颜色调节
@@ -228,8 +252,9 @@ public class GrassGLRS extends GLESScene {
     public void release() {
         // 释放纹理资源
         int[] tex = new int[] {
-                mTexNight, mTexSunrise, mTexSunset, mTexSky,
-                mTexSun, mTexAA, mTexDandelion, mTexFirefly
+            mTexNight, mTexSunrise, mTexSunset, mTexSky,
+            mTexSun, mTexAA, mTexDandelion, mTexFirefly,
+            mTexMoonBase, mTexMoonMask
         };
         GLES20.glDeleteTextures(tex.length, tex, 0);
         mTexNight = 0;
@@ -240,6 +265,8 @@ public class GrassGLRS extends GLESScene {
         mTexAA = 0;
         mTexDandelion = 0;
         mTexFirefly = 0;
+        mTexMoonBase = 0;
+        mTexMoonMask = 0;
 
         // 释放着色器程序
         if (mBackgroundProgram != 0) {
@@ -253,6 +280,10 @@ public class GrassGLRS extends GLESScene {
         if (mGrassProgram != 0) {
             GLES20.glDeleteProgram(mGrassProgram);
             mGrassProgram = 0;
+        }
+        if (mMoonProgram != 0) {
+            GLES20.glDeleteProgram(mMoonProgram);
+            mMoonProgram = 0;
         }
 
         mGLInitialized = false;
@@ -283,7 +314,9 @@ public class GrassGLRS extends GLESScene {
         createBackgroundProgram();
         createSkyProgram();
         createGrassProgram();
+        createMoonProgram();
         loadTextures();
+        loadMoonTextures();
 
         GLES20.glViewport(0, 0, mWidth, mHeight);
     }
@@ -334,6 +367,31 @@ public class GrassGLRS extends GLESScene {
         mGrassSamplerHandle = GLES20.glGetUniformLocation(mGrassProgram, "uSampler");
     }
 
+    private void createMoonProgram() {
+        String vs = RawResourceLoader.readRawText(mResources, R.raw.grass_moon_vs);
+        String fs = RawResourceLoader.readRawText(mResources, R.raw.grass_moon_fs);
+
+        mMoonProgram = createProgram(vs, fs);
+        mMoonPositionHandle = GLES20.glGetAttribLocation(mMoonProgram, "aPosition");
+        mMoonTexHandle = GLES20.glGetAttribLocation(mMoonProgram, "aTexCoord");
+        mMoonMatrixHandle = GLES20.glGetUniformLocation(mMoonProgram, "uMVPMatrix");
+        mMoonSamplerBaseHandle = GLES20.glGetUniformLocation(mMoonProgram, "uMoonBase");
+        mMoonSamplerMaskHandle = GLES20.glGetUniformLocation(mMoonProgram, "uMoonMask");
+        mMoonPhaseHandle = GLES20.glGetUniformLocation(mMoonProgram, "uPhaseAngle");
+        mMoonBrightnessHandle = GLES20.glGetUniformLocation(mMoonProgram, "uBrightness");
+        mMoonAlphaHandle = GLES20.glGetUniformLocation(mMoonProgram, "uMoonAlpha");
+        mMoonIsDaytimeHandle = GLES20.glGetUniformLocation(mMoonProgram, "uIsDaytime");
+        mMoonContrastHandle = GLES20.glGetUniformLocation(mMoonProgram, "uContrast");
+        mMoonSaturationHandle = GLES20.glGetUniformLocation(mMoonProgram, "uSaturation");
+        mMoonBlueTintHandle = GLES20.glGetUniformLocation(mMoonProgram, "uBlueTint");
+        mMoonEclipseTypeHandle = GLES20.glGetUniformLocation(mMoonProgram, "uEclipseType");
+        mMoonEclipseFractionHandle = GLES20.glGetUniformLocation(mMoonProgram, "uEclipseFraction");
+        mMoonEclipsePhaseHandle = GLES20.glGetUniformLocation(mMoonProgram, "uEclipsePhase");
+        mMoonShadowOffsetHandle = GLES20.glGetUniformLocation(mMoonProgram, "uShadowOffset");
+        mMoonShadowColorHandle = GLES20.glGetUniformLocation(mMoonProgram, "uShadowColor");
+        mMoonPenumbraColorHandle = GLES20.glGetUniformLocation(mMoonProgram, "uPenumbraColor");
+    }
+
     private int createProgram(String vertexSource, String fragmentSource) {
         int vs = loadShader(GLES20.GL_VERTEX_SHADER, vertexSource);
         int fs = loadShader(GLES20.GL_FRAGMENT_SHADER, fragmentSource);
@@ -377,6 +435,42 @@ public class GrassGLRS extends GLESScene {
         mTexAA = createAlphaTexture();
         mTexDandelion = loadTexture(R.drawable.dandelion, false, false);
         mTexFirefly = loadTexture(R.drawable.firefly, false, false);
+    }
+
+    private void loadMoonTextures() {
+        mTexMoonBase = loadTexture(R.drawable.ocean_d_moon, false, false);
+        mTexMoonMask = createMoonMaskTexture(64);
+    }
+
+    private int createMoonMaskTexture(int size) {
+        int[] tex = new int[1];
+        GLES20.glGenTextures(1, tex, 0);
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, tex[0]);
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_NEAREST);
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_NEAREST);
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE);
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE);
+
+        byte[] alpha = new byte[size * size];
+        float cx = (size - 1) * 0.5f;
+        float cy = (size - 1) * 0.5f;
+        float radius = size * 0.5f - 1.0f;
+        float edge = radius * 0.08f;
+        for (int y = 0; y < size; y++) {
+            for (int x = 0; x < size; x++) {
+                float dx = x - cx;
+                float dy = y - cy;
+                float dist = (float) Math.sqrt(dx * dx + dy * dy);
+                float a = 1.0f - clamp((dist - radius + edge) / edge, 0.0f, 1.0f);
+                alpha[y * size + x] = (byte) Math.round(a * 255.0f);
+            }
+        }
+
+        ByteBuffer buf = ByteBuffer.allocateDirect(alpha.length).order(ByteOrder.nativeOrder());
+        buf.put(alpha).position(0);
+        GLES20.glTexImage2D(GLES20.GL_TEXTURE_2D, 0, GLES20.GL_ALPHA, size, size,
+                0, GLES20.GL_ALPHA, GLES20.GL_UNSIGNED_BYTE, buf);
+        return tex[0];
     }
 
     private int loadTexture(int resId, boolean repeat, boolean mipmap) {
@@ -533,6 +627,8 @@ public class GrassGLRS extends GLESScene {
             .isAccurateSunEnabled(false);
         boolean newSunEnabled = com.reandroid.wallpaper.settings.WallpaperSettings
             .isSunEnabled(true);
+        boolean newMoonEnabled = com.reandroid.wallpaper.settings.WallpaperSettings
+            .isMoonEnabled(true);
         float newHeightScale = com.reandroid.wallpaper.settings.WallpaperSettings
                 .getGrassHeightScale(1.0f);
         float newWidthScale = com.reandroid.wallpaper.settings.WallpaperSettings
@@ -554,6 +650,7 @@ public class GrassGLRS extends GLESScene {
         hash = 31 * hash + (newNightInvert ? 1 : 0);
         hash = 31 * hash + (newAccurateSun ? 1 : 0);
         hash = 31 * hash + (newSunEnabled ? 1 : 0);
+        hash = 31 * hash + (newMoonEnabled ? 1 : 0);
         hash = 31 * hash + Float.floatToIntBits(newHeightScale);
         hash = 31 * hash + Float.floatToIntBits(newWidthScale);
         hash = 31 * hash + (newDandelionEnabled ? 1 : 0);
@@ -573,6 +670,7 @@ public class GrassGLRS extends GLESScene {
         mNightInvert = newNightInvert;
         mUseAccurateSun = newAccurateSun;
         mSunEnabled = newSunEnabled;
+        mMoonEnabled = newMoonEnabled;
         mGrassHeightScale = newHeightScale;
         mGrassWidthScale = newWidthScale;
         mDandelionEnabled = newDandelionEnabled;
@@ -791,6 +889,8 @@ public class GrassGLRS extends GLESScene {
             newB = drawBackground(now);
             isNight = (now < mDawn || now > mDusk);
         }
+
+        drawMoon();
 
         GLES20.glUseProgram(mGrassProgram);
         GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA);
@@ -1318,6 +1418,203 @@ public class GrassGLRS extends GLESScene {
         GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA);
         GLES20.glUniformMatrix4fv(mBgMatrixHandle, 1, false, mProjectionMatrix, 0);//设置矩阵
         drawSprite(mTexSun, sunX, sunY, size, alpha, false, 0.0f);//绘制太阳
+    }
+
+    private void drawMoon() {
+        if (!mUseAccurateSun || !mMoonEnabled) {
+            return;
+        }
+        if (mMoonProgram == 0 || mTexMoonBase == 0 || mTexMoonMask == 0) {
+            return;
+        }
+        Calendar now = Calendar.getInstance(mTimeZone);
+        double lat = mLocation.getLatitude();
+        double lon = mLocation.getLongitude();
+        MoonCalculator.MoonData data = MoonCalculator.compute(now, lat, lon);
+
+        if (data == null) return;
+        if (data.moonAltitudeDeg <= -2.0) return;
+
+        double sunAlt = mUseAccurateSun ? mLastSunAltitude : data.sunAltitudeDeg;
+        boolean isDaytime = sunAlt > 0.0;
+
+        float baseBrightness = clamp((float) ((data.moonAltitudeDeg + 2.0) / 30.0), 0.0f, 1.0f);
+        float brightness = baseBrightness;
+        float moonAlpha = clamp((float) ((data.moonAltitudeDeg + 2.0) / 4.0), 0.0f, 1.0f);
+        moonAlpha *= clamp(1.0f - (float) Math.max(0.0, sunAlt) / 90.0f * 0.2f, 0.55f, 1.0f);
+        float contrast = 1.0f;
+        float saturation = 1.0f;
+        float blueTint = 0.0f;
+
+        if (isDaytime) {
+            double k = computeDaytimeContrast(data, sunAlt);
+            float kf = (float) k;
+            if (k < 0.1) {
+                brightness = baseBrightness * 0.5f;
+                contrast = 1.4f;
+                saturation = 0.55f;
+            } else if (k < 0.5) {
+                brightness = baseBrightness * kf;
+                contrast = 1.3f;
+                saturation = 0.6f;
+            } else {
+                brightness = baseBrightness * kf;
+                contrast = 1.1f;
+                saturation = 0.85f;
+            }
+            blueTint = clamp(kf * 0.2f, 0.0f, 0.2f);
+        }
+
+        MoonEclipse eclipse = computeMoonEclipse(data);
+
+        float ratioX = (float) ((data.moonHourAngleDeg + 180.0) / 360.0);
+        float moonX = mWidth * clamp(ratioX, -0.1f, 1.1f);
+        float clampedAlt = clamp((float) data.moonAltitudeDeg, 0.0f, 90.0f);
+        float moonY = mHeight * (1.0f - clampedAlt / 90.0f);
+        float size = mWidth * 0.24f;
+
+        GLES20.glUseProgram(mMoonProgram);
+        GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA);
+        GLES20.glUniformMatrix4fv(mMoonMatrixHandle, 1, false, mProjectionMatrix, 0);
+        GLES20.glUniform1f(mMoonPhaseHandle, (float) data.phaseAngleUtcDeg);
+        GLES20.glUniform1f(mMoonBrightnessHandle, brightness);
+        GLES20.glUniform1f(mMoonAlphaHandle, moonAlpha);
+        GLES20.glUniform1i(mMoonIsDaytimeHandle, isDaytime ? 1 : 0);
+        GLES20.glUniform1f(mMoonContrastHandle, contrast);
+        GLES20.glUniform1f(mMoonSaturationHandle, saturation);
+        GLES20.glUniform1f(mMoonBlueTintHandle, blueTint);
+        GLES20.glUniform1i(mMoonEclipseTypeHandle, eclipse.type);
+        GLES20.glUniform1f(mMoonEclipseFractionHandle, eclipse.fraction);
+        GLES20.glUniform1f(mMoonEclipsePhaseHandle, eclipse.phase);
+        GLES20.glUniform2f(mMoonShadowOffsetHandle, eclipse.shadowOffsetX, eclipse.shadowOffsetY);
+        GLES20.glUniform3f(mMoonShadowColorHandle, 0.6f, 0.2f, 0.1f);
+        GLES20.glUniform3f(mMoonPenumbraColorHandle, 0.2f, 0.2f, 0.2f);
+
+        drawMoonSprite(moonX, moonY, size);
+    }
+
+    private void drawMoonSprite(float cx, float cy, float size) {
+        if (mMoonBuffer == null) {
+            mMoonBuffer = ByteBuffer.allocateDirect(4 * 4 * 4)
+                    .order(ByteOrder.nativeOrder()).asFloatBuffer();
+        }
+
+        float half = size * 0.5f;
+        float x0 = cx - half;
+        float y0 = cy - half;
+        float x1 = cx + half;
+        float y1 = cy + half;
+
+        float[] verts = new float[] {
+                x0, y0, 0.0f, 0.0f,
+                x0, y1, 0.0f, 1.0f,
+                x1, y1, 1.0f, 1.0f,
+                x1, y0, 1.0f, 0.0f
+        };
+
+        mMoonBuffer.clear();
+        mMoonBuffer.put(verts).position(0);
+
+        GLES20.glEnableVertexAttribArray(mMoonPositionHandle);
+        GLES20.glVertexAttribPointer(mMoonPositionHandle, 2, GLES20.GL_FLOAT, false, 16, mMoonBuffer);
+
+        mMoonBuffer.position(2);
+        GLES20.glEnableVertexAttribArray(mMoonTexHandle);
+        GLES20.glVertexAttribPointer(mMoonTexHandle, 2, GLES20.GL_FLOAT, false, 16, mMoonBuffer);
+
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE0);
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, mTexMoonBase);
+        GLES20.glUniform1i(mMoonSamplerBaseHandle, 0);
+
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE1);
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, mTexMoonMask);
+        GLES20.glUniform1i(mMoonSamplerMaskHandle, 1);
+
+        GLES20.glDrawArrays(GLES20.GL_TRIANGLE_FAN, 0, 4);
+
+        GLES20.glDisableVertexAttribArray(mMoonPositionHandle);
+        GLES20.glDisableVertexAttribArray(mMoonTexHandle);
+    }
+
+    private double computeDaytimeContrast(MoonCalculator.MoonData data, double sunAltDeg) {
+        if (sunAltDeg <= 0.0) return 1.0;
+        double deltaLambdaRad = Math.toRadians(data.phaseAngleUtcDeg);
+        double moonMag = 0.23 + 12.5 * (1.0 - Math.cos(deltaLambdaRad)) / 2.0
+                - 0.02 * data.moonAltitudeDeg;
+
+        double sunMag = -26.7;
+        double cosAlt = Math.cos(Math.toRadians(sunAltDeg));
+        double skyFactor = Math.max(1e-4, 1.0 - cosAlt);
+        double skyMag = -2.5 * Math.log10(Math.pow(10.0, -0.4 * sunMag) * skyFactor);
+
+        return Math.max(0.0, (skyMag - moonMag) / 10.0);
+    }
+
+    private static class MoonEclipse {
+        final int type;
+        final float fraction;
+        final float phase;
+        final float shadowOffsetX;
+        final float shadowOffsetY;
+
+        MoonEclipse(int type, float fraction, float phase, float shadowOffsetX, float shadowOffsetY) {
+            this.type = type;
+            this.fraction = fraction;
+            this.phase = phase;
+            this.shadowOffsetX = shadowOffsetX;
+            this.shadowOffsetY = shadowOffsetY;
+        }
+    }
+
+    private MoonEclipse computeMoonEclipse(MoonCalculator.MoonData data) {
+        double delta = Math.abs(data.phaseAngleUtcDeg - 180.0);
+        if (delta > 10.0) {
+            return new MoonEclipse(0, 0.0f, 0.0f, 0.0f, 0.0f);
+        }
+
+        double beta = Math.abs(data.moonLatitudeUtcDeg);
+        if (beta > 10.2) {
+            return new MoonEclipse(0, 0.0f, 0.0f, 0.0f, 0.0f);
+        }
+
+        double umbra = (1.0 - beta) / 0.27;
+        double penumbra = (1.5 - beta) / 0.27;
+        float pen = clamp((float) penumbra, 0.0f, 1.0f);
+        float umb = clamp((float) umbra, 0.0f, 1.0f);
+        float total = clamp((float) (umbra - 1.0), 0.0f, 1.0f);
+        double theta = Math.toRadians(data.moonLongitudeUtcDeg);
+
+        float basePhase;
+        if (umbra <= 0.0) {
+            basePhase = pen * 0.25f;
+        } else if (umbra < 1.0) {
+            basePhase = 0.25f + umb * 0.35f;
+        } else {
+            basePhase = 0.60f + total * 0.20f;
+        }
+        float phase = basePhase;
+        float easedPhase = smoothstep(0.0f, 1.0f, phase);
+        float offsetMag = mix(1.6f, -1.6f, easedPhase);
+        float dirX = (float) Math.cos(theta);
+        float dirY = (float) Math.sin(theta);
+        float offX = dirX * offsetMag;
+        float offY = dirY * offsetMag;
+
+        if (umbra > 1.0) {
+            return new MoonEclipse(3, (float) umbra, phase, offX, offY);
+        }
+        if (umbra > 0.0) {
+            return new MoonEclipse(2, (float) umbra, phase, offX, offY);
+        }
+        if (penumbra > 0.0) {
+            return new MoonEclipse(1, clamp((float) penumbra, 0.0f, 1.0f), phase, offX, offY);
+        }
+        return new MoonEclipse(0, 0.0f, 0.0f, 0.0f, 0.0f);
+    }
+
+    private float smoothstep(float edge0, float edge1, float x) {
+        float t = clamp((x - edge0) / (edge1 - edge0), 0.0f, 1.0f);
+        return t * t * (3.0f - 2.0f * t);
     }
 
     private void drawBlades(float brightness, float xOffset) {
