@@ -1671,9 +1671,9 @@ public class GrassGLRS extends GLESScene {
         float s = blade.s;
         float v = mix(0.0f, blade.b, brightness);
         if (mUseGrassTint) {
-            h = mixHue(h, mGrassTintH, TINT_STRENGTH);
-            s = mix(s, mGrassTintS, TINT_STRENGTH);
-            v = mix(v, mGrassTintV, TINT_STRENGTH);
+            h = mGrassTintH;
+            s = mGrassTintS;
+            v = clamp(v * mGrassTintV, 0.0f, 1.0f);
         }
         int color = hsbToRgb(h, s, v);
         float r = Color.red(color) / 255.0f;
@@ -1735,16 +1735,6 @@ public class GrassGLRS extends GLESScene {
 
     private float mix(float a, float b, float t) {
         return a * (1 - t) + b * t;
-    }
-
-    private float mixHue(float a, float b, float t) {
-        float delta = b - a;
-        if (delta > 0.5f) delta -= 1.0f;
-        if (delta < -0.5f) delta += 1.0f;
-        float h = a + delta * t;
-        if (h < 0.0f) h += 1.0f;
-        if (h >= 1.0f) h -= 1.0f;
-        return h;
     }
 
     private float normf(float start, float stop, float value) {
