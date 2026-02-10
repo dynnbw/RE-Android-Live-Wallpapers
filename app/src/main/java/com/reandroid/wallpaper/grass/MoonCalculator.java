@@ -275,9 +275,7 @@ final class MoonCalculator {
      * @return UTC儒略日
      */
     private static double julianDateUtc(Calendar calendar) {
-        long millisLocal = calendar.getTimeInMillis();
-        int offsetMs = calendar.getTimeZone().getOffset(millisLocal);
-        long millisUtc = millisLocal + offsetMs;
+        long millisUtc = calendar.getTimeInMillis();
         return millisUtc / 86400000.0 + 2440587.5;
     }
 
