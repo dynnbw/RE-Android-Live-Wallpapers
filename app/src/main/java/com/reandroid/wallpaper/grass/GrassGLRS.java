@@ -908,7 +908,11 @@ public class GrassGLRS extends GLESScene {
         GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA);
         GLES20.glUniformMatrix4fv(mGrassMatrixHandle, 1, false, mProjectionMatrix, 0);
 
-        drawBlades(newB, x, isNight);
+        float grassBrightness = newB;
+        if (mNightDesaturateGrass && isNight) {
+            grassBrightness = 1.0f;
+        }
+        drawBlades(grassBrightness, x, isNight);
 
         drawSprites(dt, animNow, isNight);
     }
