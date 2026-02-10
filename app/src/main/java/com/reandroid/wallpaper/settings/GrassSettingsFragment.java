@@ -182,7 +182,7 @@ public class GrassSettingsFragment extends PreferenceFragmentCompat {
     }
 
     private void updateSunToggleState() {
-     if (mSunPref == null) return;
+        if (mSunPref == null) return;
         boolean accurateSunEnabled = mAccurateSunPref != null && mAccurateSunPref.isChecked();
         if (!accurateSunEnabled) {
             mSunPref.setChecked(false);
