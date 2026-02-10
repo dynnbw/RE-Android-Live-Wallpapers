@@ -148,6 +148,7 @@ public class GrassGLRS extends GLESScene {
 
     private boolean mGrassEnabled = true; // 是否显示草地
     private boolean mNightInvert = false; // 夜晚天空是否反转
+    private boolean mNightDesaturateGrass = false; // 夜晚草地去色
     private boolean mUseAccurateSun = false; // 是否使用精确日出日落时间
     private boolean mSunEnabled = false;  // 是否显示太阳
     private boolean mMoonEnabled = false; // 是否显示月亮
@@ -626,6 +627,8 @@ public class GrassGLRS extends GLESScene {
                 .isGrassEnabled(true);
         boolean newNightInvert = com.reandroid.wallpaper.settings.WallpaperSettings
                 .isNightInvert(false);
+        boolean newNightDesaturate = com.reandroid.wallpaper.settings.WallpaperSettings
+            .isGrassNightDesaturateEnabled(false);
         boolean newAccurateSun = com.reandroid.wallpaper.settings.WallpaperSettings
             .isAccurateSunEnabled(false);
         boolean newSunEnabled = com.reandroid.wallpaper.settings.WallpaperSettings
@@ -651,6 +654,7 @@ public class GrassGLRS extends GLESScene {
         hash = 31 * hash + newBladeCount;
         hash = 31 * hash + (newEnabled ? 1 : 0);
         hash = 31 * hash + (newNightInvert ? 1 : 0);
+        hash = 31 * hash + (newNightDesaturate ? 1 : 0);
         hash = 31 * hash + (newAccurateSun ? 1 : 0);
         hash = 31 * hash + (newSunEnabled ? 1 : 0);
         hash = 31 * hash + (newMoonEnabled ? 1 : 0);
@@ -671,6 +675,7 @@ public class GrassGLRS extends GLESScene {
         mSettingsHash = hash;
         mGrassEnabled = newEnabled;
         mNightInvert = newNightInvert;
+        mNightDesaturateGrass = newNightDesaturate;
         mUseAccurateSun = newAccurateSun;
         mSunEnabled = newSunEnabled;
         mMoonEnabled = newMoonEnabled;
@@ -903,7 +908,7 @@ public class GrassGLRS extends GLESScene {
         GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA);
         GLES20.glUniformMatrix4fv(mGrassMatrixHandle, 1, false, mProjectionMatrix, 0);
 
-        drawBlades(newB, x);
+        drawBlades(newB, x, isNight);
 
         drawSprites(dt, animNow, isNight);
     }
@@ -1624,7 +1629,7 @@ public class GrassGLRS extends GLESScene {
         return t * t * (3.0f - 2.0f * t);
     }
 
-    private void drawBlades(float brightness, float xOffset) {
+    private void drawBlades(float brightness, float xOffset, boolean isNight) {
         if (!mGrassEnabled) {
             return;
         }
@@ -1634,7 +1639,7 @@ public class GrassGLRS extends GLESScene {
         float now = SystemClock.uptimeMillis() * 0.00004f;
 
         for (Blade blade : mBlades) {
-            appendBladeVertices(blade, brightness, xOffset, now, mGrassVertexBuffer);
+            appendBladeVertices(blade, brightness, xOffset, now, isNight, mGrassVertexBuffer);
         }
         mGrassVertexBuffer.position(0);
 
@@ -1661,7 +1666,8 @@ public class GrassGLRS extends GLESScene {
         GLES20.glDisableVertexAttribArray(mGrassTexHandle);
     }
 
-    private void appendBladeVertices(Blade blade, float brightness, float xOffset, float now, FloatBuffer out) {
+    private void appendBladeVertices(Blade blade, float brightness, float xOffset, float now,
+                                     boolean isNight, FloatBuffer out) {
         float scale = blade.scale * mGrassWidthScale;
         float angle = blade.angle;
         float xpos = blade.xPos + xOffset;
@@ -1674,6 +1680,9 @@ public class GrassGLRS extends GLESScene {
             h = mGrassTintH;
             s = mGrassTintS;
             v = clamp(v * mGrassTintV, 0.0f, 1.0f);
+        }
+        if (mNightDesaturateGrass && isNight) {
+            s = 0.0f;
         }
         int color = hsbToRgb(h, s, v);
         float r = Color.red(color) / 255.0f;
