@@ -48,7 +48,7 @@ public class GrassSettingsFragment extends PreferenceFragmentCompat {
             mAccurateSunPref.setOnPreferenceChangeListener((preference, newValue) -> {
                 boolean enable = newValue instanceof Boolean && (Boolean) newValue;
                 if (!enable) {
-                    updateSunToggleState();
+                    updateSunToggleState(false);
                     updateMoonToggleState(false);
                     return true;
                 }
@@ -60,7 +60,7 @@ public class GrassSettingsFragment extends PreferenceFragmentCompat {
                         requireContext(), Manifest.permission.ACCESS_COARSE_LOCATION)
                         == PackageManager.PERMISSION_GRANTED;
                 if (hasFine || hasCoarse) {
-                    updateSunToggleState();
+                    updateSunToggleState(true);
                     updateMoonToggleState(true);
                     return true;
                 }
@@ -74,8 +74,9 @@ public class GrassSettingsFragment extends PreferenceFragmentCompat {
 
         if (mSunPref != null) {
             mSunPref.setOnPreferenceChangeListener((preference, newValue) -> {
+                boolean enableSun = newValue instanceof Boolean && (Boolean) newValue;
                 boolean accurateSunEnabled = mAccurateSunPref != null && mAccurateSunPref.isChecked();
-                if (!accurateSunEnabled) {
+                if (enableSun && !accurateSunEnabled) {
                     mSunPref.setChecked(false);
                     return false;
                 }
@@ -83,7 +84,7 @@ public class GrassSettingsFragment extends PreferenceFragmentCompat {
             });
         }
 
-        updateSunToggleState();
+        updateSunToggleState(mAccurateSunPref != null && mAccurateSunPref.isChecked());
         updateMoonToggleState(mAccurateSunPref != null && mAccurateSunPref.isChecked());
 
         Preference openPicker = findPreference("pref_open_wallpaper_picker");
@@ -176,14 +177,13 @@ public class GrassSettingsFragment extends PreferenceFragmentCompat {
                 }
             }
             mAccurateSunPref.setChecked(granted);
-            updateSunToggleState();
+            updateSunToggleState(granted);
             updateMoonToggleState(granted);
         }
     }
 
-    private void updateSunToggleState() {
+    private void updateSunToggleState(boolean accurateSunEnabled) {
         if (mSunPref == null) return;
-        boolean accurateSunEnabled = mAccurateSunPref != null && mAccurateSunPref.isChecked();
         if (!accurateSunEnabled) {
             mSunPref.setChecked(false);
             mSunPref.setEnabled(false);
