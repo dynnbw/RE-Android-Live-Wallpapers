@@ -12,9 +12,25 @@ import com.reandroid.wallpaper.gles.GLESScene;
 public class LuminousDotsScene extends GLESScene {
         // ETC1/PKM纹理加载（骨架）
         private int loadTexture(Resources res, int resId) {
-            // TODO: 实现ETC1Util.loadTexture的OpenGL加载流程，返回纹理ID
-            // 可参考原LuminousDotsRenderer.loadTexture
-            return 0;
+            // ETC1/PKM纹理加载实现
+            int[] texIds = new int[1];
+            android.opengl.GLES20.glGenTextures(1, texIds, 0);
+            int texId = texIds[0];
+            android.opengl.GLES20.glBindTexture(android.opengl.GLES20.GL_TEXTURE_2D, texId);
+            android.opengl.GLES20.glTexParameterf(android.opengl.GLES20.GL_TEXTURE_2D, android.opengl.GLES20.GL_TEXTURE_MIN_FILTER, android.opengl.GLES20.GL_LINEAR);
+            android.opengl.GLES20.glTexParameterf(android.opengl.GLES20.GL_TEXTURE_2D, android.opengl.GLES20.GL_TEXTURE_MAG_FILTER, android.opengl.GLES20.GL_LINEAR);
+            android.opengl.GLES20.glTexParameteri(android.opengl.GLES20.GL_TEXTURE_2D, android.opengl.GLES20.GL_TEXTURE_WRAP_S, android.opengl.GLES20.GL_CLAMP_TO_EDGE);
+            android.opengl.GLES20.glTexParameteri(android.opengl.GLES20.GL_TEXTURE_2D, android.opengl.GLES20.GL_TEXTURE_WRAP_T, android.opengl.GLES20.GL_CLAMP_TO_EDGE);
+            java.io.InputStream is = null;
+            try {
+                is = res.openRawResource(resId);
+                android.opengl.ETC1Util.loadTexture(android.opengl.GLES20.GL_TEXTURE_2D, 0, 0, android.opengl.GLES20.GL_RGB, android.opengl.ETC1Util.ETC1_RGB8_OES, is);
+            } catch (Exception e) {
+                e.printStackTrace();
+            } finally {
+                if (is != null) try { is.close(); } catch (Exception ignore) {}
+            }
+            return texId;
         }
     // 渲染相关主要字段（逐步补全）
     private boolean isVisible = true;
