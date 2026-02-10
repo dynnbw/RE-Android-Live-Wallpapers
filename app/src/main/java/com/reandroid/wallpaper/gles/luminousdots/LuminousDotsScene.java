@@ -10,6 +10,19 @@ import com.reandroid.wallpaper.gles.GLESScene;
  * 仅框架，后续将逐步迁移渲染、资源、参数、动画等全部细节。
  */
 public class LuminousDotsScene extends GLESScene {
+            // 着色器编译与句柄获取（骨架）
+            private int loadProgram(String vsSource, String fsSource) {
+                // TODO: 实现着色器编译与链接，返回programId
+                return 0;
+            }
+
+            private int getUniformLocation(int program, String name) {
+                return android.opengl.GLES20.glGetUniformLocation(program, name);
+            }
+
+            private int getAttribLocation(int program, String name) {
+                return android.opengl.GLES20.glGetAttribLocation(program, name);
+            }
         // ETC1/PKM纹理加载（骨架）
         private int loadTexture(Resources res, int resId) {
             // ETC1/PKM纹理加载实现
