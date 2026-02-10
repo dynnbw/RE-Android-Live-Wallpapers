@@ -157,6 +157,9 @@ public class GrassGLRS extends GLESScene {
     private float mGrassTintR = 1.0f; // 草地颜色调节 RGB 分量
     private float mGrassTintG = 1.0f; // 草地颜色调节 RGB 分量
     private float mGrassTintB = 1.0f; // 草地颜色调节 RGB 分量
+    private float mGrassTintH = 0.0f; // 草地颜色调节 HSB 分量
+    private float mGrassTintS = 0.0f; // 草地颜色调节 HSB 分量
+    private float mGrassTintV = 1.0f; // 草地颜色调节 HSB 分量
     private int mSettingsHash = 0; // 用于检测设置更改
 
     private final float[] mAccurateWeights = new float[] {1.0f, 0.0f, 0.0f, 0.0f}; // 夜晚、日出、日落、白天权重
@@ -682,6 +685,10 @@ public class GrassGLRS extends GLESScene {
         mGrassTintR = ((tint.color >> 16) & 0xFF) / 255.0f;
         mGrassTintG = ((tint.color >> 8) & 0xFF) / 255.0f;
         mGrassTintB = (tint.color & 0xFF) / 255.0f;
+        float[] hsv = rgbToHsb(mGrassTintR, mGrassTintG, mGrassTintB);
+        mGrassTintH = hsv[0];
+        mGrassTintS = hsv[1];
+        mGrassTintV = hsv[2];
 
         if (newBladeCount > 0 && newBladeCount != mBladeCount) {
             mBladeCount = newBladeCount;
@@ -1660,7 +1667,15 @@ public class GrassGLRS extends GLESScene {
         float xpos = blade.xPos + xOffset;
         int size = blade.size;
 
-        int color = hsbToRgb(blade.h, blade.s, mix(0.f, blade.b, brightness));
+        float h = blade.h;
+        float s = blade.s;
+        float v = mix(0.0f, blade.b, brightness);
+        if (mUseGrassTint) {
+            h = mixHue(h, mGrassTintH, TINT_STRENGTH);
+            s = mix(s, mGrassTintS, TINT_STRENGTH);
+            v = mix(v, mGrassTintV, TINT_STRENGTH);
+        }
+        int color = hsbToRgb(h, s, v);
         float r = Color.red(color) / 255.0f;
         float g = Color.green(color) / 255.0f;
         float b = Color.blue(color) / 255.0f;
@@ -1722,6 +1737,16 @@ public class GrassGLRS extends GLESScene {
         return a * (1 - t) + b * t;
     }
 
+    private float mixHue(float a, float b, float t) {
+        float delta = b - a;
+        if (delta > 0.5f) delta -= 1.0f;
+        if (delta < -0.5f) delta += 1.0f;
+        float h = a + delta * t;
+        if (h < 0.0f) h += 1.0f;
+        if (h >= 1.0f) h -= 1.0f;
+        return h;
+    }
+
     private float normf(float start, float stop, float value) {
         return (value - start) / (stop - start);
     }
@@ -1748,5 +1773,29 @@ public class GrassGLRS extends GLESScene {
         }
 
         return Color.argb(255, (int) (red * 255), (int) (green * 255), (int) (blue * 255));
+    }
+
+    private float[] rgbToHsb(float r, float g, float b) {
+        float max = Math.max(r, Math.max(g, b));
+        float min = Math.min(r, Math.min(g, b));
+        float delta = max - min;
+
+        float h;
+        if (delta == 0.0f) {
+            h = 0.0f;
+        } else if (max == r) {
+            h = ((g - b) / delta) % 6.0f;
+        } else if (max == g) {
+            h = ((b - r) / delta) + 2.0f;
+        } else {
+            h = ((r - g) / delta) + 4.0f;
+        }
+        h /= 6.0f;
+        if (h < 0.0f) h += 1.0f;
+
+        float s = max == 0.0f ? 0.0f : (delta / max);
+        float v = max;
+
+        return new float[] {h, s, v};
     }
 }
