@@ -443,7 +443,7 @@ public class GrassGLRS extends GLESScene {
 
     private void loadMoonTextures() {
         mTexMoonBase = loadTexture(R.drawable.grass_moon, false, false);
-        mTexMoonMask = createMoonMaskTexture(256);
+        mTexMoonMask = createMoonMaskTexture(512);
 
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, mTexMoonBase);
         GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR);
@@ -1591,7 +1591,7 @@ public class GrassGLRS extends GLESScene {
         float pen = clamp((float) penumbra, 0.0f, 1.0f);
         float umb = clamp((float) umbra, 0.0f, 1.0f);
         float total = clamp((float) (umbra - 1.0), 0.0f, 1.0f);
-        double theta = Math.toRadians(data.moonLongitudeUtcDeg);
+        double phaseRad = Math.toRadians(data.phaseAngleUtcDeg);
 
         float basePhase;
         if (umbra <= 0.0) {
@@ -1604,10 +1604,9 @@ public class GrassGLRS extends GLESScene {
         float phase = basePhase;
         float easedPhase = smoothstep(0.0f, 1.0f, phase);
         float offsetMag = mix(1.6f, -1.6f, easedPhase);
-        float dirX = (float) Math.cos(theta);
-        float dirY = (float) Math.sin(theta);
+        float dirX = Math.sin(phaseRad) >= 0.0 ? 1.0f : -1.0f;
         float offX = dirX * offsetMag;
-        float offY = dirY * offsetMag;
+        float offY = 0.0f;
 
         if (umbra > 1.0) {
             return new MoonEclipse(3, (float) umbra, phase, offX, offY);
