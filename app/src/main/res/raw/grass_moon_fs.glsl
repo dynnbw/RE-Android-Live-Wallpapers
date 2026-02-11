@@ -25,12 +25,15 @@ void main() {
 
   float phaseRad = radians(uPhaseAngle);
   float dir = (sin(phaseRad) >= 0.0) ? 1.0 : -1.0;
-  float terminator = cos(phaseRad);
-  float edge = uv.x * dir;
-  float lightFactor = smoothstep(terminator - 0.18, terminator + 0.18, edge);
+  float z = sqrt(max(0.0, 1.0 - dot(uv, uv)));
+  vec3 normal = normalize(vec3(uv, z));
+  float sx = abs(sin(phaseRad));
+  vec3 lightDir = normalize(vec3(dir * sx, 0.0, -cos(phaseRad)));
+  float light = dot(normal, lightDir);
+  float lightFactor = smoothstep(-0.05, 0.05, light);
 
   vec3 lit = base.rgb * uBrightness;
-  vec3 shadowTint = vec3(0.25, 0.30, 0.42);
+  vec3 shadowTint = vec3(0.15, 0.10, 0.40);
   float phaseMix = mix(0.01, 1.0, lightFactor);
   vec3 color = mix(lit * shadowTint, lit, phaseMix);
 
