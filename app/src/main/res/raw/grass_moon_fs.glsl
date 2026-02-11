@@ -33,7 +33,7 @@ void main() {
   float lightFactor = smoothstep(-0.12, 0.12, light);
 
   vec3 lit = base.rgb * uBrightness;
-  vec3 shadowTint = vec3(0.15, 0.10, 0.40);
+  vec3 shadowTint = vec3(0.20, 0.18, 0.28);
   float phaseMix = mix(0.01, 1.0, lightFactor);
   vec3 color = mix(lit * shadowTint, lit, phaseMix);
 
