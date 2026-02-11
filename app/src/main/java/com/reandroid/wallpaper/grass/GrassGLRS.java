@@ -1455,10 +1455,6 @@ public class GrassGLRS extends GLESScene {
 
         double sunAlt = mUseAccurateSun ? mLastSunAltitude : data.sunAltitudeDeg;
         boolean isDaytime = sunAlt > 0.0;
-        if (isDaytime) {
-            return;
-        }
-
         float baseBrightness = clamp((float) ((data.moonAltitudeDeg + 2.0) / 30.0), 0.0f, 1.0f);
         float brightness = baseBrightness;
         float moonAlpha = 1.0f;
