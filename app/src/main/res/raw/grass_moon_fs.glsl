@@ -30,7 +30,7 @@ void main() {
   float sx = abs(sin(phaseRad));
   vec3 lightDir = normalize(vec3(dir * sx, 0.0, -cos(phaseRad)));
   float light = dot(normal, lightDir);
-  float lightFactor = smoothstep(-0.05, 0.05, light);
+  float lightFactor = smoothstep(-0.12, 0.12, light);
 
   vec3 lit = base.rgb * uBrightness;
   vec3 shadowTint = vec3(0.15, 0.10, 0.40);
