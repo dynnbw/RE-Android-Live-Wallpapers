@@ -1471,7 +1471,11 @@ public class GrassGLRS extends GLESScene {
         float size = mWidth * 0.24f;
 
         GLES20.glUseProgram(mMoonProgram);
-        GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_COLOR);
+        if (isDaytime) {
+            GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_COLOR);
+        } else {
+            GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA);
+        }
         GLES20.glUniformMatrix4fv(mMoonMatrixHandle, 1, false, mProjectionMatrix, 0);
         GLES20.glUniform1f(mMoonPhaseHandle, (float) data.phaseAngleUtcDeg);
         GLES20.glUniform1f(mMoonBrightnessHandle, brightness);
