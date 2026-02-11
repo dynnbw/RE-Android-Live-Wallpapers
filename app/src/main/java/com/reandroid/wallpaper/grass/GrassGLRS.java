@@ -442,7 +442,7 @@ public class GrassGLRS extends GLESScene {
     }
 
     private void loadMoonTextures() {
-        mTexMoonBase = loadTexture(R.drawable.ocean_d_moon, false, false);
+        mTexMoonBase = loadTexture(R.drawable.grass_moon, false, false);
         mTexMoonMask = createMoonMaskTexture(64);
     }
 
