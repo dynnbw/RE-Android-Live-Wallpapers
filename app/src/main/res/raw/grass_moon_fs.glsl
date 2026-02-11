@@ -31,7 +31,8 @@ void main() {
 
   vec3 lit = base.rgb * uBrightness;
   vec3 shadowTint = vec3(0.35, 0.45, 0.65);
-  vec3 color = mix(lit * shadowTint, lit, lightFactor);
+  float phaseMix = mix(0.5, 1.0, lightFactor);
+  vec3 color = mix(lit * shadowTint, lit, phaseMix);
 
   if (uIsDaytime == 1) {
     float gray = dot(color, vec3(0.299, 0.587, 0.114));
