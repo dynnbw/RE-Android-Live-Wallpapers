@@ -1462,25 +1462,6 @@ public class GrassGLRS extends GLESScene {
         float saturation = 1.0f;
         float blueTint = 0.0f;
 
-        if (isDaytime) {
-            double k = computeDaytimeContrast(data, sunAlt);
-            float kf = (float) k;
-            if (k < 0.1) {
-                brightness = baseBrightness * 0.5f;
-                contrast = 1.4f;
-                saturation = 0.55f;
-            } else if (k < 0.5) {
-                brightness = baseBrightness * kf;
-                contrast = 1.3f;
-                saturation = 0.6f;
-            } else {
-                brightness = baseBrightness * kf;
-                contrast = 1.1f;
-                saturation = 0.85f;
-            }
-            blueTint = clamp(kf * 0.2f, 0.0f, 0.2f);
-        }
-
         MoonEclipse eclipse = computeMoonEclipse(data);
 
         float ratioX = (float) ((data.moonHourAngleDeg + 180.0) / 360.0);
