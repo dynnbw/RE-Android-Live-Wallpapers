@@ -30,8 +30,8 @@ void main() {
   float lightFactor = smoothstep(terminator - 0.18, terminator + 0.18, edge);
 
   vec3 lit = base.rgb * uBrightness;
-  vec3 shadowTint = vec3(0.35, 0.45, 0.65);
-  float phaseMix = mix(0.5, 1.0, lightFactor);
+  vec3 shadowTint = vec3(0.25, 0.30, 0.42);
+  float phaseMix = mix(0.01, 1.0, lightFactor);
   vec3 color = mix(lit * shadowTint, lit, phaseMix);
 
   if (uIsDaytime == 1) {
