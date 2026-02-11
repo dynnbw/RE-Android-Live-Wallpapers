@@ -1458,8 +1458,7 @@ public class GrassGLRS extends GLESScene {
 
         float baseBrightness = clamp((float) ((data.moonAltitudeDeg + 2.0) / 30.0), 0.0f, 1.0f);
         float brightness = baseBrightness;
-        float moonAlpha = clamp((float) ((data.moonAltitudeDeg + 2.0) / 4.0), 0.0f, 1.0f);
-        moonAlpha *= clamp(1.0f - (float) Math.max(0.0, sunAlt) / 90.0f * 0.2f, 0.55f, 1.0f);
+        float moonAlpha = 1.0f;
         float contrast = 1.0f;
         float saturation = 1.0f;
         float blueTint = 0.0f;
@@ -1492,7 +1491,7 @@ public class GrassGLRS extends GLESScene {
         float size = mWidth * 0.24f;
 
         GLES20.glUseProgram(mMoonProgram);
-        GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA);
+        GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_COLOR);
         GLES20.glUniformMatrix4fv(mMoonMatrixHandle, 1, false, mProjectionMatrix, 0);
         GLES20.glUniform1f(mMoonPhaseHandle, (float) data.phaseAngleUtcDeg);
         GLES20.glUniform1f(mMoonBrightnessHandle, brightness);
