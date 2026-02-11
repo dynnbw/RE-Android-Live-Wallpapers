@@ -29,7 +29,9 @@ void main() {
   float edge = uv.x * dir;
   float lightFactor = smoothstep(terminator - 0.18, terminator + 0.18, edge);
 
-  vec3 color = base.rgb * lightFactor * uBrightness;
+  vec3 lit = base.rgb * uBrightness;
+  vec3 shadowTint = vec3(0.35, 0.45, 0.65);
+  vec3 color = mix(lit * shadowTint, lit, lightFactor);
 
   if (uIsDaytime == 1) {
     float gray = dot(color, vec3(0.299, 0.587, 0.114));
@@ -47,8 +49,8 @@ void main() {
     float penOut = 1.0 - smoothstep(0.8, 1.0, p);
     float penGate = penIn * penOut;
     float penStrength = mix(0.3, 1.0, penGate);
-    float penDim = 0.08 * penStrength * mix(0.4, 1.0, frac);
-    color = mix(color, color * uPenumbraColor, penDim);
+    float penDim = 0.12 * penStrength * mix(0.4, 1.0, frac);
+    color *= (1.0 - penDim);
 
     vec2 shadowUv = uv + uShadowOffset;
     float shadowDistance = length(shadowUv);
@@ -69,7 +71,7 @@ void main() {
     vec3 deepTint = mix(uShadowColor * 0.9 + vec3(0.1), uShadowColor * 0.6 + vec3(0.08),
       smoothstep(0.55, 0.65, p));
     color = mix(color, deepTint, total);
-    color *= (1.0 - total * 0.45);
+    color *= (1.0 - total * 0.65);
   }
 
   gl_FragColor = vec4(color, alphaMask * uMoonAlpha);

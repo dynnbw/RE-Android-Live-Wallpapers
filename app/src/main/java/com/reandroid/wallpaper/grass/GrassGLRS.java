@@ -1496,8 +1496,8 @@ public class GrassGLRS extends GLESScene {
         GLES20.glUniform1f(mMoonEclipseFractionHandle, eclipse.fraction);
         GLES20.glUniform1f(mMoonEclipsePhaseHandle, eclipse.phase);
         GLES20.glUniform2f(mMoonShadowOffsetHandle, eclipse.shadowOffsetX, eclipse.shadowOffsetY);
-        GLES20.glUniform3f(mMoonShadowColorHandle, 0.55f, 0.65f, 0.90f);
-        GLES20.glUniform3f(mMoonPenumbraColorHandle, 0.75f, 0.82f, 0.95f);
+        GLES20.glUniform3f(mMoonShadowColorHandle, 0.6f, 0.2f, 0.1f);
+        GLES20.glUniform3f(mMoonPenumbraColorHandle, 0.2f, 0.2f, 0.2f);
 
         drawMoonSprite(moonX, moonY, size);
     }
