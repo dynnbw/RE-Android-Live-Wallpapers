@@ -26,6 +26,20 @@
             android:paddingEnd="16dp"
             android:paddingBottom="14dp">
 
+            <FrameLayout
+                android:id="@android:id/icon_frame"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:visibility="gone">
+
+                <ImageView
+                    android:id="@android:id/icon"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:contentDescription="@null"
+                    android:visibility="gone" />
+            </FrameLayout>
+
             <TextView
                 android:id="@android:id/title"
                 android:layout_width="match_parent"
@@ -52,7 +66,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:gravity="center_vertical"
-                android:orientation="vertical" />
+                android:orientation="horizontal" />
         </LinearLayout>
 
     </androidx.cardview.widget.CardView>
