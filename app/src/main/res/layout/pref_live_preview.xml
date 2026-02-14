@@ -11,11 +11,12 @@
     <androidx.cardview.widget.CardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:clipToOutline="true"
         android:foreground="@drawable/ripple_card_bounded"
         app:cardBackgroundColor="?android:attr/colorBackground"
         app:cardCornerRadius="14dp"
         app:cardElevation="4dp"
-        app:cardUseCompatPadding="true">
+        app:cardUseCompatPadding="false">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"

@@ -11,21 +11,20 @@
     <androidx.cardview.widget.CardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:clipToOutline="true"
         android:foreground="@drawable/ripple_card_bounded"
         app:cardBackgroundColor="?android:attr/colorBackground"
         app:cardCornerRadius="14dp"
         app:cardElevation="4dp"
-        app:cardUseCompatPadding="true">
+        app:cardUseCompatPadding="false">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:clipChildren="false"
-            android:clipToPadding="false"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingStart="16dp"
-            android:paddingTop="6dp"
+            android:paddingTop="8dp"
             android:paddingEnd="16dp"
             android:paddingBottom="10dp">
 
@@ -33,6 +32,7 @@
                 android:id="@android:id/icon_frame"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginEnd="12dp"
                 android:visibility="gone">
 
                 <ImageView
@@ -44,16 +44,11 @@
             </FrameLayout>
 
             <RelativeLayout
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
                 android:clipChildren="false"
-                android:clipToPadding="false"
-                android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingTop="14dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="14dp">
+                android:clipToPadding="false">
 
                 <TextView
                     android:id="@android:id/title"
@@ -84,8 +79,6 @@
                     android:layout_below="@android:id/summary"
                     android:layout_alignStart="@android:id/title"
                     android:layout_marginTop="6dp"
-                    android:clipChildren="false"
-                    android:clipToPadding="false"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
@@ -113,6 +106,7 @@
                 </androidx.preference.UnPressableLinearLayout>
 
             </RelativeLayout>
+
         </LinearLayout>
 
     </androidx.cardview.widget.CardView>
