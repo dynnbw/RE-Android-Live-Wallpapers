@@ -15,4 +15,52 @@ import java.util.Random;
  */
 public class FlsorescenceGL extends GLESScene {
     // 这里粘贴 LuminousDotsGL.java 的全部实现内容，变量名后续批量替换
+
+    // 参考 LuminousDotsGL 实现
+    private static final int MAX_DOTS = 200;
+    private FlsorescenceDot[] mFlsorescenceDots = new FlsorescenceDot[MAX_DOTS];
+    private int mActiveDots = 50;
+    private float mScreenRatio;
+    private long mLastTime = System.currentTimeMillis();
+    private float mTime = 0.0f;
+    private float mSpeed = 1.0f;
+    private int mProgram;
+    private float[] mMVPMatrix = new float[16];
+    private float[] mProjectionMatrix = new float[16];
+    private float[] mViewMatrix = new float[16];
+
+    public FlsorescenceGL(int width, int height) {
+        super(width, height);
+        mScreenRatio = (float) width / height;
+        for (int i = 0; i < MAX_DOTS; i++) {
+            mFlsorescenceDots[i] = new FlsorescenceDot();
+            // ...初始化颜色等...
+        }
+        // ...初始化活跃点...
+    }
+
+    @Override
+    public void drawFrame(long timeMs) {
+        // 更新时间
+        long currentTime = System.currentTimeMillis();
+        float deltaTime = (currentTime - mLastTime) / 1000.0f;
+        mLastTime = currentTime;
+        mTime += deltaTime * mSpeed;
+        // ...更新点、清屏、绘制等，后续可补全...
+    }
+
+    // 内部类定义
+    private static class FlsorescenceDot {
+        float x, y;
+        float vx, vy;
+        float size;
+        float alpha;
+        int type;
+        float[] color;
+        float life;
+        float maxLife;
+        float rotation;
+        float rotationSpeed;
+        long startTime;
+    }
 }
