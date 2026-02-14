@@ -37,6 +37,23 @@
     <string name="pref_luminousdots_pattern">Motion pattern</string>
     <string name="pref_luminousdots_pattern_summary">Change motion pattern</string>
 
+    <!-- Flsorescence (荧光) Wallpaper -->
+    <string name="wallpaper_flsorescence">Flsorescence</string>
+    <string name="wallpaper_flsorescence_author">Samsung</string>
+    <string name="wallpaper_flsorescence_desc">Glowing dots move smoothly across the screen as if alive.</string>
+    <string name="pref_flsorescence_shape">Dot shape</string>
+    <string name="pref_flsorescence_shape_summary">Change the shape of each dot</string>
+    <string name="pref_flsorescence_color">Dot colour scheme</string>
+    <string name="pref_flsorescence_color_summary">Change the colour scheme</string>
+    <string name="pref_flsorescence_scale">Dot scale</string>
+    <string name="pref_flsorescence_scale_summary">Change the scale of each dot</string>
+    <string name="pref_flsorescence_speed">Motion speed</string>
+    <string name="pref_flsorescence_speed_summary">Change the speed of movement</string>
+    <string name="pref_flsorescence_amount">Dot quantity</string>
+    <string name="pref_flsorescence_amount_summary">Change quantity of dots</string>
+    <string name="pref_flsorescence_pattern">Motion pattern</string>
+    <string name="pref_flsorescence_pattern_summary">Change motion pattern</string>
+
     <!-- Wallpapers: -->
     <skip />    
 
