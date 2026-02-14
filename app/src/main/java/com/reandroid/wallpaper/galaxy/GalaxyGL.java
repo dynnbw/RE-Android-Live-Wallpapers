@@ -1,3 +1,19 @@
+/*
+ * Copyright (C) 2009 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package com.reandroid.wallpaper.galaxy;
 
 import android.content.Context;
@@ -9,6 +25,8 @@ import android.opengl.GLES20;
 import android.opengl.GLUtils;
 import android.opengl.Matrix;
 import android.util.Log;
+
+import androidx.preference.PreferenceManager;
 
 import com.reandroid.wallpaper.R;
 import com.reandroid.wallpaper.gles.GLESScene;
@@ -132,10 +150,17 @@ public class GalaxyGL extends GLESScene {
      */
     private void loadParticleCountFromPreferences() {
         if (mContext != null) {
-            // 获取壁纸设置的SharedPreferences
-            SharedPreferences prefs = mContext.getSharedPreferences("wallpaper_settings", Context.MODE_PRIVATE);
-            // 读取粒子数量，默认值为DEFAULT_PARTICLE_COUNT
-            mParticleCount = prefs.getInt("galaxy_particle_count", DEFAULT_PARTICLE_COUNT);
+            Context appContext = mContext.getApplicationContext() != null ? mContext.getApplicationContext() : mContext;
+            SharedPreferences defaultPrefs = PreferenceManager.getDefaultSharedPreferences(appContext);
+            if (defaultPrefs.contains("galaxy_particle_count")) {
+                mParticleCount = defaultPrefs.getInt("galaxy_particle_count", DEFAULT_PARTICLE_COUNT);
+            } else {
+                SharedPreferences legacyPrefs = appContext.getSharedPreferences("wallpaper_settings", Context.MODE_PRIVATE);
+                mParticleCount = legacyPrefs.getInt("galaxy_particle_count", DEFAULT_PARTICLE_COUNT);
+                if (legacyPrefs.contains("galaxy_particle_count")) {
+                    defaultPrefs.edit().putInt("galaxy_particle_count", mParticleCount).apply();
+                }
+            }
             // 限制在有效范围内（MIN~MAX）
             mParticleCount = Math.max(MIN_PARTICLE_COUNT, Math.min(MAX_PARTICLE_COUNT, mParticleCount));
             Log.d(TAG, "加载的粒子数量: " + mParticleCount);
@@ -151,10 +176,12 @@ public class GalaxyGL extends GLESScene {
         count = Math.max(MIN_PARTICLE_COUNT, Math.min(MAX_PARTICLE_COUNT, count));
         if (count != mParticleCount) {
             mParticleCount = count;
-            // 保存到SharedPreferences
             if (mContext != null) {
-                SharedPreferences prefs = mContext.getSharedPreferences("wallpaper_settings", Context.MODE_PRIVATE);
-                prefs.edit().putInt("galaxy_particle_count", mParticleCount).apply();
+                Context appContext = mContext.getApplicationContext() != null ? mContext.getApplicationContext() : mContext;
+                PreferenceManager.getDefaultSharedPreferences(appContext)
+                        .edit()
+                        .putInt("galaxy_particle_count", mParticleCount)
+                        .apply();
             }
             // 标记GL未初始化，触发下一帧重新初始化粒子
             mGLInitialized = false;

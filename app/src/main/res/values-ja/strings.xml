@@ -100,20 +100,33 @@
     <string name="settings_entry_vis4">"VUメーター"</string>
     <string name="settings_entry_vis5">"複数"</string>
     <string name="pref_fall_leaf_count">"葉の数"</string>
+    <string name="pref_fall_leaf_count_summary">"落ち葉の数を調整（性能に影響）"</string>
     <string name="pref_fall_green_leaves">"緑の葉"</string>
+    <string name="pref_fall_green_leaves_summary">"有効にすると一部の葉が緑になります"</string>
     <string name="pref_fall_max_drops">"最大の波紋数"</string>
+    <string name="pref_fall_max_drops_summary">"画面に同時表示される最大水波紋数（性能に影響）"</string>
     <string name="pref_grass_enabled">"草を表示"</string>
+    <string name="pref_grass_enabled_summary">"草の効果を表示または非表示"</string>
     <string name="pref_grass_count">"草の数"</string>
+    <string name="pref_grass_count_summary">"草の数を調整（性能に影響）"</string>
     <string name="pref_grass_height">"草の高さ"</string>
+    <string name="pref_grass_height_summary">"草の高さを調整"</string>
     <string name="pref_grass_width">"草の幅"</string>
+    <string name="pref_grass_width_summary">"草の幅を調整"</string>
     <string name="pref_grass_color">"草の色"</string>
+    <string name="pref_grass_color_summary">"草の色を変更して異なる視覚効果を実現"</string>
     <string name="pref_grass_night_invert">"夜空を反転"</string>
     <string name="pref_grass_night_desaturate">"夜間は草の色を落とす"</string>
     <string name="pref_grass_accurate_sun">"正確な日の出/日の入り"</string>
+    <string name="pref_grass_accurate_sun_summary">"実際の時刻と地理的位置に基づいて太陽と月の位置を計算（性能に影響）"</string>
     <string name="pref_grass_sun">"太陽を表示"</string>
+    <string name="pref_grass_sun_summary">"太陽を表示または非表示"</string>
     <string name="pref_grass_moon">"月を表示（正確な日の出/日の入りが必要）"</string>
+    <string name="pref_grass_moon_summary">"リアルな月相で月を表示または非表示"</string>
     <string name="pref_grass_dandelion">"たんぽぽを表示（昼）"</string>
+    <string name="pref_grass_dandelion_summary">"昼間に漂うたんぽぽを表示"</string>
     <string name="pref_grass_firefly">"ホタルを表示（夜）"</string>
+    <string name="pref_grass_firefly_summary">"夜間に飛ぶホタルを表示"</string>
     <string name="pref_grass_dandelion_count">"たんぽぽの数"</string>
     <string name="pref_grass_firefly_count">"ホタルの数"</string>
     <string name="pref_grass_dandelion_speed">"たんぽぽの速度"</string>
@@ -137,7 +150,8 @@
     <string name="wallpaper_preview_not_supported">"壁紙プレビューはサポートされていません"</string>
     <string name="pref_galaxy_particle_count">"パーティクル数"</string>
     <string name="pref_galaxy_particle_count_summary">"銀河内のパーティクル数（性能に影響）"</string>
-    <string name="pref_galaxy4_bg_star_count">"背景の星の数"</string>
+    <string name="pref_galaxenable_recolor_summary">"有効にするとビームの色をカスタマイズできます"</string>
+    <string name="phasebeam_y4_bg_star_count">"背景の星の数"</string>
     <string name="pref_galaxy4_bg_star_count_summary">"銀河内の背景星の数（性能に影響）"</string>
     <string name="pref_galaxy4_space_cloud_count">"宇宙雲の数"</string>
     <string name="pref_galaxy4_space_cloud_count_summary">"銀河内の雲の数"</string>
@@ -156,5 +170,37 @@
     <string name="grass_color_yellow">"黄色"</string>
     <string name="grass_color_black">"黒"</string>
     <string name="grass_color_white">"白"</string>
+    <string name="pref_walkaround_use_front_summary">"フロントカメラとバックカメラを切り替えます。"</string>
+    <string name="pref_walkaround_mirror_front_summary">"フロント画面を左右反転します。"</string>
     <string name="openweather_api_key">"YOUR_OPENWEATHER_API_KEY"</string>
-</resources>
+    <!-- Nexus詳細設定 -->
+    <string name="pref_nexus_background_title">背景</string>
+    <string name="pref_nexus_custom_background_title">カスタム背景</string>
+    <string name="pref_nexus_custom_background_summary">背景画像を選択</string>
+    <string name="pref_nexus_custom_background_set_summary">カスタム背景が設定されています</string>
+    <string name="pref_nexus_reset_background_title">デフォルト背景に戻す</string>
+    <string name="pref_nexus_reset_background_summary">カスタム背景をクリアして内蔵背景を使用</string>
+    <string name="nexus_bg_pyramid">デフォルト</string>
+    <string name="nexus_bg_pyramid_1">旧版 1</string>
+    <string name="nexus_bg_pyramid_2">旧版 2</string>
+    <string name="nexus_bg_pyramid_3">旧版 3</string>
+    <string name="nexus_bg_pyramid_4">ミニマル</string>
+    <string name="pref_nexus_advanced_title">詳細設定</string>
+    <string name="pref_nexus_max_pulses">最大通常パルス数</string>
+    <string name="pref_nexus_max_pulses_summary">画面に同時表示される通常パルスの数（デフォルト:20）</string>
+    <string name="pref_nexus_max_extras">最大追加パルス数</string>
+    <string name="pref_nexus_max_extras_summary">タッチで発生する追加パルスの数（デフォルト:40）</string>
+    <string name="pref_nexus_pulse_size">パルスサイズ</string>
+    <string name="pref_nexus_pulse_size_summary">パルステクスチャのピクセルサイズ（デフォルト:14）</string>
+    <string name="pref_nexus_glow_size">グローサイズ</string>
+    <string name="pref_nexus_glow_size_summary">グローテクスチャのピクセルサイズ（デフォルト:64）</string>
+    <string name="pref_nexus_speed">移動速度</string>
+    <string name="pref_nexus_speed_summary">パルスの基本移動速度（デフォルト:20 = 0.2）</string>
+    <string name="pref_nexus_speed_delta_min">速度係数最小値</string>
+    <string name="pref_nexus_speed_delta_min_summary">速度ランダム変動の最小倍数（デフォルト:70 = 0.7）</string>
+    <string name="pref_nexus_speed_delta_max">速度係数最大値</string>
+    <string name="pref_nexus_speed_delta_max_summary">速度ランダム変動の最大倍数（デフォルト:170 = 1.7）</string>
+    <string name="pref_nexus_trail_size">トレイル長さ</string>
+    <string name="pref_nexus_trail_size_summary">パルストレイルエフェクトの長さ（デフォルト:40）</string>
+    <string name="pref_nexus_mode">配色モード</string>
+    <string name="pref_nexus_mode_summary">パルスのカラースキームを選択</string></resources>

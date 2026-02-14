@@ -22,7 +22,7 @@ import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.SwitchPreferenceCompat;
 
 import com.reandroid.wallpaper.R;
-import com.reandroid.wallpaper.grass.GrassGLRS;
+import com.reandroid.wallpaper.grass.GrassGL;
 import com.reandroid.wallpaper.grass.GrassWallpaper;
 
 public class GrassSettingsFragment extends PreferenceFragmentCompat {
@@ -37,7 +37,7 @@ public class GrassSettingsFragment extends PreferenceFragmentCompat {
 
         PreviewPreference preview = findPreference("pref_preview");
         if (preview != null) {
-            preview.setSceneFactory((width, height) -> new GrassGLRS(width, height));
+            preview.setSceneFactory((width, height) -> new GrassGL(width, height));
         }
 
         mAccurateSunPref = findPreference("pref_grass_accurate_sun");

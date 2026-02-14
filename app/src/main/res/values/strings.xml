@@ -22,37 +22,6 @@
     <skip />
     <!-- Application name -->
     <string name="wallpapers">REAndroid Live Wallpapers</string>
-    
-    <!-- Luminous Dots Settings -->
-    <string name="pref_luminousdots_shape">Dot shape</string>
-    <string name="pref_luminousdots_shape_summary">Change the shape of each dot</string>
-    <string name="pref_luminousdots_color">Dot colour scheme</string>
-    <string name="pref_luminousdots_color_summary">Change the colour scheme</string>
-    <string name="pref_luminousdots_scale">Dot scale</string>
-    <string name="pref_luminousdots_scale_summary">Change the scale of each dot</string>
-    <string name="pref_luminousdots_speed">Motion speed</string>
-    <string name="pref_luminousdots_speed_summary">Change the speed of movement</string>
-    <string name="pref_luminousdots_amount">Dot quantity</string>
-    <string name="pref_luminousdots_amount_summary">Change quantity of dots</string>
-    <string name="pref_luminousdots_pattern">Motion pattern</string>
-    <string name="pref_luminousdots_pattern_summary">Change motion pattern</string>
-
-    <!-- Flsorescence (荧光) Wallpaper -->
-    <string name="wallpaper_flsorescence">Flsorescence</string>
-    <string name="wallpaper_flsorescence_author">Samsung</string>
-    <string name="wallpaper_flsorescence_desc">Glowing dots move smoothly across the screen as if alive.</string>
-    <string name="pref_flsorescence_shape">Dot shape</string>
-    <string name="pref_flsorescence_shape_summary">Change the shape of each dot</string>
-    <string name="pref_flsorescence_color">Dot colour scheme</string>
-    <string name="pref_flsorescence_color_summary">Change the colour scheme</string>
-    <string name="pref_flsorescence_scale">Dot scale</string>
-    <string name="pref_flsorescence_scale_summary">Change the scale of each dot</string>
-    <string name="pref_flsorescence_speed">Motion speed</string>
-    <string name="pref_flsorescence_speed_summary">Change the speed of movement</string>
-    <string name="pref_flsorescence_amount">Dot quantity</string>
-    <string name="pref_flsorescence_amount_summary">Change quantity of dots</string>
-    <string name="pref_flsorescence_pattern">Motion pattern</string>
-    <string name="pref_flsorescence_pattern_summary">Change motion pattern</string>
 
     <!-- Wallpapers: -->
     <skip />    
@@ -79,13 +48,6 @@
     </string>
     
     <!-- Wallpaper showing Galaxy 4 -->
-    
-    <!-- Wallpaper showing luminous dots -->
-    <string name="wallpaper_luminousdots">Luminous Dots</string>
-    <string name="wallpaper_luminousdots_author">Samsung</string>
-    <string name="wallpaper_luminousdots_desc">
-        Glowing dots move smoothly across the screen as if alive.
-    </string>
     <string name="wallpaper_galaxy4">Galaxy 4</string>
     <string name="wallpaper_galaxy4_author">Google</string>
     <string name="wallpaper_description_galaxy4">
@@ -338,7 +300,6 @@
     <string name="miui_permission_go_settings">Go to settings</string>
     <string name="miui_permission_continue">Continue</string>
     <string name="miui_permission_open_failed">Unable to open settings</string>
-    <string name="phasebeam_ssion_message">MIUI requires enabling the "Live wallpaper service" permission manually to open preview.\n\nTap OK, then enable it in permission management.</string>
     <string name="no_live_wallpaper_support">Live wallpaper is not supported on this device</string>
     <string name="about_title">About</string>
     <string name="about_body">Author: 念.\nEmail: 3471348199@qq.com,\n xujiekai508@gmail.com\nOriginal project author: The Android Open Source Project (AOSP)\n\nProject overview:\nThis project migrates and maintains classic Android live wallpapers. The goal is to fully preserve original visuals while modernizing the rendering stack for compatibility, performance, and stability on current Android versions.\n\nCore goals:\n1) Visual fidelity: faithfully reproduce leaf drift, water ripples, colors, and timing.\n2) Performance and stability: reduce CPU/GPU load and improve high-refresh smoothness.\n3) Long-term compatibility: work on Android 10+ and keep a future migration path.\n\nWhy migrate from RenderScript to OpenGL ES 2.0:\n- RenderScript is deprecated and removed from recent SDK/NDK toolchains.\n- It is fragile across devices and ROMs with frequent rendering failures.\n- OpenGL ES 2.0 is widely supported and enables GPU-based optimization.</string>
@@ -346,12 +307,10 @@
     <!-- Galaxy wallpaper preferences -->
     <string name="pref_galaxy_particle_count">Particle count</string>
     <string name="pref_galaxy_particle_count_summary">Number of particles in the galaxy (affects performance)</string>
-    <string name="pref_galaxenable_recolor_summary">When enabled, you can customize beam colors</string>
 
     <!-- Galaxy 4 wallpaper preferences -->
     <string name="pref_galaxy4_bg_star_count">Background star count</string>
     <string name="pref_galaxy4_bg_star_count_summary">Number of background stars in the galaxy (affects performance)</string>
-    <string name="phasebeam_y4_bg_star_count">Background star count</string>
     <string name="pref_galaxy4_space_cloud_count">Space cloud count</string>
     <string name="pref_galaxy4_space_cloud_count_summary">Number of clouds in the galaxy</string>
 
@@ -364,7 +323,6 @@
 
     <string name="phasebeam_enable_recolor">Adjust beam colors</string>
     <string name="phasebeam_enable_recolor_summary">When enabled, you can customize beam colors</string>
-    <string name="miui_permienable_recolor_summary">When enabled, you can customize beam colors</string>
     <string name="phasebeam_color_label">Color</string>
     <string name="phasebeam_saturation_label">Saturation</string>
     <string name="phasebeam_brightness_label">Brightness</string>
@@ -373,10 +331,6 @@
     <!-- Global frame rate settings -->
     <string name="pref_global_frame_rate">Global Frame Rate</string>
     <string name="pref_global_frame_rate_summary">Set frame rate for all wallpapers (higher values use more battery)</string>
-    <string name="pref_preview_ratio">Live preview ratio</string>
-    <string name="pref_preview_ratio_dialog">Live preview ratio</string>
-    <string name="pref_preview_ratio_summary">Format: W:H, e.g. 9:16</string>
-    <string name="pref_preview_ratio_invalid">Invalid ratio. Use W:H, e.g. 9:16</string>
 
     <string name="grass_color_default">Default</string>
     <string name="grass_color_green">Green</string>
@@ -403,10 +357,6 @@
     <string name="wallpaper_bluesea">Blue Sea</string>
     <string name="wallpaper_bluesea_author">TAT</string>
     <string name="wallpaper_bluesea_desc">Translucent sea creatures floating in brilliant blue sea.</string>
-
-    <string name="pref_luminousdots_scale_summary_format">%1$d (%2$.2f)</string>
-<string name="pref_luminousdots_speed_summary_format">%1$d (%2$.2f)</string>
-<string name="pref_luminousdots_active_dots_summary_format">%1$d dots</string>
 
     <string name="openweather_api_key">YOUR_OPENWEATHER_API_KEY</string>
 

@@ -3,12 +3,8 @@ plugins {
 }
 
 android {
-	compileSdk 33
-	namespace "com.reandroid.wallpaper"
-
-    buildFeatures {
-        buildConfig true
-    }
+    compileSdk 33
+    namespace "com.reandroid.wallpaper"
 
     defaultConfig {
         applicationId "com.reandroid.wallpaper"
@@ -21,30 +17,6 @@ android {
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
-    }
-
-    signingConfigs {
-        release {
-            // 使用 gradle.properties 中定义的变量（安全访问，避免未定义属性抛出异常）
-            def releaseStoreFile = project.hasProperty('RELEASE_STORE_FILE') ? project.property('RELEASE_STORE_FILE') : "${rootDir}/NNBW666.jks"
-            storeFile file(releaseStoreFile)
-
-            storePassword project.hasProperty('RELEASE_STORE_PASSWORD') ? project.property('RELEASE_STORE_PASSWORD') : ''
-            keyAlias project.hasProperty('RELEASE_KEY_ALIAS') ? project.property('RELEASE_KEY_ALIAS') : ''
-            keyPassword project.hasProperty('RELEASE_KEY_PASSWORD') ? project.property('RELEASE_KEY_PASSWORD') : ''
-        }
-    }
-
-    buildTypes {
-        release {
-            signingConfig signingConfigs.release
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-        }
-        debug {
-            // 使用与 release 相同的 signingConfig（可改为单独的 debug keystore）
-            signingConfig signingConfigs.release
-        }
     }
 }
 

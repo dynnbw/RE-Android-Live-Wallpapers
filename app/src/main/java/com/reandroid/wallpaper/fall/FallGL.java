@@ -1,3 +1,19 @@
+/*
+ * Copyright (C) 2009 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package com.reandroid.wallpaper.fall;
 
 import android.content.res.Resources;
@@ -79,7 +95,7 @@ public class FallGL extends GLESScene {
     // GL坐标系宽度/高度
     private float mGlWidth = 2.0f;
     private float mGlHeight = 3.333f;
-    // 背景纹理缩放比例（避免边缘露黑）
+    // 背景纹理缩放比例
     private float mBackgroundScale = 0.75f;
 
     // 水面涟漪动画参数
@@ -138,8 +154,9 @@ public class FallGL extends GLESScene {
 
         /**
          * 初始化叶子属性
-         * @param random 随机数生成器
-         * @param leafTexCount 纹理总数
+         * 
+         * @param random          随机数生成器
+         * @param leafTexCount    纹理总数
          * @param startAboveWater 是否从空中开始（true=空中，false=水面）
          */
         void init(Random random, int leafTexCount, boolean startAboveWater) {
@@ -191,6 +208,7 @@ public class FallGL extends GLESScene {
 
         /**
          * 更新水滴（涟漪）状态
+         * 
          * @param dt 帧间隔时间
          */
         void update(float dt) {
@@ -198,14 +216,17 @@ public class FallGL extends GLESScene {
             if (ampS > 0) {
                 spread += 30.0f * dt;
                 // 振幅随扩散范围衰减（原版公式）
-                ampE = ampS / spread;
+                // ampE = ampS / spread;
+                // 直接替换原有 ampE 计算逻辑
+                ampE = ampS * (float) Math.exp(-0.02f * spread) / (1 + 0.01f * spread);
             }
         }
     }
 
     /**
      * 构造方法
-     * @param width 显示宽度
+     * 
+     * @param width  显示宽度
      * @param height 显示高度
      */
     public FallGL(int width, int height) {
@@ -214,7 +235,6 @@ public class FallGL extends GLESScene {
         mLastTimeMs = System.currentTimeMillis();
         Log.d(TAG, "FallGL创建: " + width + "x" + height);
     }
-
 
     /**
      * 场景创建时调用（非GL线程）
@@ -261,7 +281,8 @@ public class FallGL extends GLESScene {
      */
     private void prepareNonGLResources() {
         // 避免重复初始化
-        if (mInitialized) return;
+        if (mInitialized)
+            return;
         mInitialized = true;
 
         // 从设置中获取叶子数量（默认14）
@@ -308,15 +329,16 @@ public class FallGL extends GLESScene {
 
         // 初始化视图矩阵（相机位置）
         Matrix.setLookAtM(mViewMatrix, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0);
-        // 初始化投影矩阵（正交投影），Y轴缩放0.9避免边缘异常
-        float yScale = 0.90f;
+        // 初始化投影矩阵（正交投影），Y轴缩放0.5   避免边缘异常
+        float yScale = 0.9f;
         Matrix.orthoM(mProjectionMatrix, 0, -1, 1, -mGlHeight / 2.0f * yScale, mGlHeight / 2.0f * yScale, 0.1f, 10.0f);
         Log.d(TAG, "非GL矩阵初始化完成，Y轴缩放: " + yScale);
     }
 
     /**
      * 屏幕尺寸变化时调用
-     * @param width 新宽度
+     * 
+     * @param width  新宽度
      * @param height 新高度
      */
     @Override
@@ -324,12 +346,10 @@ public class FallGL extends GLESScene {
         super.resize(width, height);
         // 更新旋转状态
         mRotate = width > height ? 1 : 0;
-        float w = width > height ? height : width;
-        float h = width > height ? width : height;
-        // 重新计算GL坐标系高度
-        mGlHeight = 2.0f * h / w;
-        // 重新初始化投影矩阵
-        float yScale = 0.90f;
+        mGlWidth = 2.0f;
+        mGlHeight = 2.0f * (float)height / (float)width;
+        // 统一Y轴缩放，和初始化一致
+        float yScale = 0.9f;
         Matrix.orthoM(mProjectionMatrix, 0, -1, 1, -mGlHeight / 2.0f * yScale, mGlHeight / 2.0f * yScale, 0.1f, 10.0f);
         // 重新创建水面网格（适配新尺寸）
         createWaterMesh();
@@ -357,10 +377,10 @@ public class FallGL extends GLESScene {
         // 生成网格顶点
         for (int y = 0; y <= hResolution; y++) {
             // 计算Y轴偏移（GL坐标系）
-            float yOffset = (((float)y / hResolution) * 2.0f - 1.0f) * height / 2.0f;
+            float yOffset = (((float) y / hResolution) * 2.0f - 1.0f) * height / 2.0f;
             for (int x = 0; x <= wResolution; x++) {
                 // 计算X轴坐标（GL坐标系）
-                float xPos = ((float)x / wResolution) * 2.0f - 1.0f;
+                float xPos = ((float) x / wResolution) * 2.0f - 1.0f;
                 // 添加顶点（x,y,z）
                 vertices.add(xPos);
                 vertices.add(yOffset);
@@ -422,7 +442,7 @@ public class FallGL extends GLESScene {
         // 将索引列表转为short数组（GL ES 2.0仅支持short索引）
         mWaterMeshIndices = new short[indices.size()];
         for (int i = 0; i < indices.size(); i++) {
-            mWaterMeshIndices[i] = (short)(int)indices.get(i);
+            mWaterMeshIndices[i] = (short) (int) indices.get(i);
         }
 
         Log.d(TAG, "水面网格: " + mWaterMeshVertexCount + " 个顶点, " + mWaterMeshIndexCount + " 个索引");
@@ -482,10 +502,11 @@ public class FallGL extends GLESScene {
 
     /**
      * 处理壁纸引擎命令（如触摸/点击）
+     * 
      * @param action 命令动作（如"tap"）
-     * @param x 坐标X
-     * @param y 坐标Y
-     * @param z 预留参数
+     * @param x      坐标X
+     * @param y      坐标Y
+     * @param z      预留参数
      */
     @Override
     public void onCommand(String action, int x, int y, int z) {
@@ -500,6 +521,7 @@ public class FallGL extends GLESScene {
 
     /**
      * 设置壁纸偏移（多屏滑动时调用）
+     * 
      * @param xOffset 水平偏移量
      * @param yOffset 垂直偏移量（未使用）
      * @param xPixels 像素偏移X（未使用）
@@ -562,8 +584,9 @@ public class FallGL extends GLESScene {
 
     /**
      * 编译着色器
+     * 
      * @param shaderType 着色器类型（顶点/片段）
-     * @param source 着色器源码
+     * @param source     着色器源码
      * @return int 编译后的着色器ID（0=失败）
      */
     private int compileShader(int shaderType, String source) {
@@ -588,6 +611,7 @@ public class FallGL extends GLESScene {
 
     /**
      * 加载纹理资源
+     * 
      * @param resourceId 资源ID
      * @return int 纹理ID（0=失败）
      */
@@ -632,9 +656,10 @@ public class FallGL extends GLESScene {
 
     /**
      * 创建占位纹理（纹理加载失败时使用）
-     * @param width 纹理宽度
+     * 
+     * @param width  纹理宽度
      * @param height 纹理高度
-     * @param color 纹理颜色
+     * @param color  纹理颜色
      * @return int 纹理ID
      */
     private int createPlaceholderTexture(int width, int height, int color) {
@@ -661,6 +686,7 @@ public class FallGL extends GLESScene {
 
     /**
      * 获取枫叶纹理数量
+     * 
      * @return int 纹理数量
      */
     private int getLeafTextureCount() {
@@ -677,6 +703,7 @@ public class FallGL extends GLESScene {
     /**
      * 加载枫叶纹理数组
      * 根据设置判断是否加载绿色叶子纹理
+     * 
      * @return int[] 纹理ID数组
      */
     private int[] loadLeafTextures() {
@@ -688,19 +715,19 @@ public class FallGL extends GLESScene {
         if (greenLeavesEnabled) {
             // 加载20个纹理（leaves_0 ~ leaves_19）
             leafResourceIds = new int[] {
-                R.drawable.leaves_0, R.drawable.leaves_1, R.drawable.leaves_2, R.drawable.leaves_3,
-                R.drawable.leaves_4, R.drawable.leaves_5, R.drawable.leaves_6, R.drawable.leaves_7,
-                R.drawable.leaves_8, R.drawable.leaves_9, R.drawable.leaves_10, R.drawable.leaves_11,
-                R.drawable.leaves_12, R.drawable.leaves_13, R.drawable.leaves_14, R.drawable.leaves_15,
-                R.drawable.leaves_16, R.drawable.leaves_17, R.drawable.leaves_18, R.drawable.leaves_19
+                    R.drawable.leaves_0, R.drawable.leaves_1, R.drawable.leaves_2, R.drawable.leaves_3,
+                    R.drawable.leaves_4, R.drawable.leaves_5, R.drawable.leaves_6, R.drawable.leaves_7,
+                    R.drawable.leaves_8, R.drawable.leaves_9, R.drawable.leaves_10, R.drawable.leaves_11,
+                    R.drawable.leaves_12, R.drawable.leaves_13, R.drawable.leaves_14, R.drawable.leaves_15,
+                    R.drawable.leaves_16, R.drawable.leaves_17, R.drawable.leaves_18, R.drawable.leaves_19
             };
         } else {
             // 加载14个纹理（leaves_0 ~ leaves_13）
             leafResourceIds = new int[] {
-                R.drawable.leaves_0, R.drawable.leaves_1, R.drawable.leaves_2, R.drawable.leaves_3,
-                R.drawable.leaves_4, R.drawable.leaves_5, R.drawable.leaves_6, R.drawable.leaves_7,
-                R.drawable.leaves_8, R.drawable.leaves_9, R.drawable.leaves_10, R.drawable.leaves_11,
-                R.drawable.leaves_12, R.drawable.leaves_13
+                    R.drawable.leaves_0, R.drawable.leaves_1, R.drawable.leaves_2, R.drawable.leaves_3,
+                    R.drawable.leaves_4, R.drawable.leaves_5, R.drawable.leaves_6, R.drawable.leaves_7,
+                    R.drawable.leaves_8, R.drawable.leaves_9, R.drawable.leaves_10, R.drawable.leaves_11,
+                    R.drawable.leaves_12, R.drawable.leaves_13
             };
         }
 
@@ -715,6 +742,7 @@ public class FallGL extends GLESScene {
 
     /**
      * 加载单个枫叶纹理（使用LINEAR过滤和Mipmap，提升高清纹理效果）
+     * 
      * @param resourceId 资源ID
      * @return int 纹理ID
      */
@@ -759,19 +787,20 @@ public class FallGL extends GLESScene {
 
     /**
      * 创建枫叶占位纹理（14个不同颜色的64x64纹理）
+     * 
      * @return int[] 纹理ID数组
      */
     private int[] createPlaceholderLeafTextures() {
         int[] textures = new int[14];
         // 14种暖色调（模拟枫叶颜色）
         int[] colors = {
-            Color.parseColor("#8B4513"), Color.parseColor("#A0522D"),
-            Color.parseColor("#8B6914"), Color.parseColor("#B8860B"),
-            Color.parseColor("#D2691E"), Color.parseColor("#CD853F"),
-            Color.parseColor("#DEB887"), Color.parseColor("#F4A460"),
-            Color.parseColor("#FF8C00"), Color.parseColor("#FFA500"),
-            Color.parseColor("#FFD700"), Color.parseColor("#FFFF00"),
-            Color.parseColor("#FF6347"), Color.parseColor("#FF4500")
+                Color.parseColor("#8B4513"), Color.parseColor("#A0522D"),
+                Color.parseColor("#8B6914"), Color.parseColor("#B8860B"),
+                Color.parseColor("#D2691E"), Color.parseColor("#CD853F"),
+                Color.parseColor("#DEB887"), Color.parseColor("#F4A460"),
+                Color.parseColor("#FF8C00"), Color.parseColor("#FFA500"),
+                Color.parseColor("#FFD700"), Color.parseColor("#FFFF00"),
+                Color.parseColor("#FF6347"), Color.parseColor("#FF4500")
         };
         // 创建每个占位纹理
         for (int i = 0; i < 14; i++) {
@@ -782,6 +811,7 @@ public class FallGL extends GLESScene {
 
     /**
      * 绘制帧（GL线程主渲染方法）
+     * 
      * @param timeMs 当前时间戳（毫秒）
      */
     @Override
@@ -882,7 +912,7 @@ public class FallGL extends GLESScene {
 
         // 创建索引缓冲区并绘制三角面
         java.nio.ShortBuffer indexBuffer = java.nio.ByteBuffer.allocateDirect(mWaterMeshIndices.length * 2)
-            .order(java.nio.ByteOrder.nativeOrder()).asShortBuffer();
+                .order(java.nio.ByteOrder.nativeOrder()).asShortBuffer();
         indexBuffer.put(mWaterMeshIndices).position(0);
         GLES20.glDrawElements(GLES20.GL_TRIANGLES, mWaterMeshIndexCount, GLES20.GL_UNSIGNED_SHORT, indexBuffer);
 
@@ -896,8 +926,10 @@ public class FallGL extends GLESScene {
      */
     private void updateWaterMesh() {
         // 无顶点数据则返回
-        if (mWaterMeshVertices == null) return;
-        if (mWaterDrops == null || mWaterDropCount <= 0) return;
+        if (mWaterMeshVertices == null)
+            return;
+        if (mWaterDrops == null || mWaterDropCount <= 0)
+            return;
 
         // 更新水滴/涟漪的振幅
         for (Drop drop : mWaterDrops) {
@@ -1040,7 +1072,7 @@ public class FallGL extends GLESScene {
             mLeaves = new Leaf[mLeafCount];
             for (int i = 0; i < mLeafCount; i++) {
                 mLeaves[i] = new Leaf();
-                mLeaves[i].init(mRandom, 8, false);
+                mLeaves[i].init(mRandom, getLeafTextureCount(), false);
             }
             Log.d(TAG, "更新叶子数量为 " + mLeafCount);
         }
@@ -1052,7 +1084,7 @@ public class FallGL extends GLESScene {
                 if (!leaf.rippled) {
                     genLeafDrop(leaf, 1.5f);
                     leaf.rippled = true;
-                    leaf.spin *= 0.25f;  // 水面处减速旋转
+                    leaf.spin *= 0.25f; // 水面处减速旋转
                 }
 
                 // 水面移动
@@ -1060,9 +1092,12 @@ public class FallGL extends GLESScene {
                 leaf.y += leaf.deltaY * mDeltaTime;
                 leaf.angle += leaf.spin;
 
-                // 边界检测：超出范围则重生
-                if (leaf.x > 2.0f || leaf.x < -2.0f || leaf.y < -1.67f) {
-                    leaf.init(mRandom, 8, true);
+                // 边界检测：只允许叶子在屏幕下侧或上侧消失时重生，左右侧不重生
+                float margin = LEAF_SIZE * 0.6f; // 叶子边距（考虑最大缩放）
+                float screenBottom = -mGlHeight / 2.0f - margin;
+                float screenTop = mGlHeight / 2.0f + margin;
+                if (leaf.y < screenBottom || leaf.y > screenTop) {
+                    leaf.init(mRandom, getLeafTextureCount(), true);
                 }
             } else { // 叶子在空中
                 // 下降（高度降低）
@@ -1075,22 +1110,31 @@ public class FallGL extends GLESScene {
 
     /**
      * 叶子接触水面时生成涟漪
-     * @param leaf 叶子实例
+     * 
+     * @param leaf      叶子实例
      * @param amplitude 涟漪振幅
      */
     private void genLeafDrop(Leaf leaf, float amplitude) {
-        // 转换叶子坐标到网格坐标系
-        float posX = leaf.x / mGlWidth;
+        // 计算叶子落点在网格坐标系的位置，完全复用updateWaterMesh的映射逻辑
+        float posX = leaf.x;
         float posY = leaf.y;
+        float dxMul = 1.0f;
+        if (mRotate < 1) { // 竖屏
+            posX += mXOffset * 2.0f;
+        } else { // 横屏
+            dxMul = 2.5f;
+        }
         float scaleX = (mMeshWidth - 1) * 0.5f;
         float scaleY = (mMeshHeight - 1) * 0.5f;
         float meshX = (posX + 1.0f) * scaleX;
         float meshY = ((posY / (mGlHeight * 0.5f)) + 1.0f) * scaleY;
+        // 不做clamp，允许meshX/meshY超出网格，水波纹会在实际落点生成
 
         // 找到振幅最小的水滴（复用，避免超出最大数量）
         int iMin = 0;
         float minAmp = Float.MAX_VALUE;
-        if (mWaterDrops == null || mWaterDropCount <= 0) return;
+        if (mWaterDrops == null || mWaterDropCount <= 0)
+            return;
         for (int ct = 0; ct < mWaterDropCount; ct++) {
             if (mWaterDrops[ct].ampE < minAmp) {
                 iMin = ct;
@@ -1109,6 +1153,7 @@ public class FallGL extends GLESScene {
 
     /**
      * 绘制单片叶子（包含阴影和主叶片）
+     * 
      * @param leaf 叶子实例
      */
     private void drawLeaf(Leaf leaf) {
@@ -1124,7 +1169,8 @@ public class FallGL extends GLESScene {
             float shadowOffset = leaf.altitude * 0.2f;
             int leafTexture = mLeafTextures[leaf.leafTextureIndex % mLeafTextures.length];
             // 绘制阴影（黑色剪影）
-            drawLeafQuad(leaf.x - shadowOffset, leaf.y - shadowOffset, leaf.scale, leaf.angle, leafTexture, shadowAlpha, true);
+            drawLeafQuad(leaf.x - shadowOffset, leaf.y - shadowOffset, leaf.scale, leaf.angle, leafTexture, shadowAlpha,
+                    true);
         }
 
         // 绘制主叶片
@@ -1143,15 +1189,17 @@ public class FallGL extends GLESScene {
 
     /**
      * 绘制叶子的四边形（带位置、缩放、旋转）
-     * @param x X坐标
-     * @param y Y坐标
-     * @param scale 缩放比例
-     * @param rotation 旋转角度
-     * @param texture 纹理ID
-     * @param alpha 透明度
+     * 
+     * @param x          X坐标
+     * @param y          Y坐标
+     * @param scale      缩放比例
+     * @param rotation   旋转角度
+     * @param texture    纹理ID
+     * @param alpha      透明度
      * @param silhouette 是否绘制剪影（阴影）
      */
-    private void drawLeafQuad(float x, float y, float scale, float rotation, int texture, float alpha, boolean silhouette) {
+    private void drawLeafQuad(float x, float y, float scale, float rotation, int texture, float alpha,
+            boolean silhouette) {
         // 应用壁纸水平偏移
         float drawX = x - mXOffset * 2.0f;
         // 初始化模型矩阵
@@ -1160,7 +1208,7 @@ public class FallGL extends GLESScene {
         Matrix.translateM(mModelMatrix, 0, drawX, y, 0);
         // 旋转
         Matrix.rotateM(mModelMatrix, 0, rotation, 0, 0, 1);
-        // 缩放
+        // 等比缩放，无需补偿
         Matrix.scaleM(mModelMatrix, 0, scale, scale, 1);
 
         // 计算MV矩阵和MVP矩阵
@@ -1174,25 +1222,28 @@ public class FallGL extends GLESScene {
 
     /**
      * 绘制四边形（通用方法）
-     * @param left 左边界
-     * @param top 上边界
-     * @param right 右边界
-     * @param bottom 下边界
-     * @param texture 纹理ID
-     * @param alpha 透明度
+     * 
+     * @param left       左边界
+     * @param top        上边界
+     * @param right      右边界
+     * @param bottom     下边界
+     * @param texture    纹理ID
+     * @param alpha      透明度
      * @param silhouette 是否绘制剪影
      */
-    private void drawQuad(float left, float top, float right, float bottom, int texture, float alpha, boolean silhouette) {
+    private void drawQuad(float left, float top, float right, float bottom, int texture, float alpha,
+            boolean silhouette) {
         // 顶点数据（x,y,z, u,v）
         float[] vertices = {
-            left, bottom, 0, 0.0f, 0.0f,
-            right, bottom, 0, 1.0f, 0.0f,
-            right, top, 0, 1.0f, 1.0f,
-            left, top, 0, 0.0f, 1.0f
+                left, bottom, 0, 0.0f, 0.0f,
+                right, bottom, 0, 1.0f, 0.0f,
+                right, top, 0, 1.0f, 1.0f,
+                left, top, 0, 0.0f, 1.0f
         };
 
         // 创建顶点缓冲区
-        FloatBuffer vertexBuffer = ByteBuffer.allocateDirect(vertices.length * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
+        FloatBuffer vertexBuffer = ByteBuffer.allocateDirect(vertices.length * 4).order(ByteOrder.nativeOrder())
+                .asFloatBuffer();
         vertexBuffer.put(vertices).position(0);
 
         // 上传MVP矩阵
@@ -1230,6 +1281,7 @@ public class FallGL extends GLESScene {
 
     /**
      * 添加水滴/涟漪（触摸事件调用）
+     * 
      * @param x 触摸X坐标（像素）
      * @param y 触摸Y坐标（像素）
      */
@@ -1237,7 +1289,8 @@ public class FallGL extends GLESScene {
         // 找到振幅最小的水滴（复用）
         int minIdx = 0;
         float minAmp = Float.MAX_VALUE;
-        if (mWaterDrops == null || mWaterDropCount <= 0) return;
+        if (mWaterDrops == null || mWaterDropCount <= 0)
+            return;
         for (int i = 0; i < mWaterDropCount; i++) {
             if (mWaterDrops[i].ampE < minAmp) {
                 minAmp = mWaterDrops[i].ampE;
@@ -1268,9 +1321,10 @@ public class FallGL extends GLESScene {
 
     /**
      * 数值夹紧（限制在min和max之间）
+     * 
      * @param value 输入值
-     * @param min 最小值
-     * @param max 最大值
+     * @param min   最小值
+     * @param max   最大值
      * @return float 夹紧后的值
      */
     private float clamp(float value, float min, float max) {

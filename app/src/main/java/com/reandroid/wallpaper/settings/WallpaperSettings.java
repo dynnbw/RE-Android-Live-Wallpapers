@@ -50,6 +50,11 @@ public class WallpaperSettings {
         return p.getBoolean(KEY_FALL_GREEN_LEAVES, defValue);
     }
 
+    public static boolean getBoolean(String key, boolean defValue) {
+        SharedPreferences p = prefs();
+        if (p == null) return defValue;
+        return p.getBoolean(key, defValue);
+    }
     public static int getFallMaxDrops(int defValue) {
         SharedPreferences p = prefs();
         if (p == null) return defValue;

@@ -40,14 +40,9 @@ import com.reandroid.wallpaper.deepsea.IntervalVO;
 import com.reandroid.wallpaper.deepsea.Jellyfish;
 import com.reandroid.wallpaper.deepsea.Jellyfish2;
 import com.reandroid.wallpaper.deepsea.JellyfishVO;
-import com.reandroid.wallpaper.deepsea.JellyfishWaterDrops;
-import com.reandroid.wallpaper.deepsea.JellyfishWaterDrops2;
-import com.reandroid.wallpaper.deepsea.MathHelper;
-import com.reandroid.wallpaper.deepsea.Palette;
-import com.reandroid.wallpaper.deepsea.PositionVO;
-import com.reandroid.wallpaper.deepsea.Sea;
 import com.reandroid.wallpaper.deepsea.Sea2;
 import com.reandroid.wallpaper.deepsea.SeaWaterDrops;
+
 import com.reandroid.wallpaper.deepsea.SeaWaterDrops2;
 import com.reandroid.wallpaper.deepsea.SeaWaterDrops3;
 import com.reandroid.wallpaper.deepsea.Sunshine;
@@ -55,6 +50,7 @@ import com.reandroid.wallpaper.deepsea.Sunshine2;
 import com.reandroid.wallpaper.deepsea.Sunshine3;
 import com.reandroid.wallpaper.gles.GLESScene;
 import com.reandroid.wallpaper.gles.GLESWallpaper;
+import com.reandroid.wallpaper.gles.RawResourceLoader;
 import com.reandroid.wallpaper.R;
 import java.io.File;
 import java.io.InputStream;
@@ -324,12 +320,12 @@ class Blur extends Jellyfish {
 
     @Override // com.reandroid.wallpaper.deepsea.Jellyfish
     protected int getTextureId() {
-        return GLHelper.getTexture(getContext(), 2131034121);
+        return GLHelper.getTexture(getContext(), R.drawable.unit_a_core_glow_s256x256_eeee_mip_0);
     }
 
     @Override // com.reandroid.wallpaper.deepsea.Jellyfish
     protected int getAlphaTextureId() {
-        return GLHelper.getTexture(getContext(), 2131034122);
+        return GLHelper.getTexture(getContext(), R.drawable.unit_a_core_glow_s256x256_eeee_mip_0_alpha);
     }
 
     @Override // com.reandroid.wallpaper.deepsea.Jellyfish, com.reandroid.wallpaper.deepsea.GLBaseView
@@ -347,12 +343,12 @@ class BlurEffect extends Jellyfish {
 
     @Override // com.reandroid.wallpaper.deepsea.Jellyfish
     protected int getTextureId() {
-        return GLHelper.getTexture(getContext(), 2131034119);
+        return GLHelper.getTexture(getContext(), R.drawable.unit_a_blured_12_s256x256_mip_0);
     }
 
     @Override // com.reandroid.wallpaper.deepsea.Jellyfish
     protected int getAlphaTextureId() {
-        return GLHelper.getTexture(getContext(), 2131034120);
+        return GLHelper.getTexture(getContext(), R.drawable.unit_a_blured_12_s256x256_mip_0_alpha);
     }
 }
 
@@ -366,12 +362,12 @@ class BlurEffect2 extends BlurEffect {
 
     @Override // com.reandroid.wallpaper.deepsea.BlurEffect, com.reandroid.wallpaper.deepsea.Jellyfish
     protected int getTextureId() {
-        return GLHelper.getTexture(getContext(), 2131034125);
+        return GLHelper.getTexture(getContext(), R.drawable.unit_b_blured_12_s256x256_mip_0);
     }
 
     @Override // com.reandroid.wallpaper.deepsea.BlurEffect, com.reandroid.wallpaper.deepsea.Jellyfish
     protected int getAlphaTextureId() {
-        return GLHelper.getTexture(getContext(), 2131034126);
+        return GLHelper.getTexture(getContext(), R.drawable.unit_b_blured_12_s256x256_mip_0_alpha);
     }
 }
 
@@ -1701,25 +1697,33 @@ class GLHelper {
     public static int getTexture(Context context, int i) {
         Bitmap bitmap = null;
         int[] iArr = new int[1];
-        InputStream openRawResource = context.getResources().openRawResource(resolveResourceId(i));
+        int resolvedId = resolveResourceId(i);
+        Log.d("DeepSea", "getTexture called with ID: " + i + " -> " + resolvedId);
         try {
-            bitmap = BitmapFactory.decodeStream(openRawResource);
+            // 使用 BitmapFactory.decodeResource 来加载 drawable 目录中的资源
+            bitmap = BitmapFactory.decodeResource(context.getResources(), resolvedId);
+            if (bitmap != null) {
+                Log.d("DeepSea", "Bitmap decoded successfully: " + bitmap.getWidth() + "x" + bitmap.getHeight());
+            } else {
+                Log.e("DeepSea", "BitmapFactory.decodeResource returned null for resource ID: " + resolvedId);
+            }
             GLES20.glGenTextures(1, iArr, 0);
             GLES20.glBindTexture(3553, iArr[0]);
             GLES20.glTexParameterf(3553, 10240, 9729.0f);
             GLES20.glTexParameterf(3553, 10241, 9729.0f);
-            GLUtils.texImage2D(3553, 0, bitmap, 0);
+            if (bitmap != null) {
+                GLUtils.texImage2D(3553, 0, bitmap, 0);
+                Log.d("DeepSea", "Texture created with ID: " + iArr[0]);
+            } else {
+                Log.e("DeepSea", "Cannot create texture because bitmap is null");
+            }
         } catch (Exception e) {
-            Log.d("Test", e.toString() + ":" + e.getMessage() + ":" + e.getLocalizedMessage());
-        }
-        try {
-            openRawResource.close();
-        } catch (IOException e2) {
-            e2.printStackTrace();
+            Log.e("DeepSea", "Error loading texture: " + e.toString(), e);
         }
         if (bitmap != null) {
             bitmap.recycle();
         }
+        Log.d("DeepSea", "Returning texture ID: " + iArr[0]);
         return iArr[0];
     }
 
@@ -2029,11 +2033,7 @@ class Jellyfish extends GLBaseView {
     private final float[] mVerticesData;
 
     public Jellyfish() {
-        this.mScale = 1.0f;
-        this.mVerticesData = new float[]{-0.6f, 0.6f, 0.0f, 0.0f, 0.0f, -0.6f, -0.6f, 0.0f, 0.0f, 1.0f, 0.6f, -0.6f, 0.0f, 1.0f, 1.0f, 0.6f, 0.6f, 0.0f, 1.0f, 0.0f};
-        this.mIndicesData = new short[]{0, 1, 2, 0, 2, 3};
-        this.mAddColorData = new float[]{0.0f, 0.0f, 0.0f, 0.0f};
-        this.mAddAlpha = -1.0f;
+        this(GLESWallpaper.getAppContext());
     }
 
     public Jellyfish(Context context) {
@@ -2056,7 +2056,8 @@ class Jellyfish extends GLBaseView {
     @Override // com.reandroid.wallpaper.deepsea.GLBaseView
     public void initShader() {
         if (!isInitShader()) {
-            this.mPointProgramHandle = GLHelper.getCreatedAndLinkedProgram(GLHelper.getCompiledShader(35633, "uniform mat4 u_MVPMatrix;\t\t\t\t\t\t\nattribute vec4 a_Position;\t\t\t\t\t\t\nattribute float a_Scale;\t\t\t\t\t\t\nattribute vec4 a_AddColor;\t\t\t\t\t\t\nattribute vec2 a_TexCoord;\t\t\t\t\t\t\nvarying vec4 v_AddColor;\t\t\t\t\t\t\nvarying vec2 v_TexCoord;\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\n\tgl_Position = a_Position;\t\t\t\t\t\n\tgl_Position.x *= a_Scale;\t\t\t\t\t\n\tgl_Position.y *= a_Scale;\t\t\t\t\t\n\tgl_Position = u_MVPMatrix * gl_Position;\t\n \tv_TexCoord = a_TexCoord;\t\t\t\t\t\n \tv_AddColor = a_AddColor;\t\t\t\t\t\n}"), GLHelper.getCompiledShader(35632, "precision mediump float;\t\t\t\t\t\t\nvarying vec4 v_AddColor;\t\t\t\t\t\t\nvarying vec2 v_TexCoord;\t\t\t\t\t\t\nuniform sampler2D s_Texture;\t\t\t\t\t\nuniform sampler2D s_AlphaTexture;\t\t\t\t\nuniform float u_AddAlpha;\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\n\tvec4 texture;\t\t\t\t\t\t\t\t\n\tvec4 alphaTexture;\t\t\t\t\t\t\t\n\ttexture = texture2D(s_Texture, v_TexCoord);\t\n\talphaTexture = texture2D(s_AlphaTexture, v_TexCoord);\n\ttexture.a = alphaTexture.r;\t\t\t\t\t\n\tgl_FragColor = texture + v_AddColor + vec4(0.0, 0.0, 0.0, u_AddAlpha); \n}"));
+            int createdAndLinkedProgram = GLHelper.getCreatedAndLinkedProgram(GLHelper.getCompiledShader(35633, "uniform mat4 u_MVPMatrix;\t\t\t\t\t\t\nattribute vec4 a_Position;\t\t\t\t\t\t\nattribute float a_Scale;\t\t\t\t\t\t\nattribute vec4 a_AddColor;\t\t\t\t\t\t\nattribute vec2 a_TexCoord;\t\t\t\t\t\t\nvarying vec4 v_AddColor;\t\t\t\t\t\t\nvarying vec2 v_TexCoord;\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\n\tgl_Position = a_Position;\t\t\t\t\t\n\tgl_Position.x *= a_Scale;\t\t\t\t\t\n\tgl_Position.y *= a_Scale;\t\t\t\t\t\n\tgl_Position = u_MVPMatrix * gl_Position;\t\n \tv_TexCoord = a_TexCoord;\t\t\t\t\t\n \tv_AddColor = a_AddColor;\t\t\t\t\t\n}"), GLHelper.getCompiledShader(35632, "precision mediump float;\t\t\t\t\t\t\nvarying vec4 v_AddColor;\t\t\t\t\t\t\nvarying vec2 v_TexCoord;\t\t\t\t\t\t\nuniform sampler2D s_Texture;\t\t\t\t\t\nuniform sampler2D s_AlphaTexture;\t\t\t\t\nuniform float u_AddAlpha;\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\n\tvec4 texture;\t\t\t\t\t\t\t\t\n\tvec4 alphaTexture;\t\t\t\t\t\t\t\n\ttexture = texture2D(s_Texture, v_TexCoord);\t\n\talphaTexture = texture2D(s_AlphaTexture, v_TexCoord);\n\ttexture.a = alphaTexture.r;\t\t\t\t\t\n\tgl_FragColor = texture + v_AddColor + vec4(0.0, 0.0, 0.0, u_AddAlpha); \n}"));
+            this.mPointProgramHandle = createdAndLinkedProgram;
             this.mPointMVPMatrixHandle = GLES20.glGetUniformLocation(this.mPointProgramHandle, "u_MVPMatrix");
             this.mPointTextureHandle = GLES20.glGetUniformLocation(this.mPointProgramHandle, "s_Texture");
             this.mAlphaTextureHandle = GLES20.glGetUniformLocation(this.mPointProgramHandle, "s_AlphaTexture");
@@ -2105,11 +2106,11 @@ class Jellyfish extends GLBaseView {
     }
 
     protected int getTextureId() {
-        return GLHelper.getTexture(getContext(), 2131034123);
+        return GLHelper.getTexture(getContext(), R.drawable.unit_a_s256x256_e_mip_0);
     }
 
     protected int getAlphaTextureId() {
-        return GLHelper.getTexture(getContext(), 2131034124);
+        return GLHelper.getTexture(getContext(), R.drawable.unit_a_s256x256_e_mip_0_alpha);
     }
 
     public void setScale(float f) {
@@ -2143,12 +2144,12 @@ class Jellyfish2 extends Jellyfish {
 
     @Override // com.reandroid.wallpaper.deepsea.Jellyfish
     protected int getTextureId() {
-        return GLHelper.getTexture(getContext(), 2131034129);
+        return GLHelper.getTexture(getContext(), R.drawable.unit_b_s256x256_e_mip_0);
     }
 
     @Override // com.reandroid.wallpaper.deepsea.Jellyfish
     protected int getAlphaTextureId() {
-        return GLHelper.getTexture(getContext(), 2131034124);
+        return GLHelper.getTexture(getContext(), R.drawable.unit_b_s256x256_e_mip_0_alpha);
     }
 }
 
@@ -2647,7 +2648,7 @@ class JellyfishWaterDrops extends GLBaseView {
     public JellyfishWaterDrops() {
         this.mNumberOfParticles = 35;
         this.mTimeCounter = 0.0f;
-        this.mParticleVertices = new float[this.mNumberOfParticles * 13];
+        this.mParticleVertices = new float[35 * 13];
         this.mGenerater = new Random(System.currentTimeMillis());
         this.mAddAlpha = 0.0f;
         this.mAddColorData = new float[]{0.0f, 0.0f, 0.0f, 0.0f};
@@ -2659,7 +2660,7 @@ class JellyfishWaterDrops extends GLBaseView {
         super(context);
         this.mNumberOfParticles = 35;
         this.mTimeCounter = 0.0f;
-        this.mParticleVertices = new float[this.mNumberOfParticles * 13];
+        this.mParticleVertices = new float[35 * 13];
         this.mGenerater = new Random(System.currentTimeMillis());
         this.mAddAlpha = 0.0f;
         this.mAddColorData = new float[]{0.0f, 0.0f, 0.0f, 0.0f};
@@ -2676,9 +2677,9 @@ class JellyfishWaterDrops extends GLBaseView {
     @Override // com.reandroid.wallpaper.deepsea.GLBaseView
     public void initShader() {
         if (!isInitShader()) {
-            this.mProgramHandle = GLHelper.getCreatedAndLinkedProgram(GLHelper.getCompiledShader(35633, "precision mediump float;\t\t\t\t\t\t\t\t\t\nuniform mat4 u_MVPMatrix;\t\t\t\t\t\t\t\t\t\nattribute vec4 a_Position;\t\t\t\t\t\t\t\t\t\nattribute vec4 a_EmitterPosition;\t\t\t\t\t\t\t\nattribute vec4 a_move;\t\t\t\t\t\t\t\t\t\t\nuniform float a_time;\t\t\t\t\t\t\t\t\t\t\nattribute float a_Scale;\t\t\t\t\t\t\t\t\t\nattribute float a_life;\t\t\t\t\t\t\t\t\t\nattribute float a_age;\t\t\t\t\t\t\t\t\t\t\nattribute float a_size;\t\t\t\t\t\t\t\t\t\nattribute float a_angle;\t\t\t\t\t\t\t\t\t\nattribute float a_speed;\t\t\t\t\t\t\t\t\t\nattribute vec4 a_AddColor;\t\t\t\t\t\t\t\t\t\nvarying float alpha;\t\t\t\t\t\t\t\t\t\t\nvarying vec4 v_AddColor;\t\t\t\t\t\t\t\t\t\nfloat time;\t\t\t\t\t\t\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\t\t\n\t\tfloat td = a_life/a_age;\t\t\t\t\t\t\t\n\t\ttd /= 10.0;\t\t\t\t\t\t\t\t\t\t\t\n\t\tfloat df = a_time/td;\t\t\t\t\t\t\t\t\n\t\tint div = int(df);\t\t\t\t\t\t\t\t\t\n\t\tdf = float(div);\t\t\t\t\t\t\t\t\t\n\t\ttd *= df;\t\t\t\t\t\t\t\t\t\t\t\n\t\ttime = a_time - td;\t\t\t\t\t\t\t\t\t\n\tfloat tempAlpha = (time * 20.0 * a_age);\t\t\t\t\n\tif(tempAlpha >= a_life){\t\t\t\t\t\t\t\t\n\t\talpha = a_life * 2.0 - tempAlpha;\t\t\t\t\t\n\t}else{\t\t\t\t\t\t\t\t\t\t\t\t\t\n\t\talpha = tempAlpha;\t\t\t\t\t\t\t\t\t\n\t}\t\t\t\t\t\t\t\t\t\t\t\t\t\t\n\tgl_Position = a_Position;\t\t\t\t\t\t\t\t\n\tvec4 move = a_move;\t\t\t\t\t\t\t\t\t\t\n\tmove.x *= a_Scale;\t\t\t\t\t\t\t\t\t\t\n\tmove.y *= a_Scale;\t\t\t\t\t\t\t\t\t\t\n\tgl_Position += (time * move * 0.6);\t\t\t\t\t\t\n\tgl_Position = u_MVPMatrix * gl_Position;\t\t\t\t\n\tgl_PointSize = (a_size - gl_Position.z) * a_Scale;\t\t\n \tif(gl_PointSize < 0.0)gl_PointSize = 0.0;\t\t\t\t\n\tvec4 ePosition = a_EmitterPosition + gl_Position;\t\t\n\tv_AddColor = a_AddColor;\t\t\t\t\t\t\t\t\n}"), GLHelper.getCompiledShader(35632, "precision mediump float;\t\t\t\t\t\t\t\t\t\nuniform sampler2D u_texture;\t\t\t\t\t\t\t\t\nuniform sampler2D s_AlphaTexture;\t\t\t\t\t\t\t\nuniform float u_AddAlpha;\t\t\t\t\t\t\t\t\t\nvarying float alpha;\t\t\t\t\t\t\t\t\t\t\nvarying vec4 v_AddColor;\t\t\t\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\t\t\n\tvec4 tex = texture2D(u_texture, gl_PointCoord);\t\t\t\n\tvec4 alphaTexture;\t\t\t\t\t\t\t\t\t\t\n\talphaTexture = texture2D(s_AlphaTexture, gl_PointCoord);\n\tgl_FragColor = tex + v_AddColor;\t\t\t\t\t\t\n\tgl_FragColor.w = (alphaTexture.r * alpha + u_AddAlpha) * 0.5;\t\t\t\n}"));
-                this.mTextureID = GLHelper.getTexture(getContext(), 2131034116);
-                this.mAlphaTextureId = GLHelper.getTexture(getContext(), 2131034117);
+            this.mProgramHandle = GLHelper.getCreatedAndLinkedProgram(GLHelper.getCompiledShader(35633, "precision mediump float;\t\t\t\t\t\t\t\t\t\nuniform mat4 u_MVPMatrix;\t\t\t\t\t\t\t\t\t\nattribute vec4 a_Position;\t\t\t\t\t\t\t\t\t\nattribute vec4 a_EmitterPosition;\t\t\t\t\t\t\t\nattribute vec4 a_move;\t\t\t\t\t\t\t\t\t\tuniform float a_time;\t\t\t\t\t\t\t\t\t\t\nattribute float a_Scale;\t\t\t\t\t\t\t\t\t\nattribute float a_life;\t\t\t\t\t\t\t\t\t\nattribute float a_age;\t\t\t\t\t\t\t\t\t\t\nattribute float a_size;\t\t\t\t\t\t\t\t\t\nattribute float a_angle;\t\t\t\t\t\t\t\t\t\nattribute float a_speed;\t\t\t\t\t\t\t\t\t\nattribute vec4 a_AddColor;\t\t\t\t\t\t\t\t\t\nvarying float alpha;\t\t\t\t\t\t\t\t\t\t\nvarying vec4 v_AddColor;\t\t\t\t\t\t\t\t\t\nfloat time;\t\t\t\t\t\t\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\t\t\n\t\tfloat td = a_life/a_age;\t\t\t\t\t\t\t\n\t\ttd /= 10.0;\t\t\t\t\t\t\t\t\t\t\t\n\t\tfloat df = a_time/td;\t\t\t\t\t\t\t\t\n\t\tint div = int(df);\t\t\t\t\t\t\t\t\t\n\t\tdf = float(div);\t\t\t\t\t\t\t\t\t\n\t\ttd *= df;\t\t\t\t\t\t\t\t\t\t\t\n\t\ttime = a_time - td;\t\t\t\t\t\t\t\t\t\n\tfloat tempAlpha = (time * 20.0 * a_age);\t\t\t\t\n\tif(tempAlpha >= a_life){\t\t\t\t\t\t\t\t\n\t\talpha = a_life * 2.0 - tempAlpha;\t\t\t\t\t\n\t}else{\t\t\t\t\t\t\t\t\t\t\t\t\t\n\t\talpha = tempAlpha;\t\t\t\t\t\t\t\t\t\n\t}\t\t\t\t\t\t\t\t\t\t\t\t\t\t\n\tgl_Position = a_Position;\t\t\t\t\t\t\t\t\n\tvec4 move = a_move;\t\t\t\t\t\t\t\t\t\t\n\tmove.x *= a_Scale;\t\t\t\t\t\t\t\t\t\t\n\tmove.y *= a_Scale;\t\t\t\t\t\t\t\t\t\t\n\tgl_Position += (time * move * 0.6);\t\t\t\t\t\t\n\tgl_Position = u_MVPMatrix * gl_Position;\t\t\t\t\n\tgl_PointSize = (a_size - gl_Position.z) * a_Scale;\t\t\n \tif(gl_PointSize < 0.0)gl_PointSize = 0.0;\t\t\t\t\n\tvec4 ePosition = a_EmitterPosition + gl_Position;\t\t\n\tv_AddColor = a_AddColor;\t\t\t\t\t\t\t\t\n}"), GLHelper.getCompiledShader(35632, "precision mediump float;\t\t\t\t\t\t\t\t\t\nuniform sampler2D u_texture;\t\t\t\t\t\t\t\t\nuniform sampler2D s_AlphaTexture;\t\t\t\t\t\t\t\nuniform float u_AddAlpha;\t\t\t\t\t\t\t\t\t\nvarying float alpha;\t\t\t\t\t\t\t\t\t\t\nvarying vec4 v_AddColor;\t\t\t\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\t\t\n\tvec4 tex = texture2D(u_texture, gl_PointCoord);\t\t\t\n\tvec4 alphaTexture;\t\t\t\t\t\t\t\t\t\t\n\talphaTexture = texture2D(s_AlphaTexture, gl_PointCoord);\n\tgl_FragColor = tex + v_AddColor;\t\t\t\t\t\t\n\tgl_FragColor.w = (alphaTexture.r * alpha + u_AddAlpha) * 0.5;\t\t\t\n}"));
+            this.mTextureID = GLHelper.getTexture(getContext(), R.drawable.particle_mip_0);
+            this.mAlphaTextureId = GLHelper.getTexture(getContext(), R.drawable.particle_mip_0_alpha);
             this.mMVPMatrixHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "u_MVPMatrix");
             this.mPositionHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_Position");
             this.mTextureHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "u_texture");
@@ -2708,7 +2709,9 @@ class JellyfishWaterDrops extends GLBaseView {
         GLES20.glUniform1i(this.mAlphaTextureHandle, 1);
         GLES20.glEnable(3553);
         updateTimeCounter();
-        GLES20.glVertexAttrib4f(this.mAddColorHandle, this.mAddColorData[0], this.mAddColorData[1], this.mAddColorData[2], this.mAddColorData[3]);
+        int i = this.mAddColorHandle;
+        float[] fArr = this.mAddColorData;
+        GLES20.glVertexAttrib4f(i, fArr[0], fArr[1], fArr[2], fArr[3]);
         GLES20.glDisableVertexAttribArray(this.mAddColorHandle);
         GLES20.glVertexAttrib1f(this.mScaleHandle, this.mScale);
         GLES20.glDisableVertexAttribArray(this.mScaleHandle);
@@ -2753,746 +2756,75 @@ class JellyfishWaterDrops extends GLBaseView {
         for (int i = 0; i < this.mNumberOfParticles; i++) {
             f5 += f4;
             int nextFloat = (int) (this.mGenerater.nextFloat() * 360.0f);
-            this.mParticleVertices[(i * 13) + 0] = f;
-            this.mParticleVertices[(i * 13) + 1] = f2;
-            this.mParticleVertices[(i * 13) + 2] = f3;
-            this.mParticleVertices[(i * 13) + 3] = (float) (Math.cos(Math.toRadians(nextFloat)) * f5);
-            this.mParticleVertices[(i * 13) + 4] = (float) (Math.sin(Math.toRadians(nextFloat)) * f5);
+            float[] fArr = this.mParticleVertices;
+            fArr[(i * 13) + 0] = f;
+            fArr[(i * 13) + 1] = f2;
+            fArr[(i * 13) + 2] = f3;
+            double cos = Math.cos(Math.toRadians(nextFloat));
+            double d = f5;
+            Double.isNaN(d);
+            fArr[(i * 13) + 3] = (float) (cos * d);
+            double sin = Math.sin(Math.toRadians(nextFloat));
+            double d2 = f5;
+            Double.isNaN(d2);
+            this.mParticleVertices[(i * 13) + 4] = (float) (sin * d2);
             this.mParticleVertices[(i * 13) + 5] = this.mGenerater.nextFloat() - 0.5f;
             this.mParticleVertices[(i * 13) + 6] = MathHelper.getRandomFloat(0.8f, 1.0f);
             this.mParticleVertices[(i * 13) + 7] = MathHelper.getRandomFloat(0.005f, 0.02f);
             this.mParticleVertices[(i * 13) + 8] = MathHelper.getRandomFloat(20.0f, 40.0f);
             this.mParticleVertices[(i * 13) + 9] = MathHelper.getRandomFloat(10.0f, 20.0f);
-            this.mParticleVertices[(i * 13) + 10] = 0.0f;
-            this.mParticleVertices[(i * 13) + 11] = 0.0f;
-            this.mParticleVertices[(i * 13) + 12] = this.mGenerater.nextFloat() - 0.5f;
+            float[] fArr2 = this.mParticleVertices;
+            fArr2[(i * 13) + 10] = 0.0f;
+            fArr2[(i * 13) + 11] = 0.0f;
+            fArr2[(i * 13) + 12] = this.mGenerater.nextFloat() - 0.5f;
         }
         this.mVertexBuffer.put(this.mParticleVertices).position(0);
     }
 
     private void updateTimeCounter() {
         if (this.mIsSlow) {
-            this.mTimeCounter = (float) (this.mTimeCounter + 0.0025d);
-        } else {
-            this.mTimeCounter = (float) (this.mTimeCounter + 0.005d);
-        }
-    }
-
-    public void initTimeCounter() {
-        this.mTimeCounter = 0.0f;
-    }
-
-    public void setAddAlpha(float f) {
-        this.mAddAlpha = f;
-    }
-
-    public void setScale(float f) {
-        this.mScale = f;
-    }
-
-    public void setNumberOfParticles(int i) {
-        this.mNumberOfParticles = i;
-        this.mParticleVertices = null;
-        this.mParticleVertices = new float[this.mNumberOfParticles * 13];
-        this.mVertexBuffer = null;
-        initByteBuffer();
-    }
-
-    public void setIsSlow(boolean z) {
-        this.mIsSlow = z;
-    }
-
-    public boolean isSlow() {
-        return this.mIsSlow;
-    }
-
-    @Override // com.reandroid.wallpaper.deepsea.GLBaseView
-    public void remove() {
-        GLHelper.deleteTextures(this.mTextureID);
-        GLHelper.deleteTextures(this.mAlphaTextureId);
-        super.remove();
-    }
-}
-
-class JellyfishWaterDrops2 extends GLBaseView {
-    private float mAddAlpha;
-    private int mAddAlphaHandle;
-    private float[] mAddColorData;
-    private int mAddColorHandle;
-    private int mAgeHandle;
-    private int mAlphaTextureHandle;
-    private int mAlphaTextureId;
-    private int mEmitterHandle;
-    private Random mGenerater;
-    private boolean mIsSlow;
-    private int mLifeHandle;
-    private int mMVPMatrixHandle;
-    private int mMoveHandle;
-    private int mNumberOfParticles;
-    private float[] mParticleVertices;
-    private int mPositionHandle;
-    private int mProgramHandle;
-    private float mScale;
-    private int mScaleHandle;
-    private int mSizeHandle;
-    private int mSpeedHandle;
-    private int mTextureHandle;
-    private int mTextureID;
-    private float mTimeCounter;
-    private int mTimesHandle;
-    private FloatBuffer mVertexBuffer;
-
-    public JellyfishWaterDrops2() {
-        this.mNumberOfParticles = 25;
-        this.mTimeCounter = 0.0f;
-        this.mParticleVertices = new float[this.mNumberOfParticles * 13];
-        this.mGenerater = new Random(System.currentTimeMillis());
-        this.mAddAlpha = 0.0f;
-        this.mAddColorData = new float[]{0.0f, 0.0f, 0.0f, 0.0f};
-        this.mScale = 1.0f;
-        this.mIsSlow = false;
-    }
-
-    public JellyfishWaterDrops2(Context context) {
-        super(context);
-        this.mNumberOfParticles = 25;
-        this.mTimeCounter = 0.0f;
-        this.mParticleVertices = new float[this.mNumberOfParticles * 13];
-        this.mGenerater = new Random(System.currentTimeMillis());
-        this.mAddAlpha = 0.0f;
-        this.mAddColorData = new float[]{0.0f, 0.0f, 0.0f, 0.0f};
-        this.mScale = 1.0f;
-        this.mIsSlow = false;
-    }
-
-    @Override // com.reandroid.wallpaper.deepsea.GLBaseView
-    public void initByteBuffer() {
-        this.mVertexBuffer = ByteBuffer.allocateDirect(this.mParticleVertices.length * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
-        setParticleData(0.0f, 0.0f, 0.0f);
-    }
-
-    @Override // com.reandroid.wallpaper.deepsea.GLBaseView
-    public void initShader() {
-        if (!isInitShader()) {
-            this.mProgramHandle = GLHelper.getCreatedAndLinkedProgram(GLHelper.getCompiledShader(35633, "precision mediump float;\t\t\t\t\t\t\t\t\t\nuniform mat4 u_MVPMatrix;\t\t\t\t\t\t\t\t\t\nattribute vec4 a_Position;\t\t\t\t\t\t\t\t\t\nattribute vec4 a_EmitterPosition;\t\t\t\t\t\t\t\nattribute vec4 a_move;\t\t\t\t\t\t\t\t\t\t\nuniform float a_time;\t\t\t\t\t\t\t\t\t\t\nattribute float a_Scale;\t\t\t\t\t\t\t\t\t\nattribute float a_life;\t\t\t\t\t\t\t\t\t\nattribute float a_age;\t\t\t\t\t\t\t\t\t\t\nattribute float a_size;\t\t\t\t\t\t\t\t\t\nattribute float a_angle;\t\t\t\t\t\t\t\t\t\nattribute float a_speed;\t\t\t\t\t\t\t\t\t\nattribute vec4 a_AddColor;\t\t\t\t\t\t\t\t\t\nvarying float alpha;\t\t\t\t\t\t\t\t\t\t\nvarying vec4 v_AddColor;\t\t\t\t\t\t\t\t\t\nfloat time;\t\t\t\t\t\t\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\t\t\n\t\tfloat td = a_life/a_age;\t\t\t\t\t\t\t\n\t\ttd /= 10.0;\t\t\t\t\t\t\t\t\t\t\t\n\t\tfloat df = a_time/td;\t\t\t\t\t\t\t\t\n\t\tint div = int(df);\t\t\t\t\t\t\t\t\t\n\t\tdf = float(div);\t\t\t\t\t\t\t\t\t\n\t\ttd *= df;\t\t\t\t\t\t\t\t\t\t\t\n\t\ttime = a_time - td;\t\t\t\t\t\t\t\t\t\n\tfloat tempAlpha = (time * 20.0 * a_age);\t\t\t\t\n\tif(tempAlpha >= a_life){\t\t\t\t\t\t\t\t\n\t\talpha = a_life * 2.0 - tempAlpha;\t\t\t\t\t\n\t}else{\t\t\t\t\t\t\t\t\t\t\t\t\t\n\t\talpha = tempAlpha;\t\t\t\t\t\t\t\t\t\n\t}\t\t\t\t\t\t\t\t\t\t\t\t\t\t\n\tgl_Position = a_Position;\t\t\t\t\t\t\t\t\n\tvec4 move = a_move;\t\t\t\t\t\t\t\t\t\t\n\tmove.x *= a_Scale;\t\t\t\t\t\t\t\t\t\t\n\tmove.y *= a_Scale;\t\t\t\t\t\t\t\t\t\t\n\tgl_Position += (time * move * 0.3 * 0.3);\t\t\t\t\n\tgl_Position = u_MVPMatrix * gl_Position;\t\t\t\t\n\tgl_PointSize = (a_size - gl_Position.z) * a_Scale;\t\t\n \tif(gl_PointSize < 0.0)gl_PointSize = 0.0;\t\t\t\t\n\tvec4 ePosition = u_MVPMatrix * a_EmitterPosition;\t\t\n\tfloat speed = time * 0.5 * 0.4;\t\t\t\t\t\t\t\n\tgl_Position.x += (ePosition.x - gl_Position.x) * speed; \n\tgl_Position.y += (ePosition.y - gl_Position.y) * speed; \n\tv_AddColor = a_AddColor;\t\t\t\t\t\t\t\t\n}"), GLHelper.getCompiledShader(35632, "precision mediump float;\t\t\t\t\t\t\t\t\t\nuniform sampler2D u_texture;\t\t\t\t\t\t\t\t\nuniform sampler2D s_AlphaTexture;\t\t\t\t\t\t\t\nuniform float u_AddAlpha;\t\t\t\t\t\t\t\t\t\nvarying float alpha;\t\t\t\t\t\t\t\t\t\t\nvarying vec4 v_AddColor;\t\t\t\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\t\t\n\tvec4 tex = texture2D(u_texture, gl_PointCoord);\t\t\t\n\tvec4 alphaTexture;\t\t\t\t\t\t\t\t\t\t\n\talphaTexture = texture2D(s_AlphaTexture, gl_PointCoord);\n\tgl_FragColor = tex + v_AddColor;\t\t\t\t\t\t\n\tgl_FragColor.w = (alphaTexture.r * alpha + u_AddAlpha) * 0.25;\t\t\t\n}"));
-            this.mTextureID = GLHelper.getTexture(getContext(), 2131034116);
-            this.mAlphaTextureId = GLHelper.getTexture(getContext(), 2131034117);
-            this.mMVPMatrixHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "u_MVPMatrix");
-            this.mPositionHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_Position");
-            this.mTextureHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "u_texture");
-            this.mAlphaTextureHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "s_AlphaTexture");
-            this.mMoveHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_move");
-            this.mTimesHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "a_time");
-            this.mLifeHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_life");
-            this.mAgeHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_age");
-            this.mSizeHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_size");
-            this.mSpeedHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_speed");
-            this.mEmitterHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_EmitterPosition");
-            this.mAddAlphaHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "u_AddAlpha");
-            this.mAddColorHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_AddColor");
-            this.mScaleHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_Scale");
-            super.initShader();
-        }
-    }
-
-    @Override // com.reandroid.wallpaper.deepsea.GLBaseView
-    public void setForDrawing() {
-        GLES20.glUseProgram(this.mProgramHandle);
-        GLES20.glActiveTexture(33984);
-        GLES20.glBindTexture(3553, this.mTextureID);
-        GLES20.glUniform1i(this.mTextureHandle, 0);
-        GLES20.glActiveTexture(33985);
-        GLES20.glBindTexture(3553, this.mAlphaTextureId);
-        GLES20.glUniform1i(this.mAlphaTextureHandle, 1);
-        GLES20.glEnable(3553);
-        updateTimeCounter();
-        GLES20.glVertexAttrib4f(this.mAddColorHandle, this.mAddColorData[0], this.mAddColorData[1], this.mAddColorData[2], this.mAddColorData[3]);
-        GLES20.glDisableVertexAttribArray(this.mAddColorHandle);
-        GLES20.glVertexAttrib1f(this.mScaleHandle, this.mScale);
-        GLES20.glDisableVertexAttribArray(this.mScaleHandle);
-        this.mVertexBuffer.position(0);
-        GLES20.glVertexAttribPointer(this.mPositionHandle, 3, 5126, false, 52, (Buffer) this.mVertexBuffer);
-        GLES20.glEnableVertexAttribArray(this.mPositionHandle);
-        this.mVertexBuffer.position(3);
-        GLES20.glVertexAttribPointer(this.mMoveHandle, 3, 5126, false, 52, (Buffer) this.mVertexBuffer);
-        GLES20.glEnableVertexAttribArray(this.mMoveHandle);
-        this.mVertexBuffer.position(6);
-        GLES20.glVertexAttribPointer(this.mLifeHandle, 1, 5126, false, 52, (Buffer) this.mVertexBuffer);
-        GLES20.glEnableVertexAttribArray(this.mLifeHandle);
-        this.mVertexBuffer.position(7);
-        GLES20.glVertexAttribPointer(this.mAgeHandle, 1, 5126, false, 52, (Buffer) this.mVertexBuffer);
-        GLES20.glEnableVertexAttribArray(this.mAgeHandle);
-        this.mVertexBuffer.position(8);
-        GLES20.glVertexAttribPointer(this.mSizeHandle, 1, 5126, false, 52, (Buffer) this.mVertexBuffer);
-        GLES20.glEnableVertexAttribArray(this.mSizeHandle);
-        this.mVertexBuffer.position(9);
-        GLES20.glVertexAttribPointer(this.mSpeedHandle, 1, 5126, false, 52, (Buffer) this.mVertexBuffer);
-        GLES20.glEnableVertexAttribArray(this.mSpeedHandle);
-        this.mVertexBuffer.position(10);
-        GLES20.glVertexAttribPointer(this.mEmitterHandle, 3, 5126, false, 52, (Buffer) this.mVertexBuffer);
-        GLES20.glEnableVertexAttribArray(this.mEmitterHandle);
-        GLES20.glUniform1f(this.mTimesHandle, this.mTimeCounter);
-        GLES20.glUniform1f(this.mAddAlphaHandle, this.mAddAlpha);
-    }
-
-    @Override // com.reandroid.wallpaper.deepsea.GLBaseView
-    public void draw() {
-        GLES20.glDrawArrays(0, 0, this.mNumberOfParticles);
-    }
-
-    @Override // com.reandroid.wallpaper.deepsea.GLBaseView
-    public void update(float[] fArr) {
-        GLES20.glUniformMatrix4fv(this.mMVPMatrixHandle, 1, false, fArr, 0);
-    }
-
-    private void setParticleData(float f, float f2, float f3) {
-        float f4 = 0.1f / this.mNumberOfParticles;
-        float f5 = 2.5f;
-        for (int i = 0; i < this.mNumberOfParticles; i++) {
-            f5 += f4;
-            int nextFloat = (int) (this.mGenerater.nextFloat() * 360.0f);
-            this.mParticleVertices[(i * 13) + 0] = f;
-            this.mParticleVertices[(i * 13) + 1] = f2;
-            this.mParticleVertices[(i * 13) + 2] = f3;
-            this.mParticleVertices[(i * 13) + 3] = (float) (Math.cos(Math.toRadians(nextFloat)) * f5);
-            this.mParticleVertices[(i * 13) + 4] = (float) (Math.sin(Math.toRadians(nextFloat)) * f5);
-            this.mParticleVertices[(i * 13) + 5] = this.mGenerater.nextFloat() - 0.5f;
-            this.mParticleVertices[(i * 13) + 6] = MathHelper.getRandomFloat(0.8f, 1.0f);
-            this.mParticleVertices[(i * 13) + 7] = MathHelper.getRandomFloat(0.01f, 0.06f);
-            this.mParticleVertices[(i * 13) + 8] = MathHelper.getRandomFloat(20.0f, 47.5f);
-            this.mParticleVertices[(i * 13) + 9] = MathHelper.getRandomFloat(20.0f, 40.0f);
-            this.mParticleVertices[(i * 13) + 10] = 0.2f;
-            this.mParticleVertices[(i * 13) + 11] = -0.2f;
-            this.mParticleVertices[(i * 13) + 12] = this.mGenerater.nextFloat() - 0.5f;
-        }
-        this.mVertexBuffer.put(this.mParticleVertices).position(0);
-    }
-
-    private void updateTimeCounter() {
-        if (this.mIsSlow) {
-            this.mTimeCounter = (float) (this.mTimeCounter + 0.002d);
-        } else {
-            this.mTimeCounter = (float) (this.mTimeCounter + 0.004d);
-        }
-    }
-
-    public void initTimeCounter() {
-        this.mTimeCounter = 0.0f;
-    }
-
-    public void setAddAlpha(float f) {
-        this.mAddAlpha = f;
-    }
-
-    public void setScale(float f) {
-        this.mScale = f;
-    }
-
-    public void setNumberOfParticles(int i) {
-        this.mNumberOfParticles = i;
-        this.mParticleVertices = null;
-        this.mParticleVertices = new float[this.mNumberOfParticles * 13];
-        this.mVertexBuffer = null;
-        initByteBuffer();
-    }
-
-    public void setIsSlow(boolean z) {
-        this.mIsSlow = z;
-    }
-
-    public boolean isSlow() {
-        return this.mIsSlow;
-    }
-
-    @Override // com.reandroid.wallpaper.deepsea.GLBaseView
-    public void remove() {
-        GLHelper.deleteTextures(this.mTextureID);
-        GLHelper.deleteTextures(this.mAlphaTextureId);
-        super.remove();
-    }
-}
-
-class MathHelper {
-    public static float getRandomFloat(float f, float f2) {
-        return (((float) Math.random()) * (f2 - f)) + f;
-    }
-
-    public static int getIndexForFragmentShader(int i, int i2) {
-        if (i < i2 - 1) {
-            return i + 1;
-        }
-        return 0;
-    }
-
-    public static float[] getRGB(int i) {
-        return new float[]{((i >> 16) & 255) / 255.0f, ((i >> 8) & 255) / 255.0f, (i & 255) / 255.0f};
-    }
-}
-
-class Palette extends FrameLayout {
-    public static final int[] mValuesOfColor = {-1, -1237980, -891614, -551907, -3584, -7485889, -16734639, -16733795, -12847618, -16747844, -16755546, -13749870, -10080879, -7198833, -1310580};
-    private LinearLayout mContainer;
-    private LayoutInflater mInflater;
-    private ArrayList<FrameLayout> mListOfColors;
-    private OnClickColor mOnClickColor;
-    private OnKeyPress mOnKeyPressed;
-    private int mSelectedIndex;
-
-    public Palette(Context context) {
-        super(context);
-        this.mSelectedIndex = 0;
-        init();
-    }
-
-    public Palette(Context context, AttributeSet attributeSet, int i) {
-        super(context, attributeSet, i);
-        this.mSelectedIndex = 0;
-        init();
-    }
-
-    public Palette(Context context, AttributeSet attributeSet) {
-        super(context, attributeSet);
-        this.mSelectedIndex = 0;
-        init();
-    }
-
-    private void init() {
-        this.mInflater = (LayoutInflater) getContext().getSystemService("layout_inflater");
-        LinearLayout linearLayout = (LinearLayout) this.mInflater.inflate(2130903042, (ViewGroup) null);
-        this.mContainer = (LinearLayout) linearLayout.findViewById(2131296258);
-        addView(linearLayout);
-        initList();
-        initSelected();
-    }
-
-    private void initList() {
-        int length = mValuesOfColor.length;
-        this.mListOfColors = new ArrayList<>();
-        this.mOnClickColor = new OnClickColor(this);
-        this.mOnKeyPressed = new OnKeyPress(this);
-        LinearLayout linearLayout = null;
-        for (int i = 0; i < length; i++) {
-            if (i % 5 == 0) {
-                linearLayout = new LinearLayout(getContext());
-                linearLayout.setLayoutParams(new FrameLayout.LayoutParams(-1, -2));
-                this.mContainer.addView(linearLayout);
-            }
-            LinearLayout linearLayout2 = linearLayout;
-            FrameLayout frameLayout = (FrameLayout) this.mInflater.inflate(2130903041, (ViewGroup) null);
-            ((ImageView) frameLayout.findViewById(2131296257)).setBackgroundColor(mValuesOfColor[i]);
-            frameLayout.setOnClickListener(this.mOnClickColor);
-            frameLayout.setFocusable(true);
-            frameLayout.setOnKeyListener(this.mOnKeyPressed);
-            this.mListOfColors.add(frameLayout);
-            linearLayout2.addView(frameLayout);
-            linearLayout = linearLayout2;
-        }
-    }
-
-    private void initSelected() {
-        ((ImageView) this.mListOfColors.get(this.mSelectedIndex).findViewById(2131296256)).setVisibility(0);
-    }
-
-    public void selectColor(int i) {
-        if (this.mSelectedIndex != i) {
-            ((ImageView) this.mListOfColors.get(i).findViewById(2131296256)).setVisibility(0);
-            ((ImageView) this.mListOfColors.get(this.mSelectedIndex).findViewById(2131296256)).setVisibility(4);
-            this.mSelectedIndex = i;
-        }
-    }
-
-    public int getSelectedIndex() {
-        return this.mSelectedIndex;
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
-    /* loaded from: /data/np/file-convert/202602151258470fd66c95-153e-4dcd-9be4-0376c8384cd2/202602151258470fd66c95-153e-4dcd-9be4-0376c8384cd2.dex */
-class OnClickColor implements View.OnClickListener {
-        final Palette this$0;
-
-        private OnClickColor(Palette palette) {
-            this.this$0 = palette;
-        }
-
-        @Override // android.view.View.OnClickListener
-        public void onClick(View view) {
-            this.this$0.selectColor(this.this$0.mListOfColors.indexOf(view));
-        }
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
-    /* loaded from: /data/np/file-convert/202602151258470fd66c95-153e-4dcd-9be4-0376c8384cd2/202602151258470fd66c95-153e-4dcd-9be4-0376c8384cd2.dex */
-class OnKeyPress implements View.OnKeyListener {
-        final Palette this$0;
-
-        private OnKeyPress(Palette palette) {
-            this.this$0 = palette;
-        }
-
-        @Override // android.view.View.OnKeyListener
-        public boolean onKey(View view, int i, KeyEvent keyEvent) {
-            if (keyEvent.getAction() == 0) {
-                int i2 = this.this$0.mSelectedIndex;
-                switch (i) {
-                    case 19:
-                        if (i2 > 4) {
-                            i2 -= 5;
-                            break;
-                        }
-                        break;
-                    case 20:
-                        if (i2 < 10) {
-                            i2 += 5;
-                            break;
-                        } else {
-                            return false;
-                        }
-                    case 21:
-                        if (i2 % 5 != 0) {
-                            i2--;
-                            break;
-                        }
-                        break;
-                    case 22:
-                        if (i2 % 5 != 4) {
-                            i2++;
-                            break;
-                        }
-                        break;
-                }
-                this.this$0.selectColor(i2);
-            }
-            return true;
-        }
-    }
-}
-
-class PositionVO {
-    private static float[] mRandomPositions;
-    private static float[] mPositions = {-3.0f, -0.88f, 0.88f, -2.0f, 1.8f, -4.0f, -1.46f, 1.46f, -3.0f, 2.72f, -5.0f, -2.0f, 2.0f, -4.0f, 3.64f, -6.0f, -2.6f, 2.6f, -5.0f, 4.58f, -7.0f, -3.13f, 3.13f, -6.0f, 5.5f, -8.0f, -3.7f, 3.7f, -7.0f, 6.4f, -9.0f, -4.25f, 4.25f, -8.0f, 7.3f, -10.0f, -4.8f, 4.8f, -9.0f, 8.25f};
-    private static final float[] mDefaultPositions = {-3.0f, -0.88f, 0.88f, -2.0f, 1.8f, -4.0f, -1.46f, 1.46f, -3.0f, 2.72f, -5.0f, -2.0f, 2.0f, -4.0f, 3.64f, -6.0f, -2.6f, 2.6f, -5.0f, 4.58f, -7.0f, -3.13f, 3.13f, -6.0f, 5.5f, -8.0f, -3.7f, 3.7f, -7.0f, 6.4f, -9.0f, -4.25f, 4.25f, -8.0f, 7.3f, -10.0f, -4.8f, 4.8f, -9.0f, 8.25f};
-
-    public static void changePositions(int i, int i2) {
-        if (i > 720 || i2 > 1280) {
-            float f = (i / 720.0f) * 2.0f;
-            mPositions[1] = (-(mDefaultPositions[2] - mDefaultPositions[1])) * f;
-            mPositions[2] = (mDefaultPositions[2] - mDefaultPositions[1]) * f;
-            mPositions[6] = (-(mDefaultPositions[7] - mDefaultPositions[6])) * f;
-            mPositions[7] = (mDefaultPositions[7] - mDefaultPositions[6]) * f;
-            mPositions[11] = (-(mDefaultPositions[12] - mDefaultPositions[11])) * f;
-            mPositions[12] = (mDefaultPositions[12] - mDefaultPositions[11]) * f;
-            mPositions[16] = (-(mDefaultPositions[17] - mDefaultPositions[16])) * f;
-            mPositions[17] = (mDefaultPositions[17] - mDefaultPositions[16]) * f;
-            mPositions[21] = (-(mDefaultPositions[22] - mDefaultPositions[21])) * f;
-            mPositions[22] = (mDefaultPositions[22] - mDefaultPositions[21]) * f;
-            mPositions[26] = (-(mDefaultPositions[27] - mDefaultPositions[26])) * f;
-            mPositions[27] = (mDefaultPositions[27] - mDefaultPositions[26]) * f;
-            mPositions[31] = (-(mDefaultPositions[32] - mDefaultPositions[31])) * f;
-            mPositions[32] = (mDefaultPositions[32] - mDefaultPositions[31]) * f;
-            mPositions[36] = (-(mDefaultPositions[37] - mDefaultPositions[36])) * f;
-            mPositions[37] = f * (mDefaultPositions[37] - mDefaultPositions[36]);
-            float f2 = (i2 / 1280.0f) * 2.0f;
-            mPositions[3] = (-(mDefaultPositions[4] - mDefaultPositions[3])) * f2;
-            mPositions[4] = (mDefaultPositions[4] - mDefaultPositions[3]) * f2;
-            mPositions[8] = (-(mDefaultPositions[9] - mDefaultPositions[8])) * f2;
-            mPositions[9] = (mDefaultPositions[9] - mDefaultPositions[8]) * f2;
-            mPositions[13] = (-(mDefaultPositions[14] - mDefaultPositions[13])) * f2;
-            mPositions[14] = (mDefaultPositions[14] - mDefaultPositions[13]) * f2;
-            mPositions[18] = (-(mDefaultPositions[19] - mDefaultPositions[18])) * f2;
-            mPositions[19] = (mDefaultPositions[19] - mDefaultPositions[18]) * f2;
-            mPositions[23] = (-(mDefaultPositions[24] - mDefaultPositions[23])) * f2;
-            mPositions[24] = (mDefaultPositions[24] - mDefaultPositions[23]) * f2;
-            mPositions[28] = (-(mDefaultPositions[29] - mDefaultPositions[28])) * f2;
-            mPositions[29] = (mDefaultPositions[29] - mDefaultPositions[28]) * f2;
-            mPositions[33] = (-(mDefaultPositions[34] - mDefaultPositions[33])) * f2;
-            mPositions[34] = (mDefaultPositions[34] - mDefaultPositions[33]) * f2;
-            mPositions[38] = (-(mDefaultPositions[39] - mDefaultPositions[38])) * f2;
-            mPositions[39] = f2 * (mDefaultPositions[39] - mDefaultPositions[38]);
+            double d = this.mTimeCounter;
+            Double.isNaN(d);
+            this.mTimeCounter = (float) (d + 0.0025d);
             return;
         }
-        mPositions[1] = mDefaultPositions[1];
-        mPositions[2] = mDefaultPositions[2];
-        mPositions[6] = mDefaultPositions[6];
-        mPositions[7] = mDefaultPositions[7];
-        mPositions[11] = mDefaultPositions[11];
-        mPositions[12] = mDefaultPositions[12];
-        mPositions[16] = mDefaultPositions[16];
-        mPositions[17] = mDefaultPositions[17];
-        mPositions[21] = mDefaultPositions[21];
-        mPositions[22] = mDefaultPositions[22];
-        mPositions[26] = mDefaultPositions[26];
-        mPositions[27] = mDefaultPositions[27];
-        mPositions[31] = mDefaultPositions[31];
-        mPositions[32] = mDefaultPositions[32];
-        mPositions[36] = mDefaultPositions[36];
-        mPositions[37] = mDefaultPositions[37];
-        mPositions[3] = mDefaultPositions[3];
-        mPositions[4] = mDefaultPositions[4];
-        mPositions[8] = mDefaultPositions[8];
-        mPositions[9] = mDefaultPositions[9];
-        mPositions[13] = mDefaultPositions[13];
-        mPositions[14] = mDefaultPositions[14];
-        mPositions[18] = mDefaultPositions[18];
-        mPositions[19] = mDefaultPositions[19];
-        mPositions[23] = mDefaultPositions[23];
-        mPositions[24] = mDefaultPositions[24];
-        mPositions[28] = mDefaultPositions[28];
-        mPositions[29] = mDefaultPositions[29];
-        mPositions[33] = mDefaultPositions[33];
-        mPositions[34] = mDefaultPositions[34];
-        mPositions[38] = mDefaultPositions[38];
-        mPositions[39] = mDefaultPositions[39];
+        double d2 = this.mTimeCounter;
+        Double.isNaN(d2);
+        this.mTimeCounter = (float) (d2 + 0.005d);
     }
 
-    public static float[] getMinMaxXYByZ(float f) {
-        float f2 = f <= -2.0f ? f : -2.0f;
-        float f3 = f2 >= -10.0f ? f2 : -10.0f;
-        int length = mPositions.length / 5;
-        int i = 0;
-        float f4 = 0.0f;
-        float f5 = 0.0f;
-        float f6 = 0.0f;
-        float f7 = 0.0f;
-        while (true) {
-            if (i >= length) {
-                break;
-            }
-            int i2 = i * 5;
-            if (i == length - 1) {
-                f6 = mPositions[i2 + 1];
-                f4 = mPositions[i2 + 2];
-                f7 = mPositions[i2 + 3];
-                f5 = mPositions[i2 + 4];
-            } else if (f3 > mPositions[i2 + 5]) {
-                f6 = mPositions[i2 + 1];
-                f4 = mPositions[i2 + 2];
-                f7 = mPositions[i2 + 3];
-                f5 = mPositions[i2 + 4];
-                break;
-            }
-            i++;
-        }
-        return new float[]{f6, f4, f7, f5};
+    public void initTimeCounter() {
+        this.mTimeCounter = 0.0f;
     }
 
-    public static void initRandomPositions() {
-        mRandomPositions = null;
-        mRandomPositions = new float[80];
-        for (int i = 0; i < 8; i++) {
-            int i2 = i * 5 * 2;
-            float[] randomPositionByZindex = getRandomPositionByZindex(i);
-            float f = randomPositionByZindex[0];
-            float f2 = randomPositionByZindex[1];
-            float f3 = randomPositionByZindex[2];
-            float f4 = randomPositionByZindex[3];
-            float f5 = randomPositionByZindex[4];
-            mRandomPositions[i2] = f;
-            mRandomPositions[i2 + 1] = f2;
-            mRandomPositions[i2 + 2] = f3;
-            mRandomPositions[i2 + 3] = f4;
-            mRandomPositions[i2 + 4] = f5;
-            float f6 = randomPositionByZindex[5];
-            float f7 = randomPositionByZindex[6];
-            float f8 = randomPositionByZindex[7];
-            float f9 = randomPositionByZindex[8];
-            mRandomPositions[i2 + 5] = f;
-            mRandomPositions[i2 + 6] = f6;
-            mRandomPositions[i2 + 7] = f7;
-            mRandomPositions[i2 + 8] = f8;
-            mRandomPositions[i2 + 9] = f9;
-        }
+    public void setAddAlpha(float f) {
+        this.mAddAlpha = f;
     }
 
-    public static float getZByIndex(int i) {
-        return getZs()[i];
+    public void setScale(float f) {
+        this.mScale = f;
     }
 
-    public static int getNumberOfZs() {
-        return 8;
+    public void setNumberOfParticles(int i) {
+        this.mNumberOfParticles = i;
+        this.mParticleVertices = null;
+        this.mParticleVertices = new float[i * 13];
+        this.mVertexBuffer = null;
+        initByteBuffer();
     }
 
-    private static float[] getZs() {
-        float[] fArr = new float[8];
-        int length = mPositions.length / 5;
-        for (int i = 0; i < length; i++) {
-            fArr[i] = mPositions[i * 5];
-        }
-        return fArr;
+    public void setIsSlow(boolean z) {
+        this.mIsSlow = z;
     }
 
-    private static float[] getRandomPositionByZindex(int i) {
-        char c;
-        float f;
-        float f2;
-        float f3;
-        float f4;
-        float f5;
-        float f6;
-        float f7;
-        float f8;
-        float f9 = mPositions[i * 5];
-        int random = (int) (Math.random() * 4.0d);
-        float[] minMaxXYByZ = getMinMaxXYByZ(f9);
-        float f10 = minMaxXYByZ[0];
-        float f11 = minMaxXYByZ[1];
-        float f12 = minMaxXYByZ[2];
-        float f13 = minMaxXYByZ[3];
-        if (random == 0) {
-            c = 3;
-            f = 0.0f;
-            f2 = f10 - 0.2f;
-            f3 = 0.2f + f13;
-            f4 = 0.2f;
-        } else if (random == 1) {
-            c = 2;
-            f = f12 - 0.2f;
-            f2 = f10 - 0.2f;
-            f3 = 0.0f;
-            f4 = 0.2f;
-        } else if (random == 2) {
-            c = 1;
-            f = 0.0f;
-            f2 = 0.2f;
-            f3 = 0.2f + f13;
-            f4 = f11 + 0.2f;
-        } else {
-            c = 0;
-            f = f12 - 0.2f;
-            f2 = 0.2f;
-            f3 = 0.0f;
-            f4 = f11 + 0.2f;
-        }
-        if (c == 0) {
-            f5 = f10 - 0.2f;
-            f6 = 0.2f;
-            f7 = 0.0f;
-            f8 = 0.2f + f13;
-        } else if (c == 1) {
-            f5 = f10 - 0.2f;
-            f6 = 0.2f;
-            f7 = f12 - 0.2f;
-            f8 = 0.0f;
-        } else if (c == 2) {
-            f5 = 0.2f;
-            f6 = f11 + 0.2f;
-            f7 = 0.0f;
-            f8 = 0.2f + f13;
-        } else {
-            f5 = 0.2f;
-            f6 = f11 + 0.2f;
-            f7 = f12 - 0.2f;
-            f8 = 0.0f;
-        }
-        return new float[]{f9, f2, f4, f, f3, f5, f6, f7, f8};
-    }
-}
-
-class Sea extends GLBaseView {
-    private Bitmap mBackgroundImage;
-    private float mBrightness;
-    private int mBrightnessHandle;
-    private ShortBuffer mIndices;
-    private final short[] mIndicesData;
-    private int mMVPMatrixHandle;
-    private int mPositionHandle;
-    private int mProgramHandle;
-    private int mTexCoordHandle;
-    private int mTextureHandle;
-    private int mTextureId;
-    private FloatBuffer mVertices;
-    private float[] mVerticesData;
-
-    public Sea() {
-        this.mVerticesData = new float[]{-6.0f, 9.5f, -10.0f, 0.0f, 0.0f, -6.0f, -9.5f, -10.0f, 0.0f, 1.0f, 6.0f, -9.5f, -10.0f, 1.0f, 1.0f, 6.0f, 9.5f, -10.0f, 1.0f, 0.0f};
-        this.mIndicesData = new short[]{0, 1, 2, 0, 2, 3};
-        this.mBrightness = -1.0f;
-        this.mBackgroundImage = null;
-    }
-
-    public Sea(Context context) {
-        super(context);
-        this.mVerticesData = new float[]{-6.0f, 9.5f, -10.0f, 0.0f, 0.0f, -6.0f, -9.5f, -10.0f, 0.0f, 1.0f, 6.0f, -9.5f, -10.0f, 1.0f, 1.0f, 6.0f, 9.5f, -10.0f, 1.0f, 0.0f};
-        this.mIndicesData = new short[]{0, 1, 2, 0, 2, 3};
-        this.mBrightness = -1.0f;
-        this.mBackgroundImage = null;
-    }
-
-    @Override // com.reandroid.wallpaper.deepsea.GLBaseView
-    public void initByteBuffer() {
-        this.mVertices = ByteBuffer.allocateDirect(this.mVerticesData.length * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
-        this.mVertices.put(this.mVerticesData).position(0);
-        this.mIndices = ByteBuffer.allocateDirect(this.mIndicesData.length * 2).order(ByteOrder.nativeOrder()).asShortBuffer();
-        this.mIndices.put(this.mIndicesData).position(0);
-    }
-
-    @Override // com.reandroid.wallpaper.deepsea.GLBaseView
-    public void initShader() {
-        if (!isInitShader()) {
-            this.mProgramHandle = GLHelper.getCreatedAndLinkedProgram(GLHelper.getCompiledShader(35633, "uniform mat4 u_MVPMatrix;\t\t\t\t\t\t\t\nattribute vec4 a_position;\t\t\t\t\t\t\t\nattribute vec2 a_texCoord;\t\t\t\t\t\t\t\nvarying vec2 v_texCoord;\t\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\n\tgl_Position = u_MVPMatrix * a_position;\t\t\t\n\tv_texCoord = a_texCoord;\t\t\t\t\t\t\n}"), GLHelper.getCompiledShader(35632, "precision mediump float;\t\t\t\t\t\t\t\nvarying vec2 v_texCoord;\t\t\t\t\t\t\t\nuniform float u_brightness;\t\t\t\t\t\t\nuniform sampler2D s_texture;\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\n\tfloat val = u_brightness;\t\t\t\t\t\t\n \tvec4 color = vec4(val, val, val, 0.0);\t\t\t\n\tgl_FragColor = texture2D(s_texture, v_texCoord) + color; \n}\t\t\t\t\t\t\t\t\t\t\t\t\t\n"));
-            this.mPositionHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_position");
-            this.mTexCoordHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_texCoord");
-            this.mTextureHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "s_texture");
-            this.mMVPMatrixHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "u_MVPMatrix");
-            this.mBrightnessHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "u_brightness");
-            this.mTextureId = getTextureId();
-            super.initShader();
-        }
-    }
-
-    @Override // com.reandroid.wallpaper.deepsea.GLBaseView
-    public void setForDrawing() {
-        GLES20.glUseProgram(this.mProgramHandle);
-        this.mVertices.position(0);
-        GLES20.glVertexAttribPointer(this.mPositionHandle, 3, 5126, false, 20, (Buffer) this.mVertices);
-        this.mVertices.position(3);
-        GLES20.glVertexAttribPointer(this.mTexCoordHandle, 2, 5126, false, 20, (Buffer) this.mVertices);
-        GLES20.glEnableVertexAttribArray(this.mPositionHandle);
-        GLES20.glEnableVertexAttribArray(this.mTexCoordHandle);
-        GLES20.glActiveTexture(33984);
-        GLES20.glBindTexture(3553, this.mTextureId);
-        GLES20.glEnable(3553);
-        GLES20.glUniform1i(this.mTextureHandle, 0);
-        GLES20.glUniform1f(this.mBrightnessHandle, this.mBrightness);
-    }
-
-    @Override // com.reandroid.wallpaper.deepsea.GLBaseView
-    public void draw() {
-        GLES20.glDrawElements(4, 6, 5123, this.mIndices);
-    }
-
-    @Override // com.reandroid.wallpaper.deepsea.GLBaseView
-    public void update(float[] fArr) {
-        GLES20.glUniformMatrix4fv(this.mMVPMatrixHandle, 1, false, fArr, 0);
-    }
-
-    protected int getTextureId() {
-        return GLHelper.getTexture(getContext(), 2131034112);
-    }
-
-    public void setBrightness(float f) {
-        this.mBrightness = f;
-    }
-
-    public void changeDisplay(int i, int i2) {
-        float f = ((float) i / (float) i2) * 10.0f;
-        float f2 = f + (0.4f * f);
-        this.mVerticesData[0] = -f2;
-        this.mVerticesData[5] = -f2;
-        this.mVerticesData[10] = f2;
-        this.mVerticesData[15] = f2;
-        float f3 = (0.55f * 10.0f) + 10.0f;
-        this.mVerticesData[1] = f3;
-        this.mVerticesData[6] = -f3;
-        this.mVerticesData[11] = -f3;
-        this.mVerticesData[16] = f3;
+    public boolean isSlow() {
+        return this.mIsSlow;
     }
 
     @Override // com.reandroid.wallpaper.deepsea.GLBaseView
     public void remove() {
-        GLHelper.deleteTextures(this.mTextureId);
-        if (this.mBackgroundImage != null) {
-            this.mBackgroundImage = null;
-        }
+        GLHelper.deleteTextures(this.mTextureID);
+        GLHelper.deleteTextures(this.mAlphaTextureId);
         super.remove();
     }
 }
@@ -3538,8 +2870,9 @@ class Sea2 extends GLBaseView {
     @Override // com.reandroid.wallpaper.deepsea.GLBaseView
     public void initShader() {
         if (!isInitShader()) {
-            this.mProgramHandle = GLHelper.getCreatedAndLinkedProgram(GLHelper.getCompiledShader(35633, "uniform mat4 u_MVPMatrix;\t\t\t\t\t\t\t\nattribute vec4 a_position;\t\t\t\t\t\t\t\nattribute vec2 a_texCoord;\t\t\t\t\t\t\t\nvarying vec2 v_texCoord;\t\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\n\tgl_Position = u_MVPMatrix * a_position;\t\t\t\n\tv_texCoord = a_texCoord;\t\t\t\t\t\t\n}"), GLHelper.getCompiledShader(35632, "precision mediump float;\t\t\t\t\t\t\t\nvarying vec2 v_texCoord;\t\t\t\t\t\t\t\nuniform float u_brightness;\t\t\t\t\t\t\nuniform sampler2D s_texture;\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\n\tfloat val = u_brightness;\t\t\t\t\t\t\n \tvec4 color = vec4(val, val, val, 0.0);\t\t\t\n\tgl_FragColor = texture2D(s_texture, v_texCoord) + color; \n}\t\t\t\t\t\t\t\t\t\t\t\t\t\n"));
-            this.mPositionHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_position");
+            int createdAndLinkedProgram = GLHelper.getCreatedAndLinkedProgram(GLHelper.getCompiledShader(35633, "uniform mat4 u_MVPMatrix;\t\t\t\t\t\t\t\nattribute vec4 a_position;\t\t\t\t\t\t\t\nattribute vec2 a_texCoord;\t\t\t\t\t\t\t\nvarying vec2 v_texCoord;\t\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\n\tgl_Position = u_MVPMatrix * a_position;\t\t\t\n\tv_texCoord = a_texCoord;\t\t\t\t\t\t\n}"), GLHelper.getCompiledShader(35632, "precision mediump float;\t\t\t\t\t\t\t\nvarying vec2 v_texCoord;\t\t\t\t\t\t\t\nuniform float u_brightness;\t\t\t\t\t\t\nuniform sampler2D s_texture;\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\n\tfloat val = u_brightness;\t\t\t\t\t\t\n \tvec4 color = vec4(val, val, val, 0.0);\t\t\t\n\tgl_FragColor = texture2D(s_texture, v_texCoord) + color; \n}\t\t\t\t\t\t\t\t\t\t\t\t\t\n"));
+            this.mProgramHandle = createdAndLinkedProgram;
+            this.mPositionHandle = GLES20.glGetAttribLocation(createdAndLinkedProgram, "a_position");
             this.mTexCoordHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_texCoord");
             this.mTextureHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "s_texture");
             this.mMVPMatrixHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "u_MVPMatrix");
@@ -3690,9 +3023,10 @@ class SeaWaterDrops extends GLBaseView {
     @Override // com.reandroid.wallpaper.deepsea.GLBaseView
     public void initShader() {
         if (!isInitShader()) {
-            this.mProgramHandle = GLHelper.getCreatedAndLinkedProgram(GLHelper.getCompiledShader(35633, "precision mediump float;\t\t\t\t\t\t\t\t\t\nuniform mat4 u_MVPMatrix;\t\t\t\t\t\t\t\t\t\nattribute vec4 a_Position;\t\t\t\t\t\t\t\t\t\nattribute vec4 a_EmitterPosition;\t\t\t\t\t\t\t\nattribute vec4 a_move;\t\t\t\t\t\t\t\t\t\t\nuniform float a_time;\t\t\t\t\t\t\t\t\t\t\nattribute float a_life;\t\t\t\t\t\t\t\t\t\nattribute float a_age;\t\t\t\t\t\t\t\t\t\t\nattribute float a_size;\t\t\t\t\t\t\t\t\t\nattribute float a_angle;\t\t\t\t\t\t\t\t\t\nattribute float a_speed;\t\t\t\t\t\t\t\t\t\nvarying float alpha;\t\t\t\t\t\t\t\t\t\t\nfloat time;\t\t\t\t\t\t\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\t\t\n\talpha = a_life - (a_time * 10.0 * a_age);\t\t\t\t\n\ttime = a_time;\t\t\t\t\t\t\t\t\t\t\t\n\tif(alpha < 0.0){\t\t\t\t\t\t\t\t\t\t\n\t\tfloat td = a_life/a_age;\t\t\t\t\t\t\t\n\t\ttd /= 10.0;\t\t\t\t\t\t\t\t\t\t\t\n\t\tfloat df = a_time/td;\t\t\t\t\t\t\t\t\n\t\tint div = int(df);\t\t\t\t\t\t\t\t\t\n\t\tdf = float(div);\t\t\t\t\t\t\t\t\t\n\t\ttd *= df;\t\t\t\t\t\t\t\t\t\t\t\n\t\ttime = a_time - td;\t\t\t\t\t\t\t\t\t\n\t\talpha = a_life - (time * 10.0 * a_age);\t\t\t\t\n\t}\t\t\t\t\t\t\t\t\t\t\t\t\t\t\n\tgl_PointSize = a_size;\t\t\t\t\t\t\t\t\t\n \tif(gl_PointSize < 0.0)gl_PointSize = 0.0;\t\t\t\t\n\tgl_Position = a_Position;\t\t\t\t\t\t\t\t\n\tgl_Position += (time * a_move * 0.3);\t\t\t\t\t\n\tgl_Position = u_MVPMatrix * gl_Position;\t\t\t\t\n}"), GLHelper.getCompiledShader(35632, "precision mediump float;\t\t\t\t\t\t\t\t\t\nuniform sampler2D u_texture;\t\t\t\t\t\t\t\t\nuniform sampler2D s_AlphaTexture;\t\t\t\t\t\t\t\nvarying float alpha;\t\t\t\t\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\t\t\n\tvec4 tex = texture2D(u_texture, gl_PointCoord);\t\t\t\n\tvec4 alphaTexture;\t\t\t\t\t\t\t\t\t\t\n\talphaTexture = texture2D(s_AlphaTexture, gl_PointCoord);\n\tgl_FragColor = tex;\t\t\t\t\t\t\t\t\t\t\n\tgl_FragColor.w = alphaTexture.r * alpha * 0.5;\t\t\t\t\t\t\t\n}"));
-            this.mTextureID = GLHelper.getTexture(getContext(), 2131034116);
-            this.mAlphaTextureId = GLHelper.getTexture(getContext(), 2131034117);
+            int createdAndLinkedProgram = GLHelper.getCreatedAndLinkedProgram(GLHelper.getCompiledShader(35633, "precision mediump float;\t\t\t\t\t\t\t\t\t\nuniform mat4 u_MVPMatrix;\t\t\t\t\t\t\t\t\t\nattribute vec4 a_Position;\t\t\t\t\t\t\t\t\t\nattribute vec4 a_EmitterPosition;\t\t\t\t\t\t\t\nattribute vec4 a_move;\t\t\t\t\t\t\t\t\t\t\nuniform float a_time;\t\t\t\t\t\t\t\t\t\t\nattribute float a_life;\t\t\t\t\t\t\t\t\t\nattribute float a_age;\t\t\t\t\t\t\t\t\t\t\nattribute float a_size;\t\t\t\t\t\t\t\t\t\nattribute float a_angle;\t\t\t\t\t\t\t\t\t\nattribute float a_speed;\t\t\t\t\t\t\t\t\t\nvarying float alpha;\t\t\t\t\t\t\t\t\t\t\nfloat time;\t\t\t\t\t\t\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\t\t\n\talpha = a_life - (a_time * 10.0 * a_age);\t\t\t\t\n\ttime = a_time;\t\t\t\t\t\t\t\t\t\t\t\n\tif(alpha < 0.0){\t\t\t\t\t\t\t\t\t\t\n\t\tfloat td = a_life/a_age;\t\t\t\t\t\t\t\n\t\ttd /= 10.0;\t\t\t\t\t\t\t\t\t\t\t\n\t\tfloat df = a_time/td;\t\t\t\t\t\t\t\t\n\t\tint div = int(df);\t\t\t\t\t\t\t\t\t\n\t\tdf = float(div);\t\t\t\t\t\t\t\t\t\n\t\ttd *= df;\t\t\t\t\t\t\t\t\t\t\t\n\t\ttime = a_time - td;\t\t\t\t\t\t\t\t\t\n\t\talpha = a_life - (time * 10.0 * a_age);\t\t\t\t\n\t}\t\t\t\t\t\t\t\t\t\t\t\t\t\t\n\tgl_PointSize = a_size;\t\t\t\t\t\t\t\t\t\n \tif(gl_PointSize < 0.0)gl_PointSize = 0.0;\t\t\t\t\n\tgl_Position = a_Position;\t\t\t\t\t\t\t\t\n\tgl_Position += (time * a_move * 0.3);\t\t\t\t\t\n\tgl_Position = u_MVPMatrix * gl_Position;\t\t\t\t\n}"), GLHelper.getCompiledShader(35632, "precision mediump float;\t\t\t\t\t\t\t\t\t\nuniform sampler2D u_texture;\t\t\t\t\t\t\t\t\nuniform sampler2D s_AlphaTexture;\t\t\t\t\t\t\t\nvarying float alpha;\t\t\t\t\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\t\t\n\tvec4 tex = texture2D(u_texture, gl_PointCoord);\t\t\t\n\tvec4 alphaTexture;\t\t\t\t\t\t\t\t\t\t\n\talphaTexture = texture2D(s_AlphaTexture, gl_PointCoord);\n\tgl_FragColor = tex;\t\t\t\t\t\t\t\t\t\t\n\tgl_FragColor.w = alphaTexture.r * alpha * 0.5;\t\t\t\t\t\t\t\n}"));
+            this.mProgramHandle = createdAndLinkedProgram;
+            this.mTextureID = GLHelper.getTexture(getContext(), R.drawable.particle_mip_0);
+            this.mAlphaTextureId = GLHelper.getTexture(getContext(), R.drawable.particle_mip_0_alpha);
             this.mAlphaTextureHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "s_AlphaTexture");
             this.mMVPMatrixHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "u_MVPMatrix");
             this.mPositionHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_Position");
@@ -3960,9 +3294,10 @@ class SeaWaterDrops2 extends GLBaseView {
     @Override // com.reandroid.wallpaper.deepsea.GLBaseView
     public void initShader() {
         if (!isInitShader()) {
-            this.mProgramHandle = GLHelper.getCreatedAndLinkedProgram(GLHelper.getCompiledShader(35633, "precision mediump float;\t\t\t\t\t\t\t\t\t\nuniform mat4 u_MVPMatrix;\t\t\t\t\t\t\t\t\t\nattribute vec4 a_Position;\t\t\t\t\t\t\t\t\t\nattribute vec4 a_move;\t\t\t\t\t\t\t\t\t\t\nuniform float a_time;\t\t\t\t\t\t\t\t\t\t\nattribute float a_life;\t\t\t\t\t\t\t\t\t\nattribute float a_age;\t\t\t\t\t\t\t\t\t\t\nattribute float a_size;\t\t\t\t\t\t\t\t\t\nattribute float a_angle;\t\t\t\t\t\t\t\t\t\nattribute float a_speed;\t\t\t\t\t\t\t\t\t\nvarying float alpha;\t\t\t\t\t\t\t\t\t\t\nfloat time;\t\t\t\t\t\t\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\t\t\n\talpha = a_life - (a_time * 10.0 * a_age);\t\t\t\t\n\ttime = a_time;\t\t\t\t\t\t\t\t\t\t\t\n\tif(alpha < 0.0){\t\t\t\t\t\t\t\t\t\t\n\t\tfloat td = a_life/a_age;\t\t\t\t\t\t\t\n\t\ttd /= 10.0;\t\t\t\t\t\t\t\t\t\t\t\n\t\tfloat df = a_time/td;\t\t\t\t\t\t\t\t\n\t\tint div = int(df);\t\t\t\t\t\t\t\t\t\n\t\tdf = float(div);\t\t\t\t\t\t\t\t\t\n\t\ttd *= df;\t\t\t\t\t\t\t\t\t\t\t\n\t\ttime = a_time - td;\t\t\t\t\t\t\t\t\t\n\t\talpha = a_life - (time * 10.0 * a_age);\t\t\t\t\n\t}\t\t\t\t\t\t\t\t\t\t\t\t\t\t\n\tgl_PointSize = a_size;\t\t\t\t\t\t\t\t\t\n \tif(gl_PointSize < 0.0)gl_PointSize = 0.0;\t\t\t\t\n\tgl_Position = a_Position;\t\t\t\t\t\t\t\t\n\tgl_Position += (time * a_move * 0.5);\t\t\t\t\t\n\tfloat angle = time * 6.0;\t\t\t\t\t\t\t\t\n\tfloat r = 0.2;\t\t\t\t\t\t\t\t\t\t\t\n\tfloat moveX = gl_Position.x + r * cos(angle);\t\t\t\n\tgl_Position.x += moveX;\t\t\t\t\t\t\t\t\t\n\tgl_Position = u_MVPMatrix * gl_Position;\t\t\t\t\n}"), GLHelper.getCompiledShader(35632, "precision mediump float;\t\t\t\t\t\t\t\t\t\nuniform sampler2D u_texture;\t\t\t\t\t\t\t\t\nuniform sampler2D s_AlphaTexture;\t\t\t\t\t\t\t\nvarying float alpha;\t\t\t\t\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\t\t\n\tvec4 tex = texture2D(u_texture, gl_PointCoord);\t\t\t\n\tvec4 alphaTexture;\t\t\t\t\t\t\t\t\t\t\n\talphaTexture = texture2D(s_AlphaTexture, gl_PointCoord);\n\tgl_FragColor = tex;\t\t\t\t\t\t\t\t\t\t\n\tgl_FragColor.w = alphaTexture.r * alpha * 0.5;\t\t\t\t\t\t\t\n}"));
-            this.mTextureID = GLHelper.getTexture(getContext(), 2131034116);
-            this.mAlphaTextureId = GLHelper.getTexture(getContext(), 2131034117);
+            int createdAndLinkedProgram = GLHelper.getCreatedAndLinkedProgram(GLHelper.getCompiledShader(35633, "precision mediump float;\t\t\t\t\t\t\t\t\t\nuniform mat4 u_MVPMatrix;\t\t\t\t\t\t\t\t\t\nattribute vec4 a_Position;\t\t\t\t\t\t\t\t\t\nattribute vec4 a_move;\t\t\t\t\t\t\t\t\t\t\nuniform float a_time;\t\t\t\t\t\t\t\t\t\t\nattribute float a_life;\t\t\t\t\t\t\t\t\t\nattribute float a_age;\t\t\t\t\t\t\t\t\t\t\nattribute float a_size;\t\t\t\t\t\t\t\t\t\nattribute float a_angle;\t\t\t\t\t\t\t\t\t\nattribute float a_speed;\t\t\t\t\t\t\t\t\t\nvarying float alpha;\t\t\t\t\t\t\t\t\t\t\nfloat time;\t\t\t\t\t\t\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\t\t\n\talpha = a_life - (a_time * 10.0 * a_age);\t\t\t\t\n\ttime = a_time;\t\t\t\t\t\t\t\t\t\t\t\n\tif(alpha < 0.0){\t\t\t\t\t\t\t\t\t\t\n\t\tfloat td = a_life/a_age;\t\t\t\t\t\t\t\n\t\ttd /= 10.0;\t\t\t\t\t\t\t\t\t\t\t\n\t\tfloat df = a_time/td;\t\t\t\t\t\t\t\t\n\t\tint div = int(df);\t\t\t\t\t\t\t\t\t\n\t\tdf = float(div);\t\t\t\t\t\t\t\t\t\n\t\ttd *= df;\t\t\t\t\t\t\t\t\t\t\t\n\t\ttime = a_time - td;\t\t\t\t\t\t\t\t\t\n\t\talpha = a_life - (time * 10.0 * a_age);\t\t\t\t\n\t}\t\t\t\t\t\t\t\t\t\t\t\t\t\t\n\tgl_PointSize = a_size;\t\t\t\t\t\t\t\t\t\n \tif(gl_PointSize < 0.0)gl_PointSize = 0.0;\t\t\t\t\n\tgl_Position = a_Position;\t\t\t\t\t\t\t\t\n\tgl_Position += (time * a_move * 0.5);\t\t\t\t\t\n\tfloat angle = time * 6.0;\t\t\t\t\t\t\t\t\n\tfloat r = 0.2;\t\t\t\t\t\t\t\t\t\t\t\n\tfloat moveX = gl_Position.x + r * cos(angle);\t\t\t\n\tgl_Position.x += moveX;\t\t\t\t\t\t\t\t\t\n\tgl_Position = u_MVPMatrix * gl_Position;\t\t\t\t\n}"), GLHelper.getCompiledShader(35632, "precision mediump float;\t\t\t\t\t\t\t\t\t\nuniform sampler2D u_texture;\t\t\t\t\t\t\t\t\nuniform sampler2D s_AlphaTexture;\t\t\t\t\t\t\t\nvarying float alpha;\t\t\t\t\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\t\t\n\tvec4 tex = texture2D(u_texture, gl_PointCoord);\t\t\t\n\tvec4 alphaTexture;\t\t\t\t\t\t\t\t\t\t\n\talphaTexture = texture2D(s_AlphaTexture, gl_PointCoord);\n\tgl_FragColor = tex;\t\t\t\t\t\t\t\t\t\t\n\tgl_FragColor.w = alphaTexture.r * alpha * 0.5;\t\t\t\t\t\t\t\n}"));
+            this.mProgramHandle = createdAndLinkedProgram;
+            this.mTextureID = GLHelper.getTexture(getContext(), R.drawable.particle_mip_0);
+            this.mAlphaTextureId = GLHelper.getTexture(getContext(), R.drawable.particle_mip_0_alpha);
             this.mAlphaTextureHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "s_AlphaTexture");
             this.mMVPMatrixHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "u_MVPMatrix");
             this.mPositionHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_Position");
@@ -4191,9 +3526,10 @@ class SeaWaterDrops3 extends GLBaseView {
     @Override // com.reandroid.wallpaper.deepsea.GLBaseView
     public void initShader() {
         if (!isInitShader()) {
-            this.mProgramHandle = GLHelper.getCreatedAndLinkedProgram(GLHelper.getCompiledShader(35633, "precision mediump float;\t\t\t\t\t\t\t\t\t\nuniform mat4 u_MVPMatrix;\t\t\t\t\t\t\t\t\t\nattribute vec4 a_Position;\t\t\t\t\t\t\t\t\t\nattribute vec4 a_move;\t\t\t\t\t\t\t\t\t\t\nuniform float a_time;\t\t\t\t\t\t\t\t\t\t\nattribute float a_life;\t\t\t\t\t\t\t\t\t\nattribute float a_age;\t\t\t\t\t\t\t\t\t\t\nattribute float a_size;\t\t\t\t\t\t\t\t\t\nattribute float a_angle;\t\t\t\t\t\t\t\t\t\nattribute float a_speed;\t\t\t\t\t\t\t\t\t\nvarying float alpha;\t\t\t\t\t\t\t\t\t\t\nfloat time;\t\t\t\t\t\t\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\t\t\n\tfloat temp;\t\t\t\t\t\t\t\t\t\t\t\t\n\talpha = a_life - (a_time * 10.0 * a_age);\t\t\t\t\n\ttemp = alpha;\t\t\t\t\t\t\t\t\t\t\t\n\ttime = a_time;\t\t\t\t\t\t\t\t\t\t\t\n\talpha = 0.0;\t\t\t\t\t\t\t\t\t\t\t\n\tif(temp < 0.0){\t\t\t\t\t\t\t\t\t\t\t\n\t\tfloat td = a_life/a_age;\t\t\t\t\t\t\t\n\t\ttd /= 10.0;\t\t\t\t\t\t\t\t\t\t\t\n\t\tfloat df = a_time/td;\t\t\t\t\t\t\t\t\n\t\tint div = int(df);\t\t\t\t\t\t\t\t\t\n\t\tdf = float(div);\t\t\t\t\t\t\t\t\t\n\t\ttd *= df;\t\t\t\t\t\t\t\t\t\t\t\n\t\ttime = a_time - td;\t\t\t\t\t\t\t\t\t\n\t\talpha = a_life - (time * 10.0 * a_age);\t\t\t\t\n\t\tif(div > 1)alpha=0.0;\t\t\t\t\t\t\t\t\n\t}\t\t\t\t\t\t\t\t\t\t\t\t\t\t\n\tgl_PointSize = a_size;\t\t\t\t\t\t\t\t\t\n \tif(gl_PointSize < 0.0)gl_PointSize = 0.0;\t\t\t\t\n\tgl_Position = a_Position;\t\t\t\t\t\t\t\t\n\tgl_Position += (time * a_move * 1.2);\t\t\t\t\t\n\tfloat angle = time * 6.0;\t\t\t\t\t\t\t\t\n\tfloat r = 0.5 * a_life;\t\t\t\t\t\t\t\t\t\t\n\tfloat moveX = gl_Position.x + r * cos(angle);\t\t\t\n\tgl_Position.x += moveX;\t\t\t\t\t\t\t\t\t\n\tgl_Position = u_MVPMatrix * gl_Position;\t\t\t\t\n}"), GLHelper.getCompiledShader(35632, "precision mediump float;\t\t\t\t\t\t\t\t\t\nuniform sampler2D u_texture;\t\t\t\t\t\t\t\t\nuniform sampler2D s_AlphaTexture;\t\t\t\t\t\t\t\nvarying float alpha;\t\t\t\t\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\t\t\n\tvec4 tex = texture2D(u_texture, gl_PointCoord);\t\t\t\n\tvec4 alphaTexture;\t\t\t\t\t\t\t\t\t\t\n\talphaTexture = texture2D(s_AlphaTexture, gl_PointCoord);\n\tgl_FragColor = tex;\t\t\t\t\t\t\t\t\t\t\n\tgl_FragColor.w = alphaTexture.r * alpha;\n}"));
-            this.mTextureID = GLHelper.getTexture(getContext(), 2131034116);
-            this.mAlphaTextureId = GLHelper.getTexture(getContext(), 2131034117);
+            int createdAndLinkedProgram = GLHelper.getCreatedAndLinkedProgram(GLHelper.getCompiledShader(35633, "precision mediump float;\t\t\t\t\t\t\t\t\t\nuniform mat4 u_MVPMatrix;\t\t\t\t\t\t\t\t\t\nattribute vec4 a_Position;\t\t\t\t\t\t\t\t\t\nattribute vec4 a_move;\t\t\t\t\t\t\t\t\t\t\nuniform float a_time;\t\t\t\t\t\t\t\t\t\t\nattribute float a_life;\t\t\t\t\t\t\t\t\t\nattribute float a_age;\t\t\t\t\t\t\t\t\t\t\nattribute float a_size;\t\t\t\t\t\t\t\t\t\nattribute float a_angle;\t\t\t\t\t\t\t\t\t\nattribute float a_speed;\t\t\t\t\t\t\t\t\t\nvarying float alpha;\t\t\t\t\t\t\t\t\t\t\nfloat time;\t\t\t\t\t\t\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\t\t\n\tfloat temp;\t\t\t\t\t\t\t\t\t\t\t\t\n\talpha = a_life - (a_time * 10.0 * a_age);\t\t\t\t\n\ttemp = alpha;\t\t\t\t\t\t\t\t\t\t\t\n\ttime = a_time;\t\t\t\t\t\t\t\t\t\t\t\n\talpha = 0.0;\t\t\t\t\t\t\t\t\t\t\t\n\tif(temp < 0.0){\t\t\t\t\t\t\t\t\t\t\t\n\t\tfloat td = a_life/a_age;\t\t\t\t\t\t\t\n\t\ttd /= 10.0;\t\t\t\t\t\t\t\t\t\t\t\n\t\tfloat df = a_time/td;\t\t\t\t\t\t\t\t\n\t\tint div = int(df);\t\t\t\t\t\t\t\t\t\n\t\tdf = float(div);\t\t\t\t\t\t\t\t\t\n\t\ttd *= df;\t\t\t\t\t\t\t\t\t\t\t\n\t\ttime = a_time - td;\t\t\t\t\t\t\t\t\t\n\t\talpha = a_life - (time * 10.0 * a_age);\t\t\t\t\n\t\tif(div > 1)alpha=0.0;\t\t\t\t\t\t\t\t\n\t}\t\t\t\t\t\t\t\t\t\t\t\t\t\t\n\tgl_PointSize = a_size;\t\t\t\t\t\t\t\t\t\n \tif(gl_PointSize < 0.0)gl_PointSize = 0.0;\t\t\t\t\n\tgl_Position = a_Position;\t\t\t\t\t\t\t\t\n\tgl_Position += (time * a_move * 1.2);\t\t\t\t\t\n\tfloat angle = time * 6.0;\t\t\t\t\t\t\t\t\n\tfloat r = 0.5 * a_life;\t\t\t\t\t\t\t\t\t\t\n\tfloat moveX = gl_Position.x + r * cos(angle);\t\t\t\n\tgl_Position.x += moveX;\t\t\t\t\t\t\t\t\t\n\tgl_Position = u_MVPMatrix * gl_Position;\t\t\t\t\n}"), GLHelper.getCompiledShader(35632, "precision mediump float;\t\t\t\t\t\t\t\t\t\nuniform sampler2D u_texture;\t\t\t\t\t\t\t\t\nuniform sampler2D s_AlphaTexture;\t\t\t\t\t\t\t\nvarying float alpha;\t\t\t\t\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\t\t\n\tvec4 tex = texture2D(u_texture, gl_PointCoord);\t\t\t\n\tvec4 alphaTexture;\t\t\t\t\t\t\t\t\t\t\n\talphaTexture = texture2D(s_AlphaTexture, gl_PointCoord);\n\tgl_FragColor = tex;\t\t\t\t\t\t\t\t\t\t\n\tgl_FragColor.w = alphaTexture.r * alpha;\n}"));
+            this.mProgramHandle = createdAndLinkedProgram;
+            this.mTextureID = GLHelper.getTexture(getContext(), R.drawable.particle_mip_0);
+            this.mAlphaTextureId = GLHelper.getTexture(getContext(), R.drawable.particle_mip_0_alpha);
             this.mAlphaTextureHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "s_AlphaTexture");
             this.mMVPMatrixHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "u_MVPMatrix");
             this.mPositionHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_Position");
@@ -4388,10 +3724,7 @@ class Sunshine extends GLBaseView {
     private float[] mVerticesData;
 
     public Sunshine() {
-        this.mVerticesData = new float[]{-10.5f, 16.0f, -10.0f, 0.0f, 0.0f, -10.5f, -16.0f, -10.0f, 0.0f, 1.0f, 10.5f, -16.0f, -10.0f, 1.0f, 1.0f, 10.5f, 16.0f, -10.0f, 1.0f, 0.0f};
-        this.mIndicesData = new short[]{0, 1, 2, 0, 2, 3};
-        this.mAddAlpha = -1.0f;
-        this.mLight = -1.0f;
+        this(GLESWallpaper.getAppContext());
     }
 
     public Sunshine(Context context) {
@@ -4413,8 +3746,9 @@ class Sunshine extends GLBaseView {
     @Override // com.reandroid.wallpaper.deepsea.GLBaseView
     public void initShader() {
         if (!isInitShader()) {
-            this.mProgramHandle = GLHelper.getCreatedAndLinkedProgram(GLHelper.getCompiledShader(35633, "uniform mat4 u_MVPMatrix;\t\t\t\t\t\t\t\nattribute vec4 a_position;\t\t\t\t\t\t\t\nattribute vec2 a_texCoord;\t\t\t\t\t\t\t\nvarying vec2 v_texCoord;\t\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\n\tgl_Position = u_MVPMatrix * a_position;\t\t\t\n\tv_texCoord = a_texCoord;\t\t\t\t\t\t\n}"), GLHelper.getCompiledShader(35632, "precision mediump float;\t\t\t\t\t\t\t\nuniform sampler2D s_texture;\t\t\t\t\t\t\nuniform float u_Light;\t\t\t\t\t\t\t\t\nuniform float u_AddAlpha;\t\t\t\t\t\t\t\nvarying vec2 v_texCoord;\t\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\n\tfloat val = u_Light;\t\t\t\t\t\t\t\n\tvec4 addColor = vec4(val, val, val, u_AddAlpha);\t\t\n\tgl_FragColor = texture2D(s_texture, v_texCoord) + addColor; \n}\t\t\t\t\t\t\t\t\t\t\t\t\t\n"));
-            this.mPositionHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_position");
+            int createdAndLinkedProgram = GLHelper.getCreatedAndLinkedProgram(GLHelper.getCompiledShader(35633, "uniform mat4 u_MVPMatrix;\t\t\t\t\t\t\t\nattribute vec4 a_position;\t\t\t\t\t\t\t\nattribute vec2 a_texCoord;\t\t\t\t\t\t\t\nvarying vec2 v_texCoord;\t\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\n\tgl_Position = u_MVPMatrix * a_position;\t\t\t\n\tv_texCoord = a_texCoord;\t\t\t\t\t\t\n}"), GLHelper.getCompiledShader(35632, "precision mediump float;\t\t\t\t\t\t\t\nuniform sampler2D s_texture;\t\t\t\t\t\t\nuniform float u_Light;\t\t\t\t\t\t\t\t\nuniform float u_AddAlpha;\t\t\t\t\t\t\t\nvarying vec2 v_texCoord;\t\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\n\tfloat val = u_Light;\t\t\t\t\t\t\t\n\tvec4 addColor = vec4(val, val, val, u_AddAlpha);\t\t\n\tgl_FragColor = texture2D(s_texture, v_texCoord) + addColor; \n}\t\t\t\t\t\t\t\t\t\t\t\t\t\n"));
+            this.mProgramHandle = createdAndLinkedProgram;
+            this.mPositionHandle = GLES20.glGetAttribLocation(createdAndLinkedProgram, "a_position");
             this.mTexCoordHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_texCoord");
             this.mTextureHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "s_texture");
             this.mMVPMatrixHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "u_MVPMatrix");
@@ -4444,7 +3778,9 @@ class Sunshine extends GLBaseView {
 
     @Override // com.reandroid.wallpaper.deepsea.GLBaseView
     public void draw() {
+        Log.d("DeepSea", "Sea.draw() executing - about to call glDrawElements");
         GLES20.glDrawElements(4, 6, 5123, this.mIndices);
+        Log.d("DeepSea", "Sea.draw() completed");
     }
 
     @Override // com.reandroid.wallpaper.deepsea.GLBaseView
@@ -4453,7 +3789,7 @@ class Sunshine extends GLBaseView {
     }
 
     protected int getTextureId() {
-        return GLHelper.getTexture(getContext(), 2131034115);
+        return GLHelper.getTexture(getContext(), R.drawable.light_s512x512_opt);
     }
 
     public void setAddAlpha(float f) {
@@ -4495,7 +3831,7 @@ class Sunshine2 extends Sunshine {
 
     @Override // com.reandroid.wallpaper.deepsea.Sunshine
     protected int getTextureId() {
-        return GLHelper.getTexture(getContext(), 2131034113);
+        return GLHelper.getTexture(getContext(), R.drawable.light_animation_0_s512x512_opt);
     }
 }
 
@@ -4509,6 +3845,605 @@ class Sunshine3 extends Sunshine {
 
     @Override // com.reandroid.wallpaper.deepsea.Sunshine
     protected int getTextureId() {
-        return GLHelper.getTexture(getContext(), 2131034114);
+        return GLHelper.getTexture(getContext(), R.drawable.light_animation_1_s512x512_opt);
     }
 }
+
+class MathHelper {
+    MathHelper() {
+    }
+
+    public static float getRandomFloat(float f, float f2) {
+        return (((float) Math.random()) * (f2 - f)) + f;
+    }
+
+    public static int getIndexForFragmentShader(int i, int i2) {
+        if (i < i2 - 1) {
+            return i + 1;
+        }
+        return 0;
+    }
+
+    public static float[] getRGB(int i) {
+        return new float[]{((i >> 16) & 255) / 255.0f, ((i >> 8) & 255) / 255.0f, (i & 255) / 255.0f};
+    }
+}
+
+class PositionVO {
+    private static float[] mRandomPositions;
+    private static float[] mPositions = {-3.0f, -0.88f, 0.88f, -2.0f, 1.8f, -4.0f, -1.46f, 1.46f, -3.0f, 2.72f, -5.0f, -2.0f, 2.0f, -4.0f, 3.64f, -6.0f, -2.6f, 2.6f, -5.0f, 4.58f, -7.0f, -3.13f, 3.13f, -6.0f, 5.5f, -8.0f, -3.7f, 3.7f, -7.0f, 6.4f, -9.0f, -4.25f, 4.25f, -8.0f, 7.3f, -10.0f, -4.8f, 4.8f, -9.0f, 8.25f};
+    private static final float[] mDefaultPositions = {-3.0f, -0.88f, 0.88f, -2.0f, 1.8f, -4.0f, -1.46f, 1.46f, -3.0f, 2.72f, -5.0f, -2.0f, 2.0f, -4.0f, 3.64f, -6.0f, -2.6f, 2.6f, -5.0f, 4.58f, -7.0f, -3.13f, 3.13f, -6.0f, 5.5f, -8.0f, -3.7f, 3.7f, -7.0f, 6.4f, -9.0f, -4.25f, 4.25f, -8.0f, 7.3f, -10.0f, -4.8f, 4.8f, -9.0f, 8.25f};
+
+    PositionVO() {
+    }
+
+    public static void changePositions(int i, int i2) {
+        if (i > 720 || i2 > 1280) {
+            float f = (i / 720.0f) * 2.0f;
+            float[] fArr = mPositions;
+            float[] fArr2 = mDefaultPositions;
+            float f2 = fArr2[2];
+            fArr[1] = (-(f2 - fArr2[1])) * f;
+            fArr[2] = (f2 - fArr2[1]) * f;
+            float f3 = fArr2[7];
+            fArr[6] = (-(f3 - fArr2[6])) * f;
+            fArr[7] = (f3 - fArr2[6]) * f;
+            float f4 = fArr2[12];
+            fArr[11] = (-(f4 - fArr2[11])) * f;
+            fArr[12] = (f4 - fArr2[11]) * f;
+            float f5 = fArr2[17];
+            fArr[16] = (-(f5 - fArr2[16])) * f;
+            fArr[17] = (f5 - fArr2[16]) * f;
+            float f6 = fArr2[22];
+            fArr[21] = (-(f6 - fArr2[21])) * f;
+            fArr[22] = (f6 - fArr2[21]) * f;
+            float f7 = fArr2[27];
+            fArr[26] = (-(f7 - fArr2[26])) * f;
+            fArr[27] = (f7 - fArr2[26]) * f;
+            float f8 = fArr2[32];
+            fArr[31] = (-(f8 - fArr2[31])) * f;
+            fArr[32] = (f8 - fArr2[31]) * f;
+            float f9 = fArr2[37];
+            fArr[36] = (-(f9 - fArr2[36])) * f;
+            fArr[37] = (f9 - fArr2[36]) * f;
+            float f22 = (i2 / 1280.0f) * 2.0f;
+            float f10 = fArr2[4];
+            fArr[3] = (-(f10 - fArr2[3])) * f22;
+            fArr[4] = (f10 - fArr2[3]) * f22;
+            float f11 = fArr2[9];
+            fArr[8] = (-(f11 - fArr2[8])) * f22;
+            fArr[9] = (f11 - fArr2[8]) * f22;
+            float f12 = fArr2[14];
+            fArr[13] = (-(f12 - fArr2[13])) * f22;
+            fArr[14] = (f12 - fArr2[13]) * f22;
+            float f13 = fArr2[19];
+            fArr[18] = (-(f13 - fArr2[18])) * f22;
+            fArr[19] = (f13 - fArr2[18]) * f22;
+            float f14 = fArr2[24];
+            fArr[23] = (-(f14 - fArr2[23])) * f22;
+            fArr[24] = (f14 - fArr2[23]) * f22;
+            float f15 = fArr2[29];
+            fArr[28] = (-(f15 - fArr2[28])) * f22;
+            fArr[29] = (f15 - fArr2[28]) * f22;
+            float f16 = fArr2[34];
+            fArr[33] = (-(f16 - fArr2[33])) * f22;
+            fArr[34] = (f16 - fArr2[33]) * f22;
+            float f17 = fArr2[39];
+            fArr[38] = (-(f17 - fArr2[38])) * f22;
+            fArr[39] = (f17 - fArr2[38]) * f22;
+            return;
+        }
+        float[] fArr3 = mPositions;
+        float[] fArr4 = mDefaultPositions;
+        fArr3[1] = fArr4[1];
+        fArr3[2] = fArr4[2];
+        fArr3[6] = fArr4[6];
+        fArr3[7] = fArr4[7];
+        fArr3[11] = fArr4[11];
+        fArr3[12] = fArr4[12];
+        fArr3[16] = fArr4[16];
+        fArr3[17] = fArr4[17];
+        fArr3[21] = fArr4[21];
+        fArr3[22] = fArr4[22];
+        fArr3[26] = fArr4[26];
+        fArr3[27] = fArr4[27];
+        fArr3[31] = fArr4[31];
+        fArr3[32] = fArr4[32];
+        fArr3[36] = fArr4[36];
+        fArr3[37] = fArr4[37];
+        fArr3[3] = fArr4[3];
+        fArr3[4] = fArr4[4];
+        fArr3[8] = fArr4[8];
+        fArr3[9] = fArr4[9];
+        fArr3[13] = fArr4[13];
+        fArr3[14] = fArr4[14];
+        fArr3[18] = fArr4[18];
+        fArr3[19] = fArr4[19];
+        fArr3[23] = fArr4[23];
+        fArr3[24] = fArr4[24];
+        fArr3[28] = fArr4[28];
+        fArr3[29] = fArr4[29];
+        fArr3[33] = fArr4[33];
+        fArr3[34] = fArr4[34];
+        fArr3[38] = fArr4[38];
+        fArr3[39] = fArr4[39];
+    }
+
+    public static float[] getMinMaxXYByZ(float f) {
+        float f2 = f <= -2.0f ? f : -2.0f;
+        float f3 = f2 >= -10.0f ? f2 : -10.0f;
+        int length = mPositions.length / 5;
+        int i = 0;
+        float f4 = 0.0f;
+        float f5 = 0.0f;
+        float f6 = 0.0f;
+        float f7 = 0.0f;
+        while (true) {
+            if (i >= length) {
+                break;
+            }
+            int i2 = i * 5;
+            if (i == length - 1) {
+                float[] fArr = mPositions;
+                f6 = fArr[i2 + 1];
+                f4 = fArr[i2 + 2];
+                f7 = fArr[i2 + 3];
+                f5 = fArr[i2 + 4];
+            } else {
+                float[] fArr2 = mPositions;
+                if (f3 > fArr2[i2 + 5]) {
+                    f6 = fArr2[i2 + 1];
+                    f4 = fArr2[i2 + 2];
+                    f7 = fArr2[i2 + 3];
+                    f5 = fArr2[i2 + 4];
+                    break;
+                }
+            }
+            i++;
+        }
+        return new float[]{f6, f4, f7, f5};
+    }
+
+    public static void initRandomPositions() {
+        mRandomPositions = null;
+        mRandomPositions = new float[80];
+        for (int i = 0; i < 8; i++) {
+            int i2 = i * 5 * 2;
+            float[] randomPositionByZindex = getRandomPositionByZindex(i);
+            float f = randomPositionByZindex[0];
+            float f2 = randomPositionByZindex[1];
+            float f3 = randomPositionByZindex[2];
+            float f4 = randomPositionByZindex[3];
+            float f5 = randomPositionByZindex[4];
+            float[] fArr = mRandomPositions;
+            fArr[i2] = f;
+            fArr[i2 + 1] = f2;
+            fArr[i2 + 2] = f3;
+            fArr[i2 + 3] = f4;
+            fArr[i2 + 4] = f5;
+            float f6 = randomPositionByZindex[5];
+            float f7 = randomPositionByZindex[6];
+            float f8 = randomPositionByZindex[7];
+            float f9 = randomPositionByZindex[8];
+            fArr[i2 + 5] = f;
+            fArr[i2 + 6] = f6;
+            fArr[i2 + 7] = f7;
+            fArr[i2 + 8] = f8;
+            fArr[i2 + 9] = f9;
+        }
+    }
+
+    public static float getZByIndex(int i) {
+        return getZs()[i];
+    }
+
+    public static int getNumberOfZs() {
+        return 8;
+    }
+
+    private static float[] getZs() {
+        float[] fArr = new float[8];
+        int length = mPositions.length / 5;
+        for (int i = 0; i < length; i++) {
+            fArr[i] = mPositions[i * 5];
+        }
+        return fArr;
+    }  private static float[] getRandomPositionByZindex(int i) {
+        char c;
+        float f;
+        float f2;
+        float f3;
+        float f4;
+        float f5;
+        float f6;
+        float f7;
+        float f8;
+        float f9 = mPositions[i * 5];
+        int random = (int) (Math.random() * 4.0d);
+        float[] minMaxXYByZ = getMinMaxXYByZ(f9);
+        float f10 = minMaxXYByZ[0];
+        float f11 = minMaxXYByZ[1];
+        float f12 = minMaxXYByZ[2];
+        float f13 = minMaxXYByZ[3];
+        if (random == 0) {
+            c = 3;
+            f = 0.0f;
+            f2 = f10 - 0.2f;
+            f3 = f13 + 0.2f;
+            f4 = 0.2f;
+        } else if (random == 1) {
+            c = 2;
+            f = f12 - 0.2f;
+            f2 = f10 - 0.2f;
+            f3 = 0.0f;
+            f4 = 0.2f;
+        } else if (random == 2) {
+            c = 1;
+            f = 0.0f;
+            f2 = 0.2f;
+            f3 = f13 + 0.2f;
+            f4 = f11 + 0.2f;
+        } else {
+            c = 0;
+            f = f12 - 0.2f;
+            f2 = 0.2f;
+            f3 = 0.0f;
+            f4 = f11 + 0.2f;
+        }
+        if (c == 0) {
+            f5 = f10 - 0.2f;
+            f6 = 0.2f;
+            f7 = 0.0f;
+            f8 = 0.2f + f13;
+        } else if (c == 1) {
+            f5 = f10 - 0.2f;
+            f6 = 0.2f;
+            f7 = f12 - 0.2f;
+            f8 = 0.0f;
+        } else if (c == 2) {
+            f5 = 0.2f;
+            f6 = f11 + 0.2f;
+            f7 = 0.0f;
+            f8 = 0.2f + f13;
+        } else {
+            f5 = 0.2f;
+            f6 = f11 + 0.2f;
+            f7 = f12 - 0.2f;
+            f8 = 0.0f;
+        }
+        return new float[]{f9, f2, f4, f, f3, f5, f6, f7, f8};
+    }
+}
+
+class Palette {
+    public static final int[] mValuesOfColor = {-1, -1237980, -891614, -551907, -3584, -7485889, -16734639, -16733795, -12847618, -16747844, -16755546, -13749870, -10080879, -7198833, -1310580};
+}
+
+class Sea extends GLBaseView {
+    private Bitmap mBackgroundImage;
+    private float mBrightness;
+    private int mBrightnessHandle;
+    private ShortBuffer mIndices;
+    private final short[] mIndicesData;
+    private int mMVPMatrixHandle;
+    private int mPositionHandle;
+    private int mProgramHandle;
+    private int mTexCoordHandle;
+    private int mTextureHandle;
+    private int mTextureId;
+    private FloatBuffer mVertices;
+    private float[] mVerticesData;
+
+    public Sea() {
+        this.mVerticesData = new float[]{-6.0f, 9.5f, -10.0f, 0.0f, 0.0f, -6.0f, -9.5f, -10.0f, 0.0f, 1.0f, 6.0f, -9.5f, -10.0f, 1.0f, 1.0f, 6.0f, 9.5f, -10.0f, 1.0f, 0.0f};
+        this.mIndicesData = new short[]{0, 1, 2, 0, 2, 3};
+        this.mBrightness = -1.0f;
+        this.mBackgroundImage = null;
+    }
+
+    public Sea(Context context) {
+        super(context);
+        this.mVerticesData = new float[]{-6.0f, 9.5f, -10.0f, 0.0f, 0.0f, -6.0f, -9.5f, -10.0f, 0.0f, 1.0f, 6.0f, -9.5f, -10.0f, 1.0f, 1.0f, 6.0f, 9.5f, -10.0f, 1.0f, 0.0f};
+        this.mIndicesData = new short[]{0, 1, 2, 0, 2, 3};
+        this.mBrightness = -1.0f;
+        this.mBackgroundImage = null;
+    }
+
+    @Override // com.reandroid.wallpaper.deepsea.GLBaseView
+    public void initByteBuffer() {
+        FloatBuffer asFloatBuffer = ByteBuffer.allocateDirect(this.mVerticesData.length * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
+        this.mVertices = asFloatBuffer;
+        asFloatBuffer.put(this.mVerticesData).position(0);
+        ShortBuffer asShortBuffer = ByteBuffer.allocateDirect(this.mIndicesData.length * 2).order(ByteOrder.nativeOrder()).asShortBuffer();
+        this.mIndices = asShortBuffer;
+        asShortBuffer.put(this.mIndicesData).position(0);
+    }
+
+    @Override // com.reandroid.wallpaper.deepsea.GLBaseView
+    public void initShader() {
+        if (!isInitShader()) {
+            int createdAndLinkedProgram = GLHelper.getCreatedAndLinkedProgram(GLHelper.getCompiledShader(35633, "uniform mat4 u_MVPMatrix;\t\t\t\t\t\t\t\nattribute vec4 a_position;\t\t\t\t\t\t\t\nattribute vec2 a_texCoord;\t\t\t\t\t\t\t\nvarying vec2 v_texCoord;\t\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\n\tgl_Position = u_MVPMatrix * a_position;\t\t\t\n\tv_texCoord = a_texCoord;\t\t\t\t\t\t\n}"), GLHelper.getCompiledShader(35632, "precision mediump float;\t\t\t\t\t\t\t\nvarying vec2 v_texCoord;\t\t\t\t\t\t\t\nuniform float u_brightness;\t\t\t\t\t\t\nuniform sampler2D s_texture;\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\n\tfloat val = u_brightness;\t\t\t\t\t\t\n \tvec4 color = vec4(val, val, val, 0.0);\t\t\t\n\tgl_FragColor = texture2D(s_texture, v_texCoord) + color; \n}\t\t\t\t\t\t\t\t\t\t\t\t\t\n"));
+            this.mProgramHandle = createdAndLinkedProgram;
+            this.mPositionHandle = GLES20.glGetAttribLocation(createdAndLinkedProgram, "a_position");
+            this.mTexCoordHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_texCoord");
+            this.mTextureHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "s_texture");
+            this.mMVPMatrixHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "u_MVPMatrix");
+            this.mBrightnessHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "u_brightness");
+            this.mTextureId = getTextureId();
+            Log.d("DeepSea", "Sea.initShader() - mTextureId = " + this.mTextureId + ", mBrightness = " + this.mBrightness);
+            super.initShader();
+        }
+    }
+
+    @Override // com.reandroid.wallpaper.deepsea.GLBaseView
+    public void setForDrawing() {
+        Log.d("DeepSea", "Sea.setForDrawing() - mTextureId = " + this.mTextureId + ", mBrightness = " + this.mBrightness);
+        GLES20.glUseProgram(this.mProgramHandle);
+        this.mVertices.position(0);
+        GLES20.glVertexAttribPointer(this.mPositionHandle, 3, 5126, false, 20, (Buffer) this.mVertices);
+        this.mVertices.position(3);
+        GLES20.glVertexAttribPointer(this.mTexCoordHandle, 2, 5126, false, 20, (Buffer) this.mVertices);
+        GLES20.glEnableVertexAttribArray(this.mPositionHandle);
+        GLES20.glEnableVertexAttribArray(this.mTexCoordHandle);
+        GLES20.glActiveTexture(33984);
+        GLES20.glBindTexture(3553, this.mTextureId);
+        GLES20.glEnable(3553);
+        GLES20.glUniform1i(this.mTextureHandle, 0);
+        GLES20.glUniform1f(this.mBrightnessHandle, this.mBrightness);
+    }
+
+    @Override // com.reandroid.wallpaper.deepsea.GLBaseView
+    public void draw() {
+        GLES20.glDrawElements(4, 6, 5123, this.mIndices);
+    }
+
+    @Override // com.reandroid.wallpaper.deepsea.GLBaseView
+    public void update(float[] fArr) {
+        GLES20.glUniformMatrix4fv(this.mMVPMatrixHandle, 1, false, fArr, 0);
+    }
+
+    protected int getTextureId() {
+        return GLHelper.getTexture(getContext(), 2131034112);
+    }
+
+    public void setBrightness(float f) {
+        this.mBrightness = f;
+        Log.d("DeepSea", "Sea.setBrightness called: " + f);
+    }
+
+    public void changeDisplay(int i, int i2) {
+        float f = (((float) i) / ((float) i2)) * 10.0f;
+        float f2 = (0.4f * f) + f;
+        float[] fArr = this.mVerticesData;
+        fArr[0] = -f2;
+        fArr[5] = -f2;
+        fArr[10] = f2;
+        fArr[15] = f2;
+        fArr[1] = 15.5f;
+        fArr[6] = -15.5f;
+        fArr[11] = -15.5f;
+        fArr[16] = 15.5f;
+    }
+
+    @Override // com.reandroid.wallpaper.deepsea.GLBaseView
+    public void remove() {
+        GLHelper.deleteTextures(this.mTextureId);
+        if (this.mBackgroundImage != null) {
+            this.mBackgroundImage = null;
+        }
+        super.remove();
+    }
+}
+
+class JellyfishWaterDrops2 extends GLBaseView {
+    private float mAddAlpha;
+    private int mAddAlphaHandle;
+    private float[] mAddColorData;
+    private int mAddColorHandle;
+    private int mAgeHandle;
+    private int mAlphaTextureHandle;
+    private int mAlphaTextureId;
+    private int mEmitterHandle;
+    private Random mGenerater;
+    private boolean mIsSlow;
+    private int mLifeHandle;
+    private int mMVPMatrixHandle;
+    private int mMoveHandle;
+    private int mNumberOfParticles;
+    private float[] mParticleVertices;
+    private int mPositionHandle;
+    private int mProgramHandle;
+    private float mScale;
+    private int mScaleHandle;
+    private int mSizeHandle;
+    private int mSpeedHandle;
+    private int mTextureHandle;
+    private int mTextureID;
+    private float mTimeCounter;
+    private int mTimesHandle;
+    private FloatBuffer mVertexBuffer;
+
+    public JellyfishWaterDrops2() {
+        this.mNumberOfParticles = 25;
+        this.mTimeCounter = 0.0f;
+        this.mParticleVertices = new float[25 * 13];
+        this.mGenerater = new Random(System.currentTimeMillis());
+        this.mAddAlpha = 0.0f;
+        this.mAddColorData = new float[]{0.0f, 0.0f, 0.0f, 0.0f};
+        this.mScale = 1.0f;
+        this.mIsSlow = false;
+    }
+
+    public JellyfishWaterDrops2(Context context) {
+        super(context);
+        this.mNumberOfParticles = 25;
+        this.mTimeCounter = 0.0f;
+        this.mParticleVertices = new float[25 * 13];
+        this.mGenerater = new Random(System.currentTimeMillis());
+        this.mAddAlpha = 0.0f;
+        this.mAddColorData = new float[]{0.0f, 0.0f, 0.0f, 0.0f};
+        this.mScale = 1.0f;
+        this.mIsSlow = false;
+    }
+
+    @Override // com.reandroid.wallpaper.deepsea.GLBaseView
+    public void initByteBuffer() {
+        this.mVertexBuffer = ByteBuffer.allocateDirect(this.mParticleVertices.length * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
+        setParticleData(0.0f, 0.0f, 0.0f);
+    }
+
+    @Override // com.reandroid.wallpaper.deepsea.GLBaseView
+    public void initShader() {
+        if (!isInitShader()) {
+            this.mProgramHandle = GLHelper.getCreatedAndLinkedProgram(GLHelper.getCompiledShader(35633, "precision mediump float;\t\t\t\t\t\t\t\t\t\nuniform mat4 u_MVPMatrix;\t\t\t\t\t\t\t\t\t\nattribute vec4 a_Position;\t\t\t\t\t\t\t\t\t\nattribute vec4 a_EmitterPosition;\t\t\t\t\t\t\t\nattribute vec4 a_move;\t\t\t\t\t\t\t\t\t\t\nuniform float a_time;\t\t\t\t\t\t\t\t\t\t\nattribute float a_Scale;\t\t\t\t\t\t\t\t\t\nattribute float a_life;\t\t\t\t\t\t\t\t\t\nattribute float a_age;\t\t\t\t\t\t\t\t\t\t\nattribute float a_size;\t\t\t\t\t\t\t\t\t\nattribute float a_angle;\t\t\t\t\t\t\t\t\t\nattribute float a_speed;\t\t\t\t\t\t\t\t\t\nattribute vec4 a_AddColor;\t\t\t\t\t\t\t\t\t\nvarying float alpha;\t\t\t\t\t\t\t\t\t\t\nvarying vec4 v_AddColor;\t\t\t\t\t\t\t\t\t\nfloat time;\t\t\t\t\t\t\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\t\t\n\t\tfloat td = a_life/a_age;\t\t\t\t\t\t\t\n\t\ttd /= 10.0;\t\t\t\t\t\t\t\t\t\t\t\n\t\tfloat df = a_time/td;\t\t\t\t\t\t\t\t\n\t\tint div = int(df);\t\t\t\t\t\t\t\t\t\n\t\tdf = float(div);\t\t\t\t\t\t\t\t\t\n\t\ttd *= df;\t\t\t\t\t\t\t\t\t\t\t\n\t\ttime = a_time - td;\t\t\t\t\t\t\t\t\t\n\tfloat tempAlpha = (time * 20.0 * a_age);\t\t\t\t\n\tif(tempAlpha >= a_life){\t\t\t\t\t\t\t\t\n\t\talpha = a_life * 2.0 - tempAlpha;\t\t\t\t\t\n\t}else{\t\t\t\t\t\t\t\t\t\t\t\t\t\n\t\talpha = tempAlpha;\t\t\t\t\t\t\t\t\t\n\t}\t\t\t\t\t\t\t\t\t\t\t\t\t\t\n\tgl_Position = a_Position;\t\t\t\t\t\t\t\t\n\tvec4 move = a_move;\t\t\t\t\t\t\t\t\t\t\n\tmove.x *= a_Scale;\t\t\t\t\t\t\t\t\t\t\n\tmove.y *= a_Scale;\t\t\t\t\t\t\t\t\t\t\n\tgl_Position += (time * move * 0.3 * 0.3);\t\t\t\t\n\tgl_Position = u_MVPMatrix * gl_Position;\t\t\t\t\n\tgl_PointSize = (a_size - gl_Position.z) * a_Scale;\t\t\n \tif(gl_PointSize < 0.0)gl_PointSize = 0.0;\t\t\t\t\n\tvec4 ePosition = u_MVPMatrix * a_EmitterPosition;\t\t\n\tfloat speed = time * 0.5 * 0.4;\t\t\t\t\t\t\t\n\tgl_Position.x += (ePosition.x - gl_Position.x) * speed; \n\tgl_Position.y += (ePosition.y - gl_Position.y) * speed; \n\tv_AddColor = a_AddColor;\t\t\t\t\t\t\t\t\n}"), GLHelper.getCompiledShader(35632, "precision mediump float;\t\t\t\t\t\t\t\t\t\nuniform sampler2D u_texture;\t\t\t\t\t\t\t\t\nuniform sampler2D s_AlphaTexture;\t\t\t\t\t\t\t\nuniform float u_AddAlpha;\t\t\t\t\t\t\t\t\t\nvarying float alpha;\t\t\t\t\t\t\t\t\t\t\nvarying vec4 v_AddColor;\t\t\t\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\t\t\n\tvec4 tex = texture2D(u_texture, gl_PointCoord);\t\t\t\n\tvec4 alphaTexture;\t\t\t\t\t\t\t\t\t\t\n\talphaTexture = texture2D(s_AlphaTexture, gl_PointCoord);\n\tgl_FragColor = tex + v_AddColor;\t\t\t\t\t\t\n\tgl_FragColor.w = (alphaTexture.r * alpha + u_AddAlpha) * 0.25;\t\t\t\n}"));
+            this.mTextureID = GLHelper.getTexture(getContext(), R.drawable.particle_mip_0);
+            this.mAlphaTextureId = GLHelper.getTexture(getContext(), R.drawable.particle_mip_0_alpha);
+            this.mMVPMatrixHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "u_MVPMatrix");
+            this.mPositionHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_Position");
+            this.mTextureHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "u_texture");
+            this.mAlphaTextureHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "s_AlphaTexture");
+            this.mMoveHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_move");
+            this.mTimesHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "a_time");
+            this.mLifeHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_life");
+            this.mAgeHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_age");
+            this.mSizeHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_size");
+            this.mSpeedHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_speed");
+            this.mEmitterHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_EmitterPosition");
+            this.mAddAlphaHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "u_AddAlpha");
+            this.mAddColorHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_AddColor");
+            this.mScaleHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_Scale");
+            super.initShader();
+        }
+    }
+
+    @Override // com.reandroid.wallpaper.deepsea.GLBaseView
+    public void setForDrawing() {
+        GLES20.glUseProgram(this.mProgramHandle);
+        GLES20.glActiveTexture(33984);
+        GLES20.glBindTexture(3553, this.mTextureID);
+        GLES20.glUniform1i(this.mTextureHandle, 0);
+        GLES20.glActiveTexture(33985);
+        GLES20.glBindTexture(3553, this.mAlphaTextureId);
+        GLES20.glUniform1i(this.mAlphaTextureHandle, 1);
+        GLES20.glEnable(3553);
+        updateTimeCounter();
+        int i = this.mAddColorHandle;
+        float[] fArr = this.mAddColorData;
+        GLES20.glVertexAttrib4f(i, fArr[0], fArr[1], fArr[2], fArr[3]);
+        GLES20.glDisableVertexAttribArray(this.mAddColorHandle);
+        GLES20.glVertexAttrib1f(this.mScaleHandle, this.mScale);
+        GLES20.glDisableVertexAttribArray(this.mScaleHandle);
+        this.mVertexBuffer.position(0);
+        GLES20.glVertexAttribPointer(this.mPositionHandle, 3, 5126, false, 52, (Buffer) this.mVertexBuffer);
+        GLES20.glEnableVertexAttribArray(this.mPositionHandle);
+        this.mVertexBuffer.position(3);
+        GLES20.glVertexAttribPointer(this.mMoveHandle, 3, 5126, false, 52, (Buffer) this.mVertexBuffer);
+        GLES20.glEnableVertexAttribArray(this.mMoveHandle);
+        this.mVertexBuffer.position(6);
+        GLES20.glVertexAttribPointer(this.mLifeHandle, 1, 5126, false, 52, (Buffer) this.mVertexBuffer);
+        GLES20.glEnableVertexAttribArray(this.mLifeHandle);
+        this.mVertexBuffer.position(7);
+        GLES20.glVertexAttribPointer(this.mAgeHandle, 1, 5126, false, 52, (Buffer) this.mVertexBuffer);
+        GLES20.glEnableVertexAttribArray(this.mAgeHandle);
+        this.mVertexBuffer.position(8);
+        GLES20.glVertexAttribPointer(this.mSizeHandle, 1, 5126, false, 52, (Buffer) this.mVertexBuffer);
+        GLES20.glEnableVertexAttribArray(this.mSizeHandle);
+        this.mVertexBuffer.position(9);
+        GLES20.glVertexAttribPointer(this.mSpeedHandle, 1, 5126, false, 52, (Buffer) this.mVertexBuffer);
+        GLES20.glEnableVertexAttribArray(this.mSpeedHandle);
+        this.mVertexBuffer.position(10);
+        GLES20.glVertexAttribPointer(this.mEmitterHandle, 3, 5126, false, 52, (Buffer) this.mVertexBuffer);
+        GLES20.glEnableVertexAttribArray(this.mEmitterHandle);
+        GLES20.glUniform1f(this.mTimesHandle, this.mTimeCounter);
+        GLES20.glUniform1f(this.mAddAlphaHandle, this.mAddAlpha);
+    }
+
+    @Override // com.reandroid.wallpaper.deepsea.GLBaseView
+    public void draw() {
+        GLES20.glDrawArrays(0, 0, this.mNumberOfParticles);
+    }
+
+    @Override // com.reandroid.wallpaper.deepsea.GLBaseView
+    public void update(float[] fArr) {
+        GLES20.glUniformMatrix4fv(this.mMVPMatrixHandle, 1, false, fArr, 0);
+    }
+
+    private void setParticleData(float f, float f2, float f3) {
+        float f4 = 0.1f / this.mNumberOfParticles;
+        float f5 = 2.5f;
+        for (int i = 0; i < this.mNumberOfParticles; i++) {
+            f5 += f4;
+            int nextFloat = (int) (this.mGenerater.nextFloat() * 360.0f);
+            float[] fArr = this.mParticleVertices;
+            fArr[(i * 13) + 0] = f;
+            fArr[(i * 13) + 1] = f2;
+            fArr[(i * 13) + 2] = f3;
+            double cos = Math.cos(Math.toRadians(nextFloat));
+            double d = f5;
+            Double.isNaN(d);
+            fArr[(i * 13) + 3] = (float) (cos * d);
+            double sin = Math.sin(Math.toRadians(nextFloat));
+            double d2 = f5;
+            Double.isNaN(d2);
+            this.mParticleVertices[(i * 13) + 4] = (float) (sin * d2);
+            this.mParticleVertices[(i * 13) + 5] = this.mGenerater.nextFloat() - 0.5f;
+            this.mParticleVertices[(i * 13) + 6] = MathHelper.getRandomFloat(0.8f, 1.0f);
+            this.mParticleVertices[(i * 13) + 7] = MathHelper.getRandomFloat(0.01f, 0.06f);
+            this.mParticleVertices[(i * 13) + 8] = MathHelper.getRandomFloat(20.0f, 47.5f);
+            this.mParticleVertices[(i * 13) + 9] = MathHelper.getRandomFloat(20.0f, 40.0f);
+            float[] fArr2 = this.mParticleVertices;
+            fArr2[(i * 13) + 10] = 0.2f;
+            fArr2[(i * 13) + 11] = -0.2f;
+            fArr2[(i * 13) + 12] = this.mGenerater.nextFloat() - 0.5f;
+        }
+        this.mVertexBuffer.put(this.mParticleVertices).position(0);
+    }
+
+    private void updateTimeCounter() {
+        if (this.mIsSlow) {
+            double d = this.mTimeCounter;
+            Double.isNaN(d);
+            this.mTimeCounter = (float) (d + 0.002d);
+            return;
+        }
+        double d2 = this.mTimeCounter;
+        Double.isNaN(d2);
+        this.mTimeCounter = (float) (d2 + 0.004d);
+    }
+
+    public void initTimeCounter() {
+        this.mTimeCounter = 0.0f;
+    }
+
+    public void setAddAlpha(float f) {
+        this.mAddAlpha = f;
+    }
+
+    public void setScale(float f) {
+        this.mScale = f;
+    }
+
+    public void setNumberOfParticles(int i) {
+        this.mNumberOfParticles = i;
+        this.mParticleVertices = null;
+        this.mParticleVertices = new float[i * 13];
+        this.mVertexBuffer = null;
+        initByteBuffer();
+    }
+
+    public void setIsSlow(boolean z) {
+        this.mIsSlow = z;
+    }
+
+    public boolean isSlow() {
+        return this.mIsSlow;
+    }
+
+    @Override // com.reandroid.wallpaper.deepsea.GLBaseView
+    public void remove() {
+        GLHelper.deleteTextures(this.mTextureID);
+        GLHelper.deleteTextures(this.mAlphaTextureId);
+        super.remove();
+    }
+}
+

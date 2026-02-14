@@ -18,5 +18,32 @@
 -->
 
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-</resources>
+    <bool name="config_enable_grass_wallpaper">true</bool>
+    <bool name="config_enable_galaxy_wallpaper">true</bool>
+    <bool name="config_enable_galaxy4_wallpaper">true</bool>
+    <bool name="config_enable_fall_wallpaper">true</bool>
+    <bool name="config_enable_nexus_wallpaper">true</bool>
+    <bool name="config_enable_polar_clock_wallpaper">true</bool>
+    <bool name="config_enable_wildworld_wallpaper">true</bool>
+    <bool name="config_enable_windmill_wallpaper">true</bool>
+    <bool name="config_enable_ocean_wallpaper">true</bool>
+    <bool name="config_enable_fireworks_wallpaper">true</bool>
+    <bool name="config_enable_phasebeam_wallpaper">true</bool>
+    <bool name="config_enable_noisefield_wallpaper">true</bool>
+    <bool name="config_enable_vis2_wallpaper">true</bool>
+    <bool name="config_enable_vis3_wallpaper">true</bool>
+    <bool name="config_enable_vis4_wallpaper">true</bool>
+    <bool name="config_enable_vis5_wallpaper">true</bool>
+    <bool name="config_enable_walkaround_wallpaper">true</bool>
+    <bool name="config_enable_magicsmoke_wallpaper">true</bool>
+    <bool name="config_enable_holospiral_wallpaper">true</bool>
+    <bool name="config_enable_bluesea_wallpaper">true</bool>
+    <bool name="config_enable_deepsea_wallpaper">true</bool>
 
+    <!-- Phase Beam defaults -->
+    <bool name="recolor_enabled">false</bool>
+    <item name="hue" format="float" type="string">0.0</item>
+    <item name="saturation" format="float" type="string">1.0</item>
+    <item name="brightness" format="float" type="string">1.0</item>
+    <bool name="scrolling_enabled">true</bool>
+</resources>
