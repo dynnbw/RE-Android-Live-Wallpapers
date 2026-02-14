@@ -14,7 +14,8 @@
     <androidx.preference.EditTextPreference android:key="openweather_api_key"
         android:title="@string/pref_openweather_api_key_title"
         android:dialogTitle="@string/pref_openweather_api_key_dialog"
-        android:summary="@string/pref_openweather_api_key_summary_unset" />
+        android:summary="@string/pref_openweather_api_key_summary_unset"
+        android:layout="@layout/preference_modern_item" />
     <Preference android:key="pref_apply_api" android:title="@string/pref_apply_api_title"
         android:layout="@layout/preference_modern_item" />
 </PreferenceScreen>

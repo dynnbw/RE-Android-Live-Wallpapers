@@ -19,10 +19,11 @@
      <com.reandroid.wallpaper.settings.PreviewPreference android:key="pref_preview"
           android:title="@string/pref_live_preview" />
      <androidx.preference.CheckBoxPreference android:key="show_seconds"
-          android:title="@string/show_seconds" android:defaultValue="true" android:persistent="true" />
+          android:title="@string/show_seconds" android:defaultValue="true" android:persistent="true"
+          android:layout="@layout/preference_modern_item" />
      <androidx.preference.CheckBoxPreference android:key="variable_line_width"
           android:title="@string/variable_line_width" android:defaultValue="true"
-          android:persistent="true" />
+          android:persistent="true" android:layout="@layout/preference_modern_item" />
      <androidx.preference.ListPreference android:key="palette" android:title="@string/palette"
           android:entries="@array/polar_clock_palette_names"
           android:entryValues="@array/polar_clock_palette_ids" android:defaultValue="gray"
