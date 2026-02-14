@@ -8,13 +8,13 @@
     android:paddingTop="6dp"
     android:paddingBottom="6dp">
 
-    <com.google.android.material.card.MaterialCardView
+    <androidx.cardview.widget.CardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:clickable="true"
         android:focusable="true"
         android:foreground="?attr/selectableItemBackground"
-        app:cardBackgroundColor="?attr/colorSurface"
+        app:cardBackgroundColor="?android:attr/colorBackground"
         app:cardCornerRadius="14dp"
         app:cardElevation="4dp"
         app:cardUseCompatPadding="true">
@@ -50,8 +50,8 @@
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
                     android:maxLines="2"
-                    android:textAppearance="?attr/textAppearanceBody1"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:textAppearance="?android:attr/textAppearanceMedium"
+                    android:textColor="?android:attr/textColorPrimary" />
 
                 <TextView
                     android:id="@android:id/summary"
@@ -60,8 +60,8 @@
                     android:layout_marginTop="4dp"
                     android:ellipsize="end"
                     android:maxLines="3"
-                    android:textAppearance="?attr/textAppearanceBody2"
-                    android:textColor="?attr/colorOnSurface"
+                    android:textAppearance="?android:attr/textAppearanceSmall"
+                    android:textColor="?android:attr/textColorSecondary"
                     android:visibility="gone" />
             </LinearLayout>
 
@@ -74,6 +74,6 @@
                 android:minHeight="24dp"
                 android:orientation="horizontal" />
         </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
+    </androidx.cardview.widget.CardView>
 
 </FrameLayout>
