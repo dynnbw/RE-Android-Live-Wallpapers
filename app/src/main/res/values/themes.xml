@@ -2,9 +2,11 @@
 <resources>
     <style name="Theme.WallpaperSettings" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="colorPrimary">@color/md_theme_primary</item>
+        <item name="colorPrimaryDark">@color/md_theme_primary</item>
         <item name="colorOnPrimary">@color/md_theme_onPrimary</item>
         <item name="colorSecondary">@color/md_theme_secondary</item>
         <item name="colorOnSecondary">@color/md_theme_onSecondary</item>
+        <item name="android:statusBarColor">@color/md_theme_primary</item>
         <item name="colorAccent">@color/md_theme_control</item>
         <item name="colorControlActivated">@color/md_theme_control</item>
         <item name="colorControlHighlight">@color/md_theme_controlHighlight</item>
