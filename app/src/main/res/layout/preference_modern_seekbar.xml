@@ -73,7 +73,7 @@
                     android:visibility="gone" />
 
                 <androidx.preference.UnPressableLinearLayout
-                    android:id="@android:id/widget_frame"
+                    android:id="@+id/seekbar_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_below="@android:id/summary"
