@@ -40,6 +40,11 @@ public class FlsorescenceGL extends GLESScene {
     }
 
     @Override
+    protected void onCreate() {
+        // 初始化顶点数据、着色器、程序、uniform等，后续可补全
+    }
+
+    @Override
     public void drawFrame(long timeMs) {
         // 更新时间
         long currentTime = System.currentTimeMillis();
