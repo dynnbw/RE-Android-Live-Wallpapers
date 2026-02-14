@@ -15,5 +15,28 @@
         <item name="colorOnSurface">@color/md_theme_onSurface</item>
         <item name="android:textColorPrimary">@color/md_theme_onSurface</item>
         <item name="android:textColorSecondary">@color/md_theme_onSurface</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.WallpaperSettings.AlertDialog</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.WallpaperSettings.AppCompatDialog</item>
+    </style>
+
+    <style name="ThemeOverlay.WallpaperSettings.AlertDialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.WallpaperSettings.Dialog</item>
+        <item name="backgroundInsetStart">24dp</item>
+        <item name="backgroundInsetEnd">24dp</item>
+        <item name="backgroundInsetTop">24dp</item>
+        <item name="backgroundInsetBottom">24dp</item>
+        <item name="android:textColorPrimary">@color/md_theme_onSurface</item>
+        <item name="android:textColorSecondary">@color/md_theme_onSurface</item>
+    </style>
+
+    <style name="ThemeOverlay.WallpaperSettings.AppCompatDialog" parent="ThemeOverlay.AppCompat.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/bg_dialog_card</item>
+        <item name="android:textColorPrimary">@color/md_theme_onSurface</item>
+        <item name="android:textColorSecondary">@color/md_theme_onSurface</item>
+    </style>
+
+    <style name="ShapeAppearanceOverlay.WallpaperSettings.Dialog" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">20dp</item>
     </style>
 </resources>
