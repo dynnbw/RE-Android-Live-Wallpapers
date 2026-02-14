@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.android.wallpaper"
+    package="com.reandroid.wallpaper"
     platformBuildVersionCode="33"
     platformBuildVersionName="13"
     android:versionCode="1"
@@ -10,7 +10,7 @@
     <uses-sdk
         android:minSdkVersion="19"
         android:targetSdkVersion="28"/>
-    <original-package android:name="com.android.wallpaper"/>
+    <original-package android:name="com.reandroid.wallpaper"/>
     <uses-feature android:name="android.software.live_wallpaper"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
@@ -38,7 +38,7 @@
         <activity
             android:theme="@style/Theme.WallpaperSettings"
             android:label="@string/settings_title"
-            android:name="com.android.wallpaper.settings.SettingsActivity"
+            android:name="com.reandroid.wallpaper.settings.SettingsActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
@@ -48,7 +48,7 @@
         <activity
             android:theme="@android:style/Theme.NoTitleBar.Fullscreen"
             android:label="Set Wallpaper"
-            android:name="com.android.wallpaper.SetWallpaperActivity"
+            android:name="com.reandroid.wallpaper.SetWallpaperActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.SET_WALLPAPER"/>
@@ -58,7 +58,7 @@
         <activity
             android:theme="@android:style/Theme.NoTitleBar"
             android:label="@string/wallpaper_grass"
-            android:name="com.android.wallpaper.grass.Grass"
+            android:name="com.reandroid.wallpaper.grass.Grass"
             android:enabled="@bool/config_enable_grass_wallpaper"
             android:exported="true">
             <intent-filter>
@@ -69,7 +69,7 @@
         <activity
             android:theme="@android:style/Theme.NoTitleBar"
             android:label="@string/wallpaper_galaxy"
-            android:name="com.android.wallpaper.galaxy.Galaxy"
+            android:name="com.reandroid.wallpaper.galaxy.Galaxy"
             android:enabled="@bool/config_enable_galaxy_wallpaper"
             android:exported="true">
             <intent-filter>
@@ -80,7 +80,7 @@
         <activity
             android:theme="@android:style/Theme.NoTitleBar"
             android:label="@string/wallpaper_fall"
-            android:name="com.android.wallpaper.fall.Fall"
+            android:name="com.reandroid.wallpaper.fall.Fall"
             android:enabled="@bool/config_enable_fall_wallpaper"
             android:exported="true">
             <intent-filter>
@@ -90,7 +90,7 @@
         </activity>
         <service
             android:label="@string/wallpaper_nexus"
-            android:name="com.android.wallpaper.nexus.NexusWallpaper"
+            android:name="com.reandroid.wallpaper.nexus.NexusWallpaper"
             android:permission="android.permission.BIND_WALLPAPER"
             android:enabled="@bool/config_enable_nexus_wallpaper"
             android:exported="true">
@@ -103,7 +103,7 @@
         </service>
         <service
             android:label="@string/wallpaper_grass"
-            android:name="com.android.wallpaper.grass.GrassWallpaper"
+            android:name="com.reandroid.wallpaper.grass.GrassWallpaper"
             android:permission="android.permission.BIND_WALLPAPER"
             android:enabled="@bool/config_enable_grass_wallpaper"
             android:exported="true">
@@ -116,7 +116,7 @@
         </service>
         <service
             android:label="@string/wallpaper_galaxy"
-            android:name="com.android.wallpaper.galaxy.GalaxyWallpaper"
+            android:name="com.reandroid.wallpaper.galaxy.GalaxyWallpaper"
             android:permission="android.permission.BIND_WALLPAPER"
             android:enabled="@bool/config_enable_galaxy_wallpaper"
             android:exported="true">
@@ -129,7 +129,7 @@
         </service>
         <service
             android:label="@string/wallpaper_fall"
-            android:name="com.android.wallpaper.fall.FallWallpaper"
+            android:name="com.reandroid.wallpaper.fall.FallWallpaper"
             android:permission="android.permission.BIND_WALLPAPER"
             android:enabled="@bool/config_enable_fall_wallpaper"
             android:exported="true">
@@ -142,7 +142,7 @@
         </service>
         <service
             android:label="@string/wallpaper_wildworld"
-            android:name="com.android.wallpaper.wildworld.WildWorldWallpaper"
+            android:name="com.reandroid.wallpaper.wildworld.WildWorldWallpaper"
             android:permission="android.permission.BIND_WALLPAPER"
             android:enabled="@bool/config_enable_wildworld_wallpaper"
             android:exported="true">
@@ -155,7 +155,7 @@
         </service>
         <service
             android:label="@string/wallpaper_fireworks"
-            android:name="com.android.wallpaper.fireworks.FireworksWallpaper"
+            android:name="com.reandroid.wallpaper.fireworks.FireworksWallpaper"
             android:permission="android.permission.BIND_WALLPAPER"
             android:enabled="@bool/config_enable_fireworks_wallpaper"
             android:exported="true">
@@ -169,12 +169,12 @@
         <activity
             android:theme="@android:style/Theme"
             android:label="@string/clock_settings"
-            android:name="com.android.wallpaper.polarclock.PolarClockSettings"
+            android:name="com.reandroid.wallpaper.polarclock.PolarClockSettings"
             android:enabled="@bool/config_enable_polar_clock_wallpaper"
             android:exported="true"/>
         <service
             android:label="@string/wallpaper_clock"
-            android:name="com.android.wallpaper.polarclock.PolarClockWallpaper"
+            android:name="com.reandroid.wallpaper.polarclock.PolarClockWallpaper"
             android:permission="android.permission.BIND_WALLPAPER"
             android:enabled="@bool/config_enable_polar_clock_wallpaper"
             android:exported="true">

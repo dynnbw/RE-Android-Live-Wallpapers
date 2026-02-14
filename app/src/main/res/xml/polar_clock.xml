@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <wallpaper xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/wallpaper_clock_desc"
-    android:settingsActivity="com.android.wallpaper.polarclock.PolarClockSettings"
+    android:settingsActivity="com.reandroid.wallpaper.polarclock.PolarClockSettings"
     android:thumbnail="@drawable/polarclock_thumb"
     android:author="@string/wallpaper_clock_author"/>
