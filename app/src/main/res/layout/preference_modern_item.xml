@@ -72,6 +72,7 @@
                 android:minHeight="24dp"
                 android:orientation="horizontal" />
         </LinearLayout>
+
     </androidx.cardview.widget.CardView>
 
 </FrameLayout>
