@@ -4212,7 +4212,7 @@ class Sea extends GLBaseView {
     }
 
     public void changeDisplay(int i, int i2) {
-        float f = (i / i2) * 10.0f;
+        float f = (((float) i) / ((float) i2)) * 10.0f;
         float f2 = (0.4f * f) + f;
         float[] fArr = this.mVerticesData;
         fArr[0] = -f2;
