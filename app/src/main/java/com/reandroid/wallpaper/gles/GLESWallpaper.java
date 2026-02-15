@@ -1,102 +1,106 @@
 package com.reandroid.wallpaper.gles;
 
-import android.content.Context;
+import android.service.wallpaper.WallpaperService;
+import android.view.SurfaceHolder;
+import android.os.Bundle;
+import android.os.Process;
+import android.os.SystemClock;
+import android.view.Surface;
 import android.content.res.Resources;
-import android.graphics.Rect;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.util.Log;
 import android.opengl.EGL14;
 import android.opengl.EGLConfig;
 import android.opengl.EGLContext;
 import android.opengl.EGLDisplay;
 import android.opengl.EGLSurface;
-import android.os.Bundle;
-import android.service.wallpaper.WallpaperService;
-import android.util.Log;
-import android.view.Surface;
-import android.view.SurfaceHolder;
+import android.opengl.GLES20;
 
-/* loaded from: classes.dex */
 public abstract class GLESWallpaper extends WallpaperService {
+    private static final String TAG = "GLESWallpaper";
+    private static final boolean DEBUG = Log.isLoggable(TAG, Log.DEBUG);
     private static Context sAppContext;
-
-    protected abstract GLESScene createScene(int i, int i2);
 
     public static Context getAppContext() {
         return sAppContext;
     }
 
-    @Override // android.service.wallpaper.WallpaperService
-    public WallpaperService.Engine onCreateEngine() {
+    @Override
+    public Engine onCreateEngine() {
         if (sAppContext == null) {
             sAppContext = getApplicationContext();
         }
-        System.out.println("===== onCreateEngine called =====");
-        Log.d("GLESWallpaper", "===== onCreateEngine called =====");
+        logD("onCreateEngine");
         try {
             GLESEngine engine = new GLESEngine();
-            System.out.println("Engine created successfully");
-            Log.d("GLESWallpaper", "Engine created successfully");
+            logD("Engine created");
             return engine;
         } catch (Exception e) {
-            System.out.println("ERROR in onCreateEngine: " + e.getMessage());
-            Log.e("GLESWallpaper", "ERROR in onCreateEngine: " + e.getMessage(), e);
+            Log.e(TAG, "onCreateEngine失败", e);
             throw e;
         }
     }
 
-    private class GLESEngine extends WallpaperService.Engine implements Runnable {
-        private SurfaceHolder mHolder;
-        private boolean mRunning;
-        private GLESScene mScene;
-        private Thread mThread;
-        private boolean mVisible;
+    protected abstract GLESScene createScene(int width, int height);
 
-        private GLESEngine() {
-            super();
-            this.mRunning = false;
-            this.mVisible = false;
+    /**
+     * 获取目标帧数（从SharedPreferences）
+     */
+    private int getTargetFrameRate() {
+        try {
+            SharedPreferences prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this);
+            String value = prefs.getString("global_frame_rate", "60");
+            int fps = Integer.parseInt(value);
+            return Math.max(1, fps);
+        } catch (Exception e) {
+            Log.w("GLESWallpaper", "Failed to get frame rate setting, using default 60 FPS");
+            return 60;
         }
+    }
 
-        @Override // android.service.wallpaper.WallpaperService.Engine
+    private class GLESEngine extends Engine implements Runnable {
+        private Thread mThread;
+        private volatile boolean mRunning = false;
+        private boolean mVisible = false;
+        private GLESScene mScene;
+        private SurfaceHolder mHolder;
+        private final Object mSceneLock = new Object();
+        private long mLastResizeTimeMs = 0L;
+        private int mLastWidth = -1;
+        private int mLastHeight = -1;
+
+        @Override
         public void onCreate(SurfaceHolder surfaceHolder) {
             super.onCreate(surfaceHolder);
-            try {
-                throw new Exception("DEBUG: onCreate was called!");
-            } catch (Exception e) {
-                Log.e("GLESWallpaper", "Stack trace", e);
-                setTouchEventsEnabled(true);
-                surfaceHolder.setSizeFromLayout();
-            }
+            setTouchEventsEnabled(true);
+            surfaceHolder.setSizeFromLayout();
         }
 
-        @Override // android.service.wallpaper.WallpaperService.Engine
+        @Override
         public void onDestroy() {
             super.onDestroy();
             stopRenderer();
         }
 
         private void stopRenderer() {
-            this.mRunning = false;
-            Thread thread = this.mThread;
-            if (thread != null) {
-                try {
-                    thread.join(2000L);
-                } catch (InterruptedException e) {
-                }
-                this.mThread = null;
+            mRunning = false;
+            if (mThread != null) {
+                try { mThread.join(2000); } catch (InterruptedException ignored) {}
+                mThread = null;
             }
-            GLESScene gLESScene = this.mScene;
-            if (gLESScene != null) {
-                gLESScene.stop();
-                this.mScene = null;
+            synchronized (mSceneLock) {
+                if (mScene != null) {
+                    mScene.stop();
+                }
             }
         }
 
-        @Override // android.service.wallpaper.WallpaperService.Engine
+        @Override
         public void onVisibilityChanged(boolean visible) {
             super.onVisibilityChanged(visible);
-            System.out.println("===== onVisibilityChanged: " + visible);
-            Log.d("GLESWallpaper", "===== onVisibilityChanged: " + visible + ", mScene=" + (this.mScene != null) + ", mThread=" + (this.mThread != null));
-            this.mVisible = visible;
+            logD("onVisibilityChanged: " + visible);
+            mVisible = visible;
             if (visible) {
                 startRenderer();
             } else {
@@ -104,207 +108,223 @@ public abstract class GLESWallpaper extends WallpaperService {
             }
         }
 
-        @Override // android.service.wallpaper.WallpaperService.Engine
+        @Override
         public void onSurfaceCreated(SurfaceHolder holder) {
             super.onSurfaceCreated(holder);
-            System.out.println("===== onSurfaceCreated called =====");
-            Log.d("GLESWallpaper", "===== onSurfaceCreated called =====");
-            this.mHolder = holder;
-            Log.d("GLESWallpaper", "mHolder set, trying to get surface frame...");
-            Rect frame = holder.getSurfaceFrame();
-            if (frame == null || frame.width() <= 0 || frame.height() <= 0) {
-                Log.d("GLESWallpaper", "Surface frame not available yet, waiting for onSurfaceChanged");
-                return;
+            mHolder = holder;
+            logD("onSurfaceCreated: holder准备完成");
+            
+            // Try to get size from surface frame
+            android.graphics.Rect frame = holder.getSurfaceFrame();
+            if (frame != null && (frame.width() > 0 && frame.height() > 0)) {
+                int width = frame.width();
+                int height = frame.height();
+                logD("surface frame: " + width + "x" + height);
+                
+                // Create scene immediately if we have size
+                synchronized (mSceneLock) {
+                    if (mScene == null) {
+                        mScene = createScene(width, height);
+                        Resources res = getApplicationContext() != null ? getApplicationContext().getResources() : getResources();
+                        mScene.init(holder.getSurface(), res, isPreview());
+                        mScene.setResources(res);
+                    }
+                }
+            } else {
+                logD("surface frame不可用，等待onSurfaceChanged");
             }
-            int width = frame.width();
-            int height = frame.height();
-            Log.d("GLESWallpaper", "Got surface frame: " + width + "x" + height);
-            if (this.mScene == null) {
-                Log.d("GLESWallpaper", "Creating scene from onSurfaceCreated");
-                this.mScene = GLESWallpaper.this.createScene(width, height);
-                Resources res = GLESWallpaper.this.getApplicationContext() != null ? GLESWallpaper.this.getApplicationContext().getResources() : GLESWallpaper.this.getResources();
-                this.mScene.init(holder.getSurface(), res, isPreview());
-                this.mScene.setResources(res);
-                Log.d("GLESWallpaper", "Scene created from onSurfaceCreated");
+
+            if (mVisible) {
+                startRenderer();
             }
         }
 
-        @Override // android.service.wallpaper.WallpaperService.Engine
+        @Override
         public void onSurfaceDestroyed(SurfaceHolder holder) {
             super.onSurfaceDestroyed(holder);
-            System.out.println("===== onSurfaceDestroyed called =====");
-            Log.d("GLESWallpaper", "===== onSurfaceDestroyed called =====");
+            logD("onSurfaceDestroyed");
+            mHolder = null;
             stopRenderer();
         }
 
-        @Override // android.service.wallpaper.WallpaperService.Engine
+        @Override
         public void onSurfaceChanged(SurfaceHolder holder, int format, int width, int height) {
             super.onSurfaceChanged(holder, format, width, height);
-            System.out.println("===== onSurfaceChanged: " + width + "x" + height);
-            Log.d("GLESWallpaper", "===== onSurfaceChanged: width=" + width + " height=" + height + " mScene=" + (this.mScene != null));
-            if (this.mScene == null) {
-                Log.d("GLESWallpaper", "Creating new scene...");
-                this.mScene = GLESWallpaper.this.createScene(width, height);
-                Resources res = GLESWallpaper.this.getApplicationContext() != null ? GLESWallpaper.this.getApplicationContext().getResources() : GLESWallpaper.this.getResources();
-                Log.d("GLESWallpaper", "onSurfaceChanged: getResources()=" + (GLESWallpaper.this.getResources() != null) + ", appRes=" + (GLESWallpaper.this.getApplicationContext() != null) + ", isPreview=" + isPreview());
-                this.mScene.init(holder.getSurface(), res, isPreview());
-                this.mScene.setResources(res);
-                Log.d("GLESWallpaper", "Scene initialized: resources=" + (this.mScene.getResources() != null) + " Starting renderer...");
+            mHolder = holder;
+            long now = SystemClock.uptimeMillis();
+            if (width == mLastWidth && height == mLastHeight && (now - mLastResizeTimeMs) < 100) {
+                return; // 简单防抖，避免频繁resize触发重建
+            }
+            mLastResizeTimeMs = now;
+            mLastWidth = width;
+            mLastHeight = height;
+
+            synchronized (mSceneLock) {
+                if (mScene == null) {
+                    mScene = createScene(width, height);
+                    // 优先使用Application资源，避免早期生命周期空指针
+                    Resources res = getApplicationContext() != null ? getApplicationContext().getResources() : getResources();
+                    mScene.init(holder.getSurface(), res, isPreview());
+                    mScene.setResources(res);
+                } else {
+                    mScene.resize(width, height);
+                }
+            }
+
+            if (mVisible) {
                 startRenderer();
-                Log.d("GLESWallpaper", "Renderer started");
-                return;
-            }
-            Log.d("GLESWallpaper", "Resizing existing scene...");
-            this.mScene.resize(width, height);
-        }
-
-        @Override // android.service.wallpaper.WallpaperService.Engine
-        public void onOffsetsChanged(float xOffset, float yOffset, float xStep, float yStep, int xPixels, int yPixels) {
-            GLESScene gLESScene = this.mScene;
-            if (gLESScene != null) {
-                gLESScene.setOffset(xOffset, yOffset, xPixels, yPixels);
             }
         }
 
-        @Override // android.service.wallpaper.WallpaperService.Engine
-        public Bundle onCommand(String action, int x, int y, int z, Bundle extras, boolean resultRequested) {
-            GLESScene gLESScene = this.mScene;
-            if (gLESScene != null) {
-                gLESScene.onCommand(action, x, y, z);
-                return null;
+        @Override
+        public void onOffsetsChanged(float xOffset, float yOffset,
+                float xStep, float yStep, int xPixels, int yPixels) {
+            synchronized (mSceneLock) {
+                if (mScene != null) mScene.setOffset(xOffset, yOffset, xPixels, yPixels);
+            }
+        }
+
+        @Override
+        public Bundle onCommand(String action, int x, int y, int z,
+                Bundle extras, boolean resultRequested) {
+            synchronized (mSceneLock) {
+                if (mScene != null) {
+                    mScene.onCommand(action, x, y, z);
+                }
             }
             return null;
         }
 
         private void startRenderer() {
-            if (this.mThread != null) {
+            if (mThread != null) return;
+
+            if (!mVisible) {
+                logD("startRenderer: 不可见，跳过");
                 return;
             }
-            this.mRunning = true;
-            Thread thread = new Thread(this, "GLESWallpaperThread");
-            this.mThread = thread;
-            thread.start();
+
+            Surface surface = mHolder == null ? null : mHolder.getSurface();
+            if (surface == null || !surface.isValid()) {
+                logD("startRenderer: Surface未就绪，等待后续回调");
+                return;
+            }
+
+            mRunning = true;
+            mThread = new Thread(this, "GLESWallpaperThread");
+            mThread.start();
         }
 
-        @Override // java.lang.Runnable
+        @Override
         public void run() {
-            EGLSurface eglSurface;
-            Log.d("GLESWallpaper", "===== GL THREAD STARTED =====");
-            Log.d("GLESWallpaper", "mScene=" + (this.mScene != null) + ", mRunning=" + this.mRunning + ", mVisible=" + this.mVisible);
-            EGLDisplay display = EGL14.eglGetDisplay(0);
-            Log.d("GLESWallpaper", "EGL display obtained: " + (display != EGL14.EGL_NO_DISPLAY));
+            Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
+            logD("GL线程启动");
+
+            
+            EGLDisplay display = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY);
+            
             int[] version = new int[2];
             EGL14.eglInitialize(display, version, 0, version, 1);
-            Log.d("GLESWallpaper", "EGL initialized: version=" + version[0] + "." + version[1]);
-            int[] attribList = {12324, 8, 12323, 8, 12322, 8, 12352, 4, 12344};
+
+            int[] attribList = {
+                    EGL14.EGL_RED_SIZE, 8,
+                    EGL14.EGL_GREEN_SIZE, 8,
+                    EGL14.EGL_BLUE_SIZE, 8,
+                    EGL14.EGL_RENDERABLE_TYPE, EGL14.EGL_OPENGL_ES2_BIT,
+                    EGL14.EGL_NONE
+            };
             EGLConfig[] configs = new EGLConfig[1];
             int[] numConfig = new int[1];
             EGL14.eglChooseConfig(display, attribList, 0, configs, 0, 1, numConfig, 0);
-            Log.d("GLESWallpaper", "EGL config chosen: numConfigs=" + numConfig[0]);
             EGLConfig config = configs[0];
-            int[] attrib_list = {12440, 2, 12344};
+
+            int[] attrib_list = {EGL14.EGL_CONTEXT_CLIENT_VERSION, 2, EGL14.EGL_NONE};
             EGLContext context = EGL14.eglCreateContext(display, config, EGL14.EGL_NO_CONTEXT, attrib_list, 0);
-            Log.d("GLESWallpaper", "EGL context created: " + (context != EGL14.EGL_NO_CONTEXT));
-            SurfaceHolder surfaceHolder = this.mHolder;
-            Surface surface = surfaceHolder == null ? null : surfaceHolder.getSurface();
-            Log.d("GLESWallpaper", "Surface: holder=" + (this.mHolder != null) + ", surface=" + (surface != null) + ", isValid=" + (surface != null ? surface.isValid() : false));
-            EGLSurface eglSurface2 = EGL14.EGL_NO_SURFACE;
+
+            Surface surface = mHolder == null ? null : mHolder.getSurface();
+            
+            EGLSurface eglSurface = EGL14.EGL_NO_SURFACE;
             if (surface != null && surface.isValid()) {
-                int[] surfaceAttribs = {12344};
-                EGLSurface eglSurface3 = EGL14.eglCreateWindowSurface(display, config, surface, surfaceAttribs, 0);
-                eglSurface = eglSurface3;
-            } else {
-                eglSurface = eglSurface2;
+                int[] surfaceAttribs = {EGL14.EGL_NONE};
+                eglSurface = EGL14.eglCreateWindowSurface(display, config, surface, surfaceAttribs, 0);
             }
-            Log.d("GLESWallpaper", "EGL surface created: " + ((eglSurface == null || eglSurface == EGL14.EGL_NO_SURFACE) ? false : true));
+
             if (eglSurface == null || eglSurface == EGL14.EGL_NO_SURFACE) {
-                Log.e("GLESWallpaper", "ERROR: eglSurface invalid, stopping");
-                this.mRunning = false;
+                Log.e(TAG, "eglSurface无效，停止渲染");
+                mRunning = false;
             }
-            if (this.mRunning) {
+
+            if (mRunning) {
                 EGL14.eglMakeCurrent(display, eglSurface, eglSurface, context);
-                Log.d("GLESWallpaper", "EGL made current");
             }
-            GLESScene gLESScene = this.mScene;
-            if (gLESScene == null && this.mHolder != null) {
-                Log.d("GLESWallpaper", "Scene is null in GL thread, creating now as fallback");
-                Log.d("GLESWallpaper", "mHolder != null: " + (this.mHolder != null) + ", holder=" + this.mHolder);
-                Rect frame = this.mHolder.getSurfaceFrame();
-                Log.d("GLESWallpaper", "Got surface frame: frame=" + frame + ", frame!=null:" + (frame != null) + (frame != null ? " width=" + frame.width() + " height=" + frame.height() : ""));
-                if (frame != null && frame.width() > 0 && frame.height() > 0) {
-                    int width = frame.width();
-                    int height = frame.height();
-                    Log.d("GLESWallpaper", "Got surface frame from GL thread: " + width + "x" + height);
-                    this.mScene = GLESWallpaper.this.createScene(width, height);
-                    Log.d("GLESWallpaper", "Scene created: " + this.mScene.getClass().getName());
-                    Resources res = GLESWallpaper.this.getApplicationContext() != null ? GLESWallpaper.this.getApplicationContext().getResources() : GLESWallpaper.this.getResources();
-                    this.mScene.init(surface, res, isPreview());
-                    this.mScene.setResources(res);
-                    Log.d("GLESWallpaper", "Scene created and initialized from GL thread");
-                } else {
-                    Log.w("GLESWallpaper", "Cannot create scene: surface frame unavailable or invalid, frame=" + frame);
-                }
-            } else {
-                if (gLESScene != null) {
-                    Log.d("GLESWallpaper", "Scene already exists in GL thread, mScene=" + this.mScene.getClass().getSimpleName());
-                }
-                if (this.mHolder == null) {
-                    Log.w("GLESWallpaper", "WARNING: mHolder is null in GL thread!");
+
+            // **CRITICAL BUGFIX**: If mScene is still null, create it now in the GL thread
+            // This can happen if onSurfaceChanged() was never called by the system
+            // OR if the scene was destroyed and we're restarting the renderer
+            synchronized (mSceneLock) {
+                if (mScene == null && mHolder != null) {
+                    android.graphics.Rect frame = mHolder.getSurfaceFrame();
+                    if (frame != null && (frame.width() > 0 && frame.height() > 0)) {
+                        int width = frame.width();
+                        int height = frame.height();
+                        mScene = createScene(width, height);
+                        Resources res = getApplicationContext() != null ? getApplicationContext().getResources() : getResources();
+                        mScene.init(surface, res, isPreview());
+                        mScene.setResources(res);
+                    }
                 }
             }
-            Log.d("GLESWallpaper", "About to call mScene.start(), mScene=" + (this.mScene != null));
-            GLESScene gLESScene2 = this.mScene;
-            if (gLESScene2 != null) {
-                gLESScene2.start();
+
+            GLESScene sceneRef;
+            synchronized (mSceneLock) {
+                sceneRef = mScene;
             }
-            Log.d("GLESWallpaper", "mScene.start() completed");
+            if (sceneRef != null) sceneRef.start();
+
+            // 获取全局帧数设置
+            int targetFps = getTargetFrameRate();
+            long targetFrameTimeMs = 1000 / targetFps;
+            logD("目标FPS: " + targetFps);
+
             long lastTime = System.currentTimeMillis();
             int frameCount = 0;
-            while (true) {
-                if (!this.mRunning) {
-                    break;
-                }
-                long lastTime2 = lastTime;
+            while (mRunning) {
                 long now = System.currentTimeMillis();
-                GLESScene gLESScene3 = this.mScene;
-                if (gLESScene3 != null) {
-                    gLESScene3.drawFrame(now);
+                synchronized (mSceneLock) {
+                    if (mScene != null) mScene.drawFrame(now);
                 }
                 if (!EGL14.eglSwapBuffers(display, eglSurface)) {
                     int error = EGL14.eglGetError();
-                    Log.e("GLESWallpaper", "eglSwapBuffers failed, error=0x" + Integer.toHexString(error));
-                    Log.e("GLESWallpaper", "eglSwapBuffers failed, stopping renderer");
-                    this.mRunning = false;
+                    Log.e(TAG, "eglSwapBuffers失败: 0x" + Integer.toHexString(error));
+                    mRunning = false;
                     break;
                 }
-                EGLConfig config2 = config;
-                int frameCount2 = frameCount + 1;
-                if (frameCount2 % 60 == 0) {
-                    Log.d("GLESWallpaper", "Frame count: " + frameCount2);
-                }
+                frameCount++;
+                // 根据目标帧数计算休眠时间
                 long frameTime = System.currentTimeMillis() - now;
-                int[] attribList2 = attribList;
-                long sleep = Math.max(10L, 33 - frameTime);
-                try {
-                    Thread.sleep(sleep);
-                } catch (InterruptedException e) {
-                }
-                frameCount = frameCount2;
-                attribList = attribList2;
-                config = config2;
-                lastTime = lastTime2;
+                long sleep = Math.max(1, targetFrameTimeMs - frameTime);
+                try { Thread.sleep(sleep); } catch (InterruptedException ignored) {}
             }
-            Log.d("GLESWallpaper", "===== GL THREAD EXIT LOOP: mRunning=" + this.mRunning + ", mVisible=" + this.mVisible);
-            GLESScene gLESScene4 = this.mScene;
-            if (gLESScene4 != null) {
-                gLESScene4.stop();
+
+            GLESScene sceneToRelease;
+            synchronized (mSceneLock) {
+                sceneToRelease = mScene;
+                mScene = null;
+            }
+            if (sceneToRelease != null) {
+                sceneToRelease.stop();
+                sceneToRelease.release();
             }
             EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT);
             EGL14.eglDestroySurface(display, eglSurface);
             EGL14.eglDestroyContext(display, context);
             EGL14.eglTerminate(display);
-            Log.d("GLESWallpaper", "===== GL THREAD STOPPED =====");
-            this.mThread = null;
+            mThread = null;
+        }
+    }
+
+    private static void logD(String msg) {
+        if (DEBUG) {
+            Log.d(TAG, msg);
         }
     }
 }
