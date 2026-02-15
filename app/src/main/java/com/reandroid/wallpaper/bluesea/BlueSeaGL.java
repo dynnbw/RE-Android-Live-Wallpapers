@@ -67,10 +67,8 @@ public class BlueSeaGL extends GLESScene {
     };
 
     private static final int PARTICLE_COUNT = 40;
-    private static final long JELLY_TURN_INTERVAL_MIN_MS = 700L;
-    private static final long JELLY_TURN_INTERVAL_MAX_MS = 1800L;
-    private static final float JELLY_SPEED_MIN = 18.0f;
-    private static final float JELLY_SPEED_MAX = 46.0f;
+    private static final long JELLY_MOVE_DURATION_MIN_MS = 420L;
+    private static final long JELLY_MOVE_DURATION_MAX_MS = 900L;
 
     private final Random mRandom = new Random();
 
@@ -97,6 +95,9 @@ public class BlueSeaGL extends GLESScene {
     private float mScale = 1.0f;
 
     private long mLastTimeMs;
+    private long mNextJellyUpdateMs;
+    private int mJellyIndex;
+
     private Texture mBackground;
     private Texture mParticle;
 
@@ -144,11 +145,12 @@ public class BlueSeaGL extends GLESScene {
         }
         if (mLastTimeMs == 0L) {
             mLastTimeMs = timeMs;
+            mNextJellyUpdateMs = timeMs + 150L;
         }
         float dt = (timeMs - mLastTimeMs) * 0.001f;
         mLastTimeMs = timeMs;
 
-        updateJellies(timeMs, dt);
+        updateJellies(timeMs);
         updateParticles(dt);
 
         GLES20.glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
@@ -230,11 +232,14 @@ public class BlueSeaGL extends GLESScene {
             jelly.config = config;
             jelly.x = JELLY_X[i] * mScaleX;
             jelly.y = JELLY_Y[i] * mScaleY;
+            jelly.startX = jelly.x;
+            jelly.startY = jelly.y;
+            jelly.targetX = jelly.x;
+            jelly.targetY = jelly.y;
             jelly.pane = JELLY_PANE_OFFSET[i];
             jelly.swimPhase = mRandom.nextFloat();
             jelly.driftPhaseX = mRandom.nextFloat();
             jelly.driftPhaseY = mRandom.nextFloat();
-            resetJellyVelocity(jelly, 0L);
             mJellies[i] = jelly;
         }
 
@@ -267,47 +272,52 @@ public class BlueSeaGL extends GLESScene {
         mGlReady = true;
     }
 
-    private void updateJellies(long timeMs, float dt) {
+    private void updateJellies(long timeMs) {
         if (mJellies == null) {
             return;
         }
 
         for (JellyState jelly : mJellies) {
-            if (timeMs >= jelly.nextTurnMs) {
-                resetJellyVelocity(jelly, timeMs);
-                jelly.glowStartMs = timeMs;
-            }
-
-            jelly.x += jelly.vx * dt;
-            jelly.y += jelly.vy * dt;
-
-            if (jelly.x < 0.0f) {
-                jelly.x = 0.0f;
-                jelly.vx = Math.abs(jelly.vx);
-            } else if (jelly.x > mWidth) {
-                jelly.x = mWidth;
-                jelly.vx = -Math.abs(jelly.vx);
-            }
-
-            if (jelly.y < 0.0f) {
-                jelly.y = 0.0f;
-                jelly.vy = Math.abs(jelly.vy);
-            } else if (jelly.y > mHeight) {
-                jelly.y = mHeight;
-                jelly.vy = -Math.abs(jelly.vy);
+            if (jelly.moveEndMs > jelly.moveStartMs) {
+                float t = (timeMs - jelly.moveStartMs) / (float) (jelly.moveEndMs - jelly.moveStartMs);
+                t = clamp01(t);
+                float smooth = t * t * (3.0f - 2.0f * t);
+                jelly.x = lerp(jelly.startX, jelly.targetX, smooth);
+                jelly.y = lerp(jelly.startY, jelly.targetY, smooth);
             }
         }
-    }
 
-    private void resetJellyVelocity(JellyState jelly, long timeMs) {
-        float angle = mRandom.nextFloat() * (float) (Math.PI * 2.0);
-        float speed = (JELLY_SPEED_MIN + mRandom.nextFloat() * (JELLY_SPEED_MAX - JELLY_SPEED_MIN)) * mScale;
-        jelly.vx = (float) Math.cos(angle) * speed;
-        jelly.vy = (float) Math.sin(angle) * speed;
+        if (timeMs < mNextJellyUpdateMs) {
+            return;
+        }
 
-        long interval = JELLY_TURN_INTERVAL_MIN_MS
-            + mRandom.nextInt((int) (JELLY_TURN_INTERVAL_MAX_MS - JELLY_TURN_INTERVAL_MIN_MS + 1L));
-        jelly.nextTurnMs = timeMs + interval;
+        JellyState jelly = mJellies[mJellyIndex];
+        float moveX = (mRandom.nextFloat() * 100.0f) - 50.0f;
+        float moveY = (mRandom.nextFloat() * 100.0f) - 50.0f;
+
+        float nextX = jelly.x + moveX * mScaleX;
+        float nextY = jelly.y + moveY * mScaleY;
+        if (nextX < 0 || nextX > mWidth) {
+            moveX = -moveX;
+        }
+        if (nextY < 0 || nextY > mHeight) {
+            moveY = -moveY;
+        }
+
+        jelly.startX = jelly.x;
+        jelly.startY = jelly.y;
+        jelly.targetX = jelly.x + moveX * mScaleX;
+        jelly.targetY = jelly.y + moveY * mScaleY;
+        jelly.moveStartMs = timeMs;
+        jelly.moveEndMs = timeMs + JELLY_MOVE_DURATION_MIN_MS
+            + mRandom.nextInt((int) (JELLY_MOVE_DURATION_MAX_MS - JELLY_MOVE_DURATION_MIN_MS + 1L));
+        jelly.glowStartMs = timeMs;
+
+        mJellyIndex++;
+        if (mJellyIndex >= JELLY_COUNT) {
+            mJellyIndex = 0;
+        }
+        mNextJellyUpdateMs = timeMs + 100L + mRandom.nextInt(100);
     }
 
     private void updateParticles(float dt) {
@@ -552,6 +562,20 @@ public class BlueSeaGL extends GLESScene {
         return particle;
     }
 
+    private float clamp01(float value) {
+        if (value < 0.0f) {
+            return 0.0f;
+        }
+        if (value > 1.0f) {
+            return 1.0f;
+        }
+        return value;
+    }
+
+    private float lerp(float start, float end, float t) {
+        return start + (end - start) * t;
+    }
+
     private static class JellyConfig {
         final int imageResId;
         final int glowResId;
@@ -577,13 +601,16 @@ public class BlueSeaGL extends GLESScene {
         Texture glow;
         float x;
         float y;
-        float vx;
-        float vy;
+        float startX;
+        float startY;
+        float targetX;
+        float targetY;
         int pane;
         float swimPhase;
         float driftPhaseX;
         float driftPhaseY;
-        long nextTurnMs;
+        long moveStartMs;
+        long moveEndMs;
         long glowStartMs;
     }
 
