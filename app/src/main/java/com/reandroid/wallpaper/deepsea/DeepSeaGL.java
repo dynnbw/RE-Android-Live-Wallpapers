@@ -1699,14 +1699,13 @@ class GLHelper {
         int[] iArr = new int[1];
         int resolvedId = resolveResourceId(i);
         Log.d("DeepSea", "getTexture called with ID: " + i + " -> " + resolvedId);
-        InputStream openRawResource = null;
         try {
-            openRawResource = context.getResources().openRawResource(resolvedId);
-            bitmap = BitmapFactory.decodeStream(openRawResource);
+            // 使用 BitmapFactory.decodeResource 来加载 drawable 目录中的资源
+            bitmap = BitmapFactory.decodeResource(context.getResources(), resolvedId);
             if (bitmap != null) {
                 Log.d("DeepSea", "Bitmap decoded successfully: " + bitmap.getWidth() + "x" + bitmap.getHeight());
             } else {
-                Log.e("DeepSea", "BitmapFactory.decodeStream returned null");
+                Log.e("DeepSea", "BitmapFactory.decodeResource returned null for resource ID: " + resolvedId);
             }
             GLES20.glGenTextures(1, iArr, 0);
             GLES20.glBindTexture(3553, iArr[0]);
@@ -1715,16 +1714,11 @@ class GLHelper {
             if (bitmap != null) {
                 GLUtils.texImage2D(3553, 0, bitmap, 0);
                 Log.d("DeepSea", "Texture created with ID: " + iArr[0]);
+            } else {
+                Log.e("DeepSea", "Cannot create texture because bitmap is null");
             }
         } catch (Exception e) {
             Log.e("DeepSea", "Error loading texture: " + e.toString(), e);
-        }
-        if (openRawResource != null) {
-            try {
-                openRawResource.close();
-            } catch (IOException e) {
-                Log.e("DeepSea", "Error closing stream", e);
-            }
         }
         if (bitmap != null) {
             bitmap.recycle();
