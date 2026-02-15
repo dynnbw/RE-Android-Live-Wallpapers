@@ -774,9 +774,7 @@ class DeepSeaContainer extends GLBaseView {
             this.mIsBackgroundChanged = false;
             this.mTempBackImageCount++;
         }
-        boolean hasBgImage = this.mSea2.hasBackgroundImage();
-        Log.d("DeepSea", "Render check: Sea2.hasBackgroundImage=" + hasBgImage + ", will draw: " + (hasBgImage ? "Sea2" : "Sea"));
-        if (!hasBgImage) {
+        if (!this.mSea2.hasBackgroundImage()) {
             Matrix.setIdentityM(this.mModelMatrix, 0);
             this.mSea.setForDrawing();
             this.mSea.setBrightness(this.mBrightness);
@@ -4201,21 +4199,13 @@ class Sea extends GLBaseView {
     @Override // com.reandroid.wallpaper.deepsea.GLBaseView
     public void initShader() {
         if (!isInitShader()) {
-            Context resContext = getContext() != null ? getContext() : GLESWallpaper.getAppContext();
-            String vs = RawResourceLoader.readRawText(resContext.getResources(), R.raw.deepsea_sea_vs);
-            String fs = RawResourceLoader.readRawText(resContext.getResources(), R.raw.deepsea_sea_fs);
-            Log.d("DeepSea", "Sea.initShader() - VS length: " + (vs != null ? vs.length() : "null") + ", FS length: " + (fs != null ? fs.length() : "null"));
-            int vertexShader = GLHelper.getCompiledShader(35633, vs);
-            int fragmentShader = GLHelper.getCompiledShader(35632, fs);
-            Log.d("DeepSea", "Sea.initShader() - Vertex shader: " + vertexShader + ", Fragment shader: " + fragmentShader);
-            this.mProgramHandle = GLHelper.getCreatedAndLinkedProgram(vertexShader, fragmentShader);
-            Log.d("DeepSea", "Sea.initShader() - Program handle: " + this.mProgramHandle);
-            this.mPositionHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_position");
+            int createdAndLinkedProgram = GLHelper.getCreatedAndLinkedProgram(GLHelper.getCompiledShader(35633, "uniform mat4 u_MVPMatrix;\t\t\t\t\t\t\t\nattribute vec4 a_position;\t\t\t\t\t\t\t\nattribute vec2 a_texCoord;\t\t\t\t\t\t\t\nvarying vec2 v_texCoord;\t\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\n\tgl_Position = u_MVPMatrix * a_position;\t\t\t\n\tv_texCoord = a_texCoord;\t\t\t\t\t\t\n}"), GLHelper.getCompiledShader(35632, "precision mediump float;\t\t\t\t\t\t\t\nvarying vec2 v_texCoord;\t\t\t\t\t\t\t\nuniform float u_brightness;\t\t\t\t\t\t\nuniform sampler2D s_texture;\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\n\tfloat val = u_brightness;\t\t\t\t\t\t\n \tvec4 color = vec4(val, val, val, 0.0);\t\t\t\n\tgl_FragColor = texture2D(s_texture, v_texCoord) + color; \n}\t\t\t\t\t\t\t\t\t\t\t\t\t\n"));
+            this.mProgramHandle = createdAndLinkedProgram;
+            this.mPositionHandle = GLES20.glGetAttribLocation(createdAndLinkedProgram, "a_position");
             this.mTexCoordHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_texCoord");
             this.mTextureHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "s_texture");
             this.mMVPMatrixHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "u_MVPMatrix");
             this.mBrightnessHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "u_brightness");
-            Log.d("DeepSea", "Sea.initShader() - Handles: position=" + this.mPositionHandle + ", texCoord=" + this.mTexCoordHandle + ", texture=" + this.mTextureHandle + ", MVP=" + this.mMVPMatrixHandle + ", brightness=" + this.mBrightnessHandle);
             this.mTextureId = getTextureId();
             super.initShader();
         }
