@@ -1697,25 +1697,40 @@ class GLHelper {
     public static int getTexture(Context context, int i) {
         Bitmap bitmap = null;
         int[] iArr = new int[1];
-        InputStream openRawResource = context.getResources().openRawResource(resolveResourceId(i));
+        int resolvedId = resolveResourceId(i);
+        Log.d("DeepSea", "getTexture called with ID: " + i + " -> " + resolvedId);
         try {
-            bitmap = BitmapFactory.decodeStream(openRawResource);
-            GLES20.glGenTextures(1, iArr, 0);
-            GLES20.glBindTexture(3553, iArr[0]);
-            GLES20.glTexParameterf(3553, 10240, 9729.0f);
-            GLES20.glTexParameterf(3553, 10241, 9729.0f);
-            GLUtils.texImage2D(3553, 0, bitmap, 0);
+            InputStream openRawResource = context.getResources().openRawResource(resolvedId);
+            try {
+                bitmap = BitmapFactory.decodeStream(openRawResource);
+                if (bitmap != null) {
+                    Log.d("DeepSea", "Bitmap decoded: " + bitmap.getWidth() + "x" + bitmap.getHeight());
+                } else {
+                    Log.e("DeepSea", "Bitmap decode returned null");
+                }
+                GLES20.glGenTextures(1, iArr, 0);
+                GLES20.glBindTexture(3553, iArr[0]);
+                GLES20.glTexParameterf(3553, 10240, 9729.0f);
+                GLES20.glTexParameterf(3553, 10241, 9729.0f);
+                if (bitmap != null) {
+                    GLUtils.texImage2D(3553, 0, bitmap, 0);
+                    Log.d("DeepSea", "Texture created with ID: " + iArr[0]);
+                }
+            } catch (Exception e) {
+                Log.e("DeepSea", "Error decoding/creating texture", e);
+            }
+            try {
+                openRawResource.close();
+            } catch (IOException e2) {
+                e2.printStackTrace();
+            }
         } catch (Exception e) {
-            Log.d("Test", e.toString() + ":" + e.getMessage() + ":" + e.getLocalizedMessage());
-        }
-        try {
-            openRawResource.close();
-        } catch (IOException e2) {
-            e2.printStackTrace();
+            Log.e("DeepSea", "Error opening resource " + resolvedId, e);
         }
         if (bitmap != null) {
             bitmap.recycle();
         }
+        Log.d("DeepSea", "Returning texture ID: " + iArr[0]);
         return iArr[0];
     }
 
@@ -4182,9 +4197,14 @@ class Sea extends GLBaseView {
     @Override // com.reandroid.wallpaper.deepsea.GLBaseView
     public void initShader() {
         if (!isInitShader()) {
-            int createdAndLinkedProgram = GLHelper.getCreatedAndLinkedProgram(GLHelper.getCompiledShader(35633, "uniform mat4 u_MVPMatrix;\t\t\t\t\t\t\t\nattribute vec4 a_position;\t\t\t\t\t\t\t\nattribute vec2 a_texCoord;\t\t\t\t\t\t\t\nvarying vec2 v_texCoord;\t\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\n\tgl_Position = u_MVPMatrix * a_position;\t\t\t\n\tv_texCoord = a_texCoord;\t\t\t\t\t\t\n}"), GLHelper.getCompiledShader(35632, "precision mediump float;\t\t\t\t\t\t\t\nvarying vec2 v_texCoord;\t\t\t\t\t\t\t\nuniform float u_brightness;\t\t\t\t\t\t\nuniform sampler2D s_texture;\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\n\tfloat val = u_brightness;\t\t\t\t\t\t\n \tvec4 color = vec4(val, val, val, 0.0);\t\t\t\n\tgl_FragColor = texture2D(s_texture, v_texCoord) + color; \n}\t\t\t\t\t\t\t\t\t\t\t\t\t\n"));
-            this.mProgramHandle = createdAndLinkedProgram;
-            this.mPositionHandle = GLES20.glGetAttribLocation(createdAndLinkedProgram, "a_position");
+            Context resContext = getContext() != null ? getContext() : GLESWallpaper.getAppContext();
+            String vs = RawResourceLoader.readRawText(resContext.getResources(), R.raw.deepsea_sea_vs);
+            String fs = RawResourceLoader.readRawText(resContext.getResources(), R.raw.deepsea_sea_fs);
+            this.mProgramHandle = GLHelper.getCreatedAndLinkedProgram(
+                    GLHelper.getCompiledShader(35633, vs),
+                    GLHelper.getCompiledShader(35632, fs)
+            );
+            this.mPositionHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_position");
             this.mTexCoordHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_texCoord");
             this.mTextureHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "s_texture");
             this.mMVPMatrixHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "u_MVPMatrix");
@@ -4222,7 +4242,10 @@ class Sea extends GLBaseView {
 
     protected int getTextureId() {
         Context ctx = getContext() != null ? getContext() : GLESWallpaper.getAppContext();
-        return GLHelper.getTexture(ctx, R.drawable.bg_s512x512_opt);
+        Log.d("DeepSea", "Sea.getTextureId() called, context: " + (ctx != null ? "OK" : "NULL"));
+        int textureId = GLHelper.getTexture(ctx, R.drawable.bg_s512x512_opt);
+        Log.d("DeepSea", "Sea texture ID loaded: " + textureId);
+        return textureId;
     }
 
     public void setBrightness(float f) {
