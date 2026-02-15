@@ -4221,7 +4221,8 @@ class Sea extends GLBaseView {
     }
 
     protected int getTextureId() {
-        return GLHelper.getTexture(getContext(), 2131034112);
+        Context ctx = getContext() != null ? getContext() : GLESWallpaper.getAppContext();
+        return GLHelper.getTexture(ctx, R.drawable.bg_s512x512_opt);
     }
 
     public void setBrightness(float f) {
