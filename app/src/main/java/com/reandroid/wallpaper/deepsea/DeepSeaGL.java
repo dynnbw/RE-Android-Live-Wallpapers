@@ -1700,32 +1700,22 @@ class GLHelper {
         int resolvedId = resolveResourceId(i);
         Log.d("DeepSea", "getTexture called with ID: " + i + " -> " + resolvedId);
         try {
-            InputStream openRawResource = context.getResources().openRawResource(resolvedId);
-            try {
-                bitmap = BitmapFactory.decodeStream(openRawResource);
-                if (bitmap != null) {
-                    Log.d("DeepSea", "Bitmap decoded: " + bitmap.getWidth() + "x" + bitmap.getHeight());
-                } else {
-                    Log.e("DeepSea", "Bitmap decode returned null");
-                }
-                GLES20.glGenTextures(1, iArr, 0);
-                GLES20.glBindTexture(3553, iArr[0]);
-                GLES20.glTexParameterf(3553, 10240, 9729.0f);
-                GLES20.glTexParameterf(3553, 10241, 9729.0f);
-                if (bitmap != null) {
-                    GLUtils.texImage2D(3553, 0, bitmap, 0);
-                    Log.d("DeepSea", "Texture created with ID: " + iArr[0]);
-                }
-            } catch (Exception e) {
-                Log.e("DeepSea", "Error decoding/creating texture", e);
+            bitmap = BitmapFactory.decodeResource(context.getResources(), resolvedId);
+            if (bitmap != null) {
+                Log.d("DeepSea", "Bitmap decoded: " + bitmap.getWidth() + "x" + bitmap.getHeight());
+            } else {
+                Log.e("DeepSea", "Bitmap decode returned null");
             }
-            try {
-                openRawResource.close();
-            } catch (IOException e2) {
-                e2.printStackTrace();
+            GLES20.glGenTextures(1, iArr, 0);
+            GLES20.glBindTexture(3553, iArr[0]);
+            GLES20.glTexParameterf(3553, 10240, 9729.0f);
+            GLES20.glTexParameterf(3553, 10241, 9729.0f);
+            if (bitmap != null) {
+                GLUtils.texImage2D(3553, 0, bitmap, 0);
+                Log.d("DeepSea", "Texture created with ID: " + iArr[0]);
             }
         } catch (Exception e) {
-            Log.e("DeepSea", "Error opening resource " + resolvedId, e);
+            Log.e("DeepSea", "Error decoding/creating texture", e);
         }
         if (bitmap != null) {
             bitmap.recycle();
