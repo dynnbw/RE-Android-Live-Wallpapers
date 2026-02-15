@@ -2039,8 +2039,7 @@ class Jellyfish extends GLBaseView {
     public Jellyfish(Context context) {
         super(context);
         this.mScale = 1.0f;
-        Context resContext = context != null ? context : GLESWallpaper.getAppContext();
-        this.mVerticesData = RawResourceLoader.readRawFloatArray(resContext.getResources(), R.raw.deepsea_jellyfish_vertices);
+        this.mVerticesData = new float[]{-0.6f, 0.6f, 0.0f, 0.0f, 0.0f, -0.6f, -0.6f, 0.0f, 0.0f, 1.0f, 0.6f, -0.6f, 0.0f, 1.0f, 1.0f, 0.6f, 0.6f, 0.0f, 1.0f, 0.0f};
         this.mIndicesData = new short[]{0, 1, 2, 0, 2, 3};
         this.mAddColorData = new float[]{0.0f, 0.0f, 0.0f, 0.0f};
         this.mAddAlpha = -1.0f;
@@ -2057,13 +2056,8 @@ class Jellyfish extends GLBaseView {
     @Override // com.reandroid.wallpaper.deepsea.GLBaseView
     public void initShader() {
         if (!isInitShader()) {
-            Context resContext = getContext() != null ? getContext() : GLESWallpaper.getAppContext();
-            String vs = RawResourceLoader.readRawText(resContext.getResources(), R.raw.deepsea_jellyfish_vs);
-            String fs = RawResourceLoader.readRawText(resContext.getResources(), R.raw.deepsea_jellyfish_fs);
-            this.mPointProgramHandle = GLHelper.getCreatedAndLinkedProgram(
-                    GLHelper.getCompiledShader(35633, vs),
-                    GLHelper.getCompiledShader(35632, fs)
-            );
+            int createdAndLinkedProgram = GLHelper.getCreatedAndLinkedProgram(GLHelper.getCompiledShader(35633, "uniform mat4 u_MVPMatrix;\t\t\t\t\t\t\nattribute vec4 a_Position;\t\t\t\t\t\t\nattribute float a_Scale;\t\t\t\t\t\t\nattribute vec4 a_AddColor;\t\t\t\t\t\t\nattribute vec2 a_TexCoord;\t\t\t\t\t\t\nvarying vec4 v_AddColor;\t\t\t\t\t\t\nvarying vec2 v_TexCoord;\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\n\tgl_Position = a_Position;\t\t\t\t\t\n\tgl_Position.x *= a_Scale;\t\t\t\t\t\n\tgl_Position.y *= a_Scale;\t\t\t\t\t\n\tgl_Position = u_MVPMatrix * gl_Position;\t\n \tv_TexCoord = a_TexCoord;\t\t\t\t\t\n \tv_AddColor = a_AddColor;\t\t\t\t\t\n}"), GLHelper.getCompiledShader(35632, "precision mediump float;\t\t\t\t\t\t\nvarying vec4 v_AddColor;\t\t\t\t\t\t\nvarying vec2 v_TexCoord;\t\t\t\t\t\t\nuniform sampler2D s_Texture;\t\t\t\t\t\nuniform sampler2D s_AlphaTexture;\t\t\t\t\nuniform float u_AddAlpha;\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\n\tvec4 texture;\t\t\t\t\t\t\t\t\n\tvec4 alphaTexture;\t\t\t\t\t\t\t\n\ttexture = texture2D(s_Texture, v_TexCoord);\t\n\talphaTexture = texture2D(s_AlphaTexture, v_TexCoord);\n\ttexture.a = alphaTexture.r;\t\t\t\t\t\n\tgl_FragColor = texture + v_AddColor + vec4(0.0, 0.0, 0.0, u_AddAlpha); \n}"));
+            this.mPointProgramHandle = createdAndLinkedProgram;
             this.mPointMVPMatrixHandle = GLES20.glGetUniformLocation(this.mPointProgramHandle, "u_MVPMatrix");
             this.mPointTextureHandle = GLES20.glGetUniformLocation(this.mPointProgramHandle, "s_Texture");
             this.mAlphaTextureHandle = GLES20.glGetUniformLocation(this.mPointProgramHandle, "s_AlphaTexture");
@@ -3750,8 +3744,7 @@ class Sunshine extends GLBaseView {
 
     public Sunshine(Context context) {
         super(context);
-        Context resContext = context != null ? context : GLESWallpaper.getAppContext();
-        this.mVerticesData = RawResourceLoader.readRawFloatArray(resContext.getResources(), R.raw.deepsea_sunshine_vertices);
+        this.mVerticesData = new float[]{-10.5f, 16.0f, -10.0f, 0.0f, 0.0f, -10.5f, -16.0f, -10.0f, 0.0f, 1.0f, 10.5f, -16.0f, -10.0f, 1.0f, 1.0f, 10.5f, 16.0f, -10.0f, 1.0f, 0.0f};
         this.mIndicesData = new short[]{0, 1, 2, 0, 2, 3};
         this.mAddAlpha = -1.0f;
         this.mLight = -1.0f;
@@ -3768,14 +3761,9 @@ class Sunshine extends GLBaseView {
     @Override // com.reandroid.wallpaper.deepsea.GLBaseView
     public void initShader() {
         if (!isInitShader()) {
-            Context resContext = getContext() != null ? getContext() : GLESWallpaper.getAppContext();
-            String vs = RawResourceLoader.readRawText(resContext.getResources(), R.raw.deepsea_sunshine_vs);
-            String fs = RawResourceLoader.readRawText(resContext.getResources(), R.raw.deepsea_sunshine_fs);
-            this.mProgramHandle = GLHelper.getCreatedAndLinkedProgram(
-                    GLHelper.getCompiledShader(35633, vs),
-                    GLHelper.getCompiledShader(35632, fs)
-            );
-            this.mPositionHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_position");
+            int createdAndLinkedProgram = GLHelper.getCreatedAndLinkedProgram(GLHelper.getCompiledShader(35633, "uniform mat4 u_MVPMatrix;\t\t\t\t\t\t\t\nattribute vec4 a_position;\t\t\t\t\t\t\t\nattribute vec2 a_texCoord;\t\t\t\t\t\t\t\nvarying vec2 v_texCoord;\t\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\n\tgl_Position = u_MVPMatrix * a_position;\t\t\t\n\tv_texCoord = a_texCoord;\t\t\t\t\t\t\n}"), GLHelper.getCompiledShader(35632, "precision mediump float;\t\t\t\t\t\t\t\nuniform sampler2D s_texture;\t\t\t\t\t\t\nuniform float u_Light;\t\t\t\t\t\t\t\t\nuniform float u_AddAlpha;\t\t\t\t\t\t\t\nvarying vec2 v_texCoord;\t\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\n\tfloat val = u_Light;\t\t\t\t\t\t\t\n\tvec4 addColor = vec4(val, val, val, u_AddAlpha);\t\t\n\tgl_FragColor = texture2D(s_texture, v_texCoord) + addColor; \n}\t\t\t\t\t\t\t\t\t\t\t\t\t\n"));
+            this.mProgramHandle = createdAndLinkedProgram;
+            this.mPositionHandle = GLES20.glGetAttribLocation(createdAndLinkedProgram, "a_position");
             this.mTexCoordHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_texCoord");
             this.mTextureHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "s_texture");
             this.mMVPMatrixHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "u_MVPMatrix");
