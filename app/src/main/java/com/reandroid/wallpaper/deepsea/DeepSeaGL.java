@@ -4174,7 +4174,7 @@ class Sea extends GLBaseView {
     public Sea() {
         this.mVerticesData = new float[]{-6.0f, 9.5f, -10.0f, 0.0f, 0.0f, -6.0f, -9.5f, -10.0f, 0.0f, 1.0f, 6.0f, -9.5f, -10.0f, 1.0f, 1.0f, 6.0f, 9.5f, -10.0f, 1.0f, 0.0f};
         this.mIndicesData = new short[]{0, 1, 2, 0, 2, 3};
-        this.mBrightness = 0.0f;
+        this.mBrightness = -1.0f;
         this.mBackgroundImage = null;
     }
 
@@ -4182,7 +4182,7 @@ class Sea extends GLBaseView {
         super(context);
         this.mVerticesData = new float[]{-6.0f, 9.5f, -10.0f, 0.0f, 0.0f, -6.0f, -9.5f, -10.0f, 0.0f, 1.0f, 6.0f, -9.5f, -10.0f, 1.0f, 1.0f, 6.0f, 9.5f, -10.0f, 1.0f, 0.0f};
         this.mIndicesData = new short[]{0, 1, 2, 0, 2, 3};
-        this.mBrightness = 0.0f;
+        this.mBrightness = -1.0f;
         this.mBackgroundImage = null;
     }
 
@@ -4238,11 +4238,7 @@ class Sea extends GLBaseView {
     }
 
     protected int getTextureId() {
-        Context ctx = getContext() != null ? getContext() : GLESWallpaper.getAppContext();
-        Log.d("DeepSea", "Sea.getTextureId() called, context: " + (ctx != null ? "OK" : "NULL"));
-        int textureId = GLHelper.getTexture(ctx, R.drawable.bg_s512x512_opt);
-        Log.d("DeepSea", "Sea texture ID loaded: " + textureId);
-        return textureId;
+        return GLHelper.getTexture(getContext(), 2131034112);
     }
 
     public void setBrightness(float f) {
