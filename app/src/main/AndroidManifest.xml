@@ -18,7 +18,8 @@
 */
 -->
 <manifest
-    xmlns:android="http://schemas.android.com/apk/res/android">
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.reandroid.wallpaper">
 
     <original-package android:name="com.reandroid.wallpaper" />
 
@@ -328,6 +329,16 @@
             <meta-data android:name="android.service.wallpaper" android:resource="@xml/deepsea" />
         </service>
         
+        <service
+            android:exported="true"
+            android:label="@string/wallpaper_luminousdots"
+            android:name="com.reandroid.wallpaper.luminousdots.LuminousDotsWallpaper"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data android:name="android.service.wallpaper" android:resource="@xml/luminousdots" />
+        </service>
 
 
         <activity
@@ -358,6 +369,11 @@
             android:exported="true"
             android:enabled="@bool/config_enable_vis5_wallpaper" />
             
+        <activity
+            android:label="@string/wallpaper_luminousdots"
+            android:name="com.reandroid.wallpaper.settings.LuminousDotsSettingsActivity"
+            android:theme="@style/Theme.WallpaperSettings"
+            android:exported="true" />
 
         <service
             android:exported="true"
@@ -522,6 +538,12 @@
             android:exported="true"
             android:enabled="@bool/config_enable_walkaround_wallpaper" />
 
+        <activity
+            android:label="@string/wallpaper_luminousdots"
+            android:name="com.reandroid.wallpaper.luminousdots.LuminousDotsSettingsActivity"
+            android:theme="@style/Theme.WallpaperSettings"
+            android:exported="true"
+            android:enabled="true" />
 
         <service
             android:exported="true"
