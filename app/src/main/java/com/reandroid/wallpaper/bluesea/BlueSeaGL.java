@@ -192,18 +192,8 @@ public class BlueSeaGL extends GLESScene {
     }
 
     private void initBuffers() {
-        float[] vertices = {
-            -0.5f, -0.5f,
-             0.5f, -0.5f,
-            -0.5f,  0.5f,
-             0.5f,  0.5f
-        };
-        float[] tex = {
-            0.0f, 1.0f,
-            1.0f, 1.0f,
-            0.0f, 0.0f,
-            1.0f, 0.0f
-        };
+        float[] vertices = RawResourceLoader.readRawFloatArray(mResources, R.raw.bluesea_quad_pos);
+        float[] tex = RawResourceLoader.readRawFloatArray(mResources, R.raw.bluesea_quad_tex);
         mVertexBuffer = createBuffer(vertices);
         mTexBuffer = createBuffer(tex);
     }

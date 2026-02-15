@@ -14,7 +14,9 @@ import android.view.WindowManager;
 import androidx.core.content.ContextCompat;
 import androidx.preference.PreferenceManager;
 
+import com.reandroid.wallpaper.R;
 import com.reandroid.wallpaper.gles.GLESScene;
+import com.reandroid.wallpaper.gles.RawResourceLoader;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -23,40 +25,6 @@ import java.nio.FloatBuffer;
 import java.util.List;
 
 public class WalkAroundGL extends GLESScene {
-    private static final String VERTEX_SHADER =
-            "attribute vec2 aPosition;\n" +
-            "attribute vec2 aTexCoord;\n" +
-            "uniform mat4 uMVP;\n" +
-            "uniform mat4 uTexMatrix;\n" +
-            "varying vec2 vTex;\n" +
-            "void main() {\n" +
-            "  vTex = (uTexMatrix * vec4(aTexCoord, 0.0, 1.0)).xy;\n" +
-            "  gl_Position = uMVP * vec4(aPosition, 0.0, 1.0);\n" +
-            "}\n";
-
-    private static final String FRAGMENT_SHADER =
-            "#extension GL_OES_EGL_image_external : require\n" +
-            "precision mediump float;\n" +
-            "varying vec2 vTex;\n" +
-            "uniform samplerExternalOES uTex;\n" +
-            "void main() {\n" +
-            "  gl_FragColor = texture2D(uTex, vTex);\n" +
-            "}\n";
-
-    private static final float[] QUAD_POS = {
-            -1f, -1f,
-             1f, -1f,
-            -1f,  1f,
-             1f,  1f
-    };
-
-    private static final float[] QUAD_TEX = {
-            0f, 0f,
-            1f, 0f,
-            0f, 1f,
-            1f, 1f
-    };
-
     private final Context mContext;
 
     private int mProgram;
@@ -88,8 +56,10 @@ public class WalkAroundGL extends GLESScene {
     public WalkAroundGL(int width, int height, Context context) {
         super(width, height);
         mContext = context.getApplicationContext();
-        mPosBuffer = toFloatBuffer(QUAD_POS);
-        mTexBuffer = toFloatBuffer(QUAD_TEX);
+        float[] quadPos = RawResourceLoader.readRawFloatArray(mContext.getResources(), R.raw.walkaround_quad_pos);
+        float[] quadTex = RawResourceLoader.readRawFloatArray(mContext.getResources(), R.raw.walkaround_quad_tex);
+        mPosBuffer = toFloatBuffer(quadPos);
+        mTexBuffer = toFloatBuffer(quadTex);
         Matrix.setIdentityM(mMvp, 0);
         Matrix.setIdentityM(mTexMatrix, 0);
     }
@@ -175,8 +145,10 @@ public class WalkAroundGL extends GLESScene {
     private void initGLIfNeeded() {
         if (mProgram != 0) return;
 
-        int v = loadShader(GLES20.GL_VERTEX_SHADER, VERTEX_SHADER);
-        int f = loadShader(GLES20.GL_FRAGMENT_SHADER, FRAGMENT_SHADER);
+        String vs = RawResourceLoader.readRawText(mContext.getResources(), R.raw.walkaround_vs);
+        String fs = RawResourceLoader.readRawText(mContext.getResources(), R.raw.walkaround_fs);
+        int v = loadShader(GLES20.GL_VERTEX_SHADER, vs);
+        int f = loadShader(GLES20.GL_FRAGMENT_SHADER, fs);
         if (v == 0 || f == 0) return;
 
         mProgram = GLES20.glCreateProgram();
