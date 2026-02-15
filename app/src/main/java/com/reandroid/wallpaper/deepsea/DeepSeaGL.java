@@ -4225,7 +4225,6 @@ class Sea extends GLBaseView {
         GLES20.glEnable(3553);
         GLES20.glUniform1i(this.mTextureHandle, 0);
         GLES20.glUniform1f(this.mBrightnessHandle, this.mBrightness);
-        Log.d("DeepSea", "Sea.setForDrawing: textureId=" + this.mTextureId + ", brightness=" + this.mBrightness);
     }
 
     @Override // com.reandroid.wallpaper.deepsea.GLBaseView
