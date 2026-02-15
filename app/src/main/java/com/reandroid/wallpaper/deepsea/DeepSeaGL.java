@@ -1699,12 +1699,14 @@ class GLHelper {
         int[] iArr = new int[1];
         int resolvedId = resolveResourceId(i);
         Log.d("DeepSea", "getTexture called with ID: " + i + " -> " + resolvedId);
+        InputStream openRawResource = null;
         try {
-            bitmap = BitmapFactory.decodeResource(context.getResources(), resolvedId);
+            openRawResource = context.getResources().openRawResource(resolvedId);
+            bitmap = BitmapFactory.decodeStream(openRawResource);
             if (bitmap != null) {
-                Log.d("DeepSea", "Bitmap decoded: " + bitmap.getWidth() + "x" + bitmap.getHeight());
+                Log.d("DeepSea", "Bitmap decoded successfully: " + bitmap.getWidth() + "x" + bitmap.getHeight());
             } else {
-                Log.e("DeepSea", "Bitmap decode returned null");
+                Log.e("DeepSea", "BitmapFactory.decodeStream returned null");
             }
             GLES20.glGenTextures(1, iArr, 0);
             GLES20.glBindTexture(3553, iArr[0]);
@@ -1715,7 +1717,14 @@ class GLHelper {
                 Log.d("DeepSea", "Texture created with ID: " + iArr[0]);
             }
         } catch (Exception e) {
-            Log.e("DeepSea", "Error decoding/creating texture", e);
+            Log.e("DeepSea", "Error loading texture: " + e.toString(), e);
+        }
+        if (openRawResource != null) {
+            try {
+                openRawResource.close();
+            } catch (IOException e) {
+                Log.e("DeepSea", "Error closing stream", e);
+            }
         }
         if (bitmap != null) {
             bitmap.recycle();
