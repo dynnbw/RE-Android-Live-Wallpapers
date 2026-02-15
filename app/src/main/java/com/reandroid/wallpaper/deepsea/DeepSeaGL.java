@@ -4237,7 +4237,6 @@ class Sea extends GLBaseView {
 
     @Override // com.reandroid.wallpaper.deepsea.GLBaseView
     public void draw() {
-        Log.d("DeepSea", "Sea.draw() executing glDrawElements");
         GLES20.glDrawElements(4, 6, 5123, this.mIndices);
     }
 
