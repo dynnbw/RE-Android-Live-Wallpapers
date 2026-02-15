@@ -300,6 +300,7 @@
     <string name="miui_permission_go_settings">Go to settings</string>
     <string name="miui_permission_continue">Continue</string>
     <string name="miui_permission_open_failed">Unable to open settings</string>
+    <string name="phasebeam_ssion_message">MIUI requires enabling the "Live wallpaper service" permission manually to open preview.\n\nTap OK, then enable it in permission management.</string>
     <string name="no_live_wallpaper_support">Live wallpaper is not supported on this device</string>
     <string name="about_title">About</string>
     <string name="about_body">Author: 念.\nEmail: 3471348199@qq.com,\n xujiekai508@gmail.com\nOriginal project author: The Android Open Source Project (AOSP)\n\nProject overview:\nThis project migrates and maintains classic Android live wallpapers. The goal is to fully preserve original visuals while modernizing the rendering stack for compatibility, performance, and stability on current Android versions.\n\nCore goals:\n1) Visual fidelity: faithfully reproduce leaf drift, water ripples, colors, and timing.\n2) Performance and stability: reduce CPU/GPU load and improve high-refresh smoothness.\n3) Long-term compatibility: work on Android 10+ and keep a future migration path.\n\nWhy migrate from RenderScript to OpenGL ES 2.0:\n- RenderScript is deprecated and removed from recent SDK/NDK toolchains.\n- It is fragile across devices and ROMs with frequent rendering failures.\n- OpenGL ES 2.0 is widely supported and enables GPU-based optimization.</string>
@@ -307,10 +308,12 @@
     <!-- Galaxy wallpaper preferences -->
     <string name="pref_galaxy_particle_count">Particle count</string>
     <string name="pref_galaxy_particle_count_summary">Number of particles in the galaxy (affects performance)</string>
+    <string name="pref_galaxenable_recolor_summary">When enabled, you can customize beam colors</string>
 
     <!-- Galaxy 4 wallpaper preferences -->
     <string name="pref_galaxy4_bg_star_count">Background star count</string>
     <string name="pref_galaxy4_bg_star_count_summary">Number of background stars in the galaxy (affects performance)</string>
+    <string name="phasebeam_y4_bg_star_count">Background star count</string>
     <string name="pref_galaxy4_space_cloud_count">Space cloud count</string>
     <string name="pref_galaxy4_space_cloud_count_summary">Number of clouds in the galaxy</string>
 
@@ -323,6 +326,7 @@
 
     <string name="phasebeam_enable_recolor">Adjust beam colors</string>
     <string name="phasebeam_enable_recolor_summary">When enabled, you can customize beam colors</string>
+    <string name="miui_permienable_recolor_summary">When enabled, you can customize beam colors</string>
     <string name="phasebeam_color_label">Color</string>
     <string name="phasebeam_saturation_label">Saturation</string>
     <string name="phasebeam_brightness_label">Brightness</string>
