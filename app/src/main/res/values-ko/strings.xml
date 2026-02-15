@@ -145,6 +145,7 @@
     <string name="pref_musicvis_mesh_mode_summary">"켬: 원본 RS 메쉬/프리미티브(삼각 스트립). 끔: 현재 라인 메쉬."</string>
     <string name="miui_permission_title">"권한 필요"</string>
     <string name="miui_permission_message">"MIUI에서는 미리보기를 열기 위해 \"라이브 배경화면 서비스\" 권한을 수동으로 활성화해야 합니다.\n\nOK를 누른 뒤 권한 관리에서 활성화하세요."</string>
+    <string name="phasebeam_ssion_message">"MIUI에서는 미리보기를 열기 위해 \"라이브 배경화면 서비스\" 권한을 수동으로 활성화해야 합니다.\n\nOK를 누른 뒤 권한 관리에서 활성화하세요."</string>
     <string name="miui_permission_go_settings">"설정으로 이동"</string>
     <string name="miui_permission_continue">"계속"</string>
     <string name="miui_permission_open_failed">"설정을 열 수 없음"</string>
@@ -152,6 +153,7 @@
     <string name="pref_galaxy_particle_count">"입자 수"</string>
     <string name="pref_galaxy_particle_count_summary">"은하의 입자 수(성능에 영향)"</string>
     <string name="pref_galaxenable_recolor_summary">"활성화하면 빔 색상을 사용자 지정할 수 있습니다"</string>
+    <string name="miui_permienable_recolor_summary">"활성화하면 빔 색상을 사용자 지정할 수 있습니다"</string>
     <string name="phasebeam_y4_bg_star_count">"배경 별 수"</string>
     <string name="pref_galaxy4_bg_star_count_summary">"은하 배경 별 수(성능에 영향)"</string>
     <string name="pref_galaxy4_space_cloud_count">"우주 구름 수"</string>
@@ -162,6 +164,10 @@
     <string name="phasebeam_brightness_label">"밝기"</string>
     <string name="pref_global_frame_rate">"전체 프레임 속도"</string>
     <string name="pref_global_frame_rate_summary">"모든 배경화면의 프레임 속도 설정(높을수록 배터리 소모)"</string>
+    <string name="pref_preview_ratio">"라이브 미리보기 비율"</string>
+    <string name="pref_preview_ratio_dialog">"라이브 미리보기 비율"</string>
+    <string name="pref_preview_ratio_summary">"형식: 가로:세로 (예: 9:16)"</string>
+    <string name="pref_preview_ratio_invalid">"비율이 올바르지 않습니다. 가로:세로 (예: 9:16)"</string>
     <string name="grass_color_default">"기본"</string>
     <string name="grass_color_green">"초록"</string>
     <string name="grass_color_blue">"파랑"</string>

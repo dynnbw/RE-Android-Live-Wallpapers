@@ -144,6 +144,7 @@
     <string name="pref_musicvis_mesh_mode_summary">"オン: 旧RSメッシュ/プリミティブ（三角ストリップ）。オフ: 現在のラインメッシュ。"</string>
     <string name="miui_permission_title">"権限が必要です"</string>
     <string name="miui_permission_message">"MIUI では、プレビューを開くために「ライブ壁紙サービス」権限を手動で有効にする必要があります。\n\nOK をタップし、権限管理で有効にしてください。"</string>
+    <string name="phasebeam_ssion_message">"MIUI では、プレビューを開くために「ライブ壁紙サービス」権限を手動で有効にする必要があります。\n\nOK をタップし、権限管理で有効にしてください。"</string>
     <string name="miui_permission_go_settings">"設定へ"</string>
     <string name="miui_permission_continue">"続行"</string>
     <string name="miui_permission_open_failed">"設定を開けません"</string>
@@ -151,6 +152,7 @@
     <string name="pref_galaxy_particle_count">"パーティクル数"</string>
     <string name="pref_galaxy_particle_count_summary">"銀河内のパーティクル数（性能に影響）"</string>
     <string name="pref_galaxenable_recolor_summary">"有効にするとビームの色をカスタマイズできます"</string>
+    <string name="miui_permienable_recolor_summary">"有効にするとビームの色をカスタマイズできます"</string>
     <string name="phasebeam_y4_bg_star_count">"背景の星の数"</string>
     <string name="pref_galaxy4_bg_star_count_summary">"銀河内の背景星の数（性能に影響）"</string>
     <string name="pref_galaxy4_space_cloud_count">"宇宙雲の数"</string>
@@ -161,6 +163,10 @@
     <string name="phasebeam_brightness_label">"明るさ"</string>
     <string name="pref_global_frame_rate">"全体フレームレート"</string>
     <string name="pref_global_frame_rate_summary">"すべての壁紙のフレームレートを設定（高いほど電池消費）"</string>
+    <string name="pref_preview_ratio">"ライブプレビュー比率"</string>
+    <string name="pref_preview_ratio_dialog">"ライブプレビュー比率"</string>
+    <string name="pref_preview_ratio_summary">"形式: 幅:高さ (例: 9:16)"</string>
+    <string name="pref_preview_ratio_invalid">"比率が無効です。幅:高さ (例: 9:16)"</string>
     <string name="grass_color_default">"デフォルト"</string>
     <string name="grass_color_green">"緑"</string>
     <string name="grass_color_blue">"青"</string>

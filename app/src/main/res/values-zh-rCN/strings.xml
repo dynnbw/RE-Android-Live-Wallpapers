@@ -211,6 +211,7 @@
 
     <string name="phasebeam_enable_recolor">调整光束颜色</string>
     <string name="phasebeam_enable_recolor_summary">启用后可以调整光束的颜色</string>
+    <string name="pref_galaxenable_recolor_summary">启用后可以自定义光束颜色</string>
     <string name="phasebeam_color_label">颜色</string>
     <string name="phasebeam_saturation_label">饱和度</string>
     <string name="phasebeam_brightness_label">亮度</string>
@@ -221,12 +222,17 @@
     <!-- Galaxy 4 壁纸偏好设置 -->
     <string name="pref_galaxy4_bg_star_count">粒子数量</string>
     <string name="pref_galaxy4_bg_star_count_summary">星系中的粒子数量（影响性能）</string>
+    <string name="phasebeam_y4_bg_star_count">背景星星数量</string>
     <string name="pref_galaxy4_space_cloud_count">云彩数量</string>
     <string name="pref_galaxy4_space_cloud_count_summary">星系中的云彩数量</string>
 
     <!-- 全局帧数设置 -->
     <string name="pref_global_frame_rate">全局帧数</string>
     <string name="pref_global_frame_rate_summary">设置所有壁纸的帧数（影响性能）</string>
+    <string name="pref_preview_ratio">实时预览比例</string>
+    <string name="pref_preview_ratio_dialog">实时预览比例</string>
+    <string name="pref_preview_ratio_summary">格式：宽:高，例如 9:16</string>
+    <string name="pref_preview_ratio_invalid">比例无效，请使用 宽:高，例如 9:16</string>
     <string name="pref_weather_api_notice">开启天气变换请到基础配置配置API</string>
     <string name="pref_apply_api_title">申请API</string>
     <string name="pref_weather_update_interval">天气更新间隔</string>
@@ -234,6 +240,7 @@
     <string name="pref_openweather_api_key_dialog">请输入 OpenWeather API 密钥</string>
     <string name="pref_openweather_api_key_summary_set">已配置 API 密钥</string>
     <string name="pref_openweather_api_key_summary_unset">未配置 API 密钥</string>
+    <string name="phasebeam_ssion_message">小米系统需要手动授予“动态壁纸服务”权限，否则无法正常打开壁纸预览。\n\n点击确定后，请在权限管理页面找到“动态壁纸服务”并开启。</string>
 
     <string name="grass_color_default">默认</string>
     <string name="grass_color_green">绿色</string>
@@ -244,6 +251,7 @@
     <string name="grass_color_yellow">黄色</string>
     <string name="grass_color_black">黑色</string>
     <string name="grass_color_white">白色</string>
+    <string name="miui_permienable_recolor_summary">启用后可以自定义光束颜色</string>
 
     <!-- 魔法烟雾壁纸 -->
     <string name="wallpaper_magicsmoke">魔法烟雾</string>
