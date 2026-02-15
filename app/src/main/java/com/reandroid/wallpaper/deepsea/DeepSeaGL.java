@@ -4204,15 +4204,18 @@ class Sea extends GLBaseView {
             Context resContext = getContext() != null ? getContext() : GLESWallpaper.getAppContext();
             String vs = RawResourceLoader.readRawText(resContext.getResources(), R.raw.deepsea_sea_vs);
             String fs = RawResourceLoader.readRawText(resContext.getResources(), R.raw.deepsea_sea_fs);
-            this.mProgramHandle = GLHelper.getCreatedAndLinkedProgram(
-                    GLHelper.getCompiledShader(35633, vs),
-                    GLHelper.getCompiledShader(35632, fs)
-            );
+            Log.d("DeepSea", "Sea.initShader() - VS length: " + (vs != null ? vs.length() : "null") + ", FS length: " + (fs != null ? fs.length() : "null"));
+            int vertexShader = GLHelper.getCompiledShader(35633, vs);
+            int fragmentShader = GLHelper.getCompiledShader(35632, fs);
+            Log.d("DeepSea", "Sea.initShader() - Vertex shader: " + vertexShader + ", Fragment shader: " + fragmentShader);
+            this.mProgramHandle = GLHelper.getCreatedAndLinkedProgram(vertexShader, fragmentShader);
+            Log.d("DeepSea", "Sea.initShader() - Program handle: " + this.mProgramHandle);
             this.mPositionHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_position");
             this.mTexCoordHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_texCoord");
             this.mTextureHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "s_texture");
             this.mMVPMatrixHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "u_MVPMatrix");
             this.mBrightnessHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "u_brightness");
+            Log.d("DeepSea", "Sea.initShader() - Handles: position=" + this.mPositionHandle + ", texCoord=" + this.mTexCoordHandle + ", texture=" + this.mTextureHandle + ", MVP=" + this.mMVPMatrixHandle + ", brightness=" + this.mBrightnessHandle);
             this.mTextureId = getTextureId();
             super.initShader();
         }
