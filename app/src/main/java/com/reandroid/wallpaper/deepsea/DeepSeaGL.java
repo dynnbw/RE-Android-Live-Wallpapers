@@ -3817,7 +3817,9 @@ class Sunshine extends GLBaseView {
 
     @Override // com.reandroid.wallpaper.deepsea.GLBaseView
     public void draw() {
+        Log.d("DeepSea", "Sea.draw() executing - about to call glDrawElements");
         GLES20.glDrawElements(4, 6, 5123, this.mIndices);
+        Log.d("DeepSea", "Sea.draw() completed");
     }
 
     @Override // com.reandroid.wallpaper.deepsea.GLBaseView
