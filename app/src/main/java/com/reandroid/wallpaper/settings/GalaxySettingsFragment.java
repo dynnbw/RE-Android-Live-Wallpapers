@@ -1,6 +1,6 @@
 package com.reandroid.wallpaper.settings;
 
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Intent;
@@ -104,7 +104,7 @@ public class GalaxySettingsFragment extends PreferenceFragmentCompat
     }
 
     private void showMIUIPermissionDialog(Class<?> wallpaperClass) {
-        new AlertDialog.Builder(requireContext())
+        new AlertDialog.Builder(requireContext(), R.style.ThemeOverlay_WallpaperSettings_AppCompatDialog)
                 .setTitle("需要授予权限")
                 .setMessage("小米系统需要手动授予\"动态壁纸服务\"权限，否则无法正常打开壁纸预览。\n\n点击确定后，请在权限管理页面找到\"动态壁纸服务\"并开启。")
                 .setPositiveButton("去设置", (dialog, which) -> {

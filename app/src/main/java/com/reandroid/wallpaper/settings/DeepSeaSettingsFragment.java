@@ -1,7 +1,7 @@
 package com.reandroid.wallpaper.settings;
 
 import android.app.Activity;
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Context;
@@ -229,7 +229,7 @@ public class DeepSeaSettingsFragment extends PreferenceFragmentCompat {
     }
 
     private void showBackgroundChangedDialog() {
-        new AlertDialog.Builder(requireContext())
+        new AlertDialog.Builder(requireContext(), R.style.ThemeOverlay_WallpaperSettings_AppCompatDialog)
                 .setTitle(R.string.deepsea_background_changed_title)
                 .setMessage(R.string.deepsea_background_changed_message)
                 .setPositiveButton(R.string.deepsea_apply_now, (dialog, which) -> launchLivePreview(DeepSeaWallpaper.class))
@@ -238,7 +238,7 @@ public class DeepSeaSettingsFragment extends PreferenceFragmentCompat {
     }
 
     private void showBackgroundResetDialog() {
-        new AlertDialog.Builder(requireContext())
+        new AlertDialog.Builder(requireContext(), R.style.ThemeOverlay_WallpaperSettings_AppCompatDialog)
                 .setTitle(R.string.deepsea_background_reset_title)
                 .setMessage(R.string.deepsea_background_reset_message)
                 .setPositiveButton(R.string.deepsea_apply_now, (dialog, which) -> launchLivePreview(DeepSeaWallpaper.class))
@@ -291,7 +291,7 @@ public class DeepSeaSettingsFragment extends PreferenceFragmentCompat {
     }
 
     private void showMIUIPermissionDialog(Class<?> wallpaperClass) {
-        new AlertDialog.Builder(requireContext())
+        new AlertDialog.Builder(requireContext(), R.style.ThemeOverlay_WallpaperSettings_AppCompatDialog)
                 .setTitle(R.string.miui_permission_title)
                 .setMessage(R.string.miui_permission_message)
                 .setPositiveButton(R.string.miui_permission_go_settings, (dialog, which) -> {
