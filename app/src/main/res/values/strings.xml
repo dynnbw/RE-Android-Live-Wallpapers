@@ -331,6 +331,7 @@
     <!-- Global frame rate settings -->
     <string name="pref_global_frame_rate">Global Frame Rate</string>
     <string name="pref_global_frame_rate_summary">Set frame rate for all wallpapers (higher values use more battery)</string>
+    <string name="pref_preview_ratio">Live preview ratio</string>
 
     <string name="grass_color_default">Default</string>
     <string name="grass_color_green">Green</string>

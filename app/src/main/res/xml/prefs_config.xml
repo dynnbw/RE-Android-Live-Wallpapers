@@ -16,6 +16,14 @@
         android:dialogTitle="@string/pref_openweather_api_key_dialog"
         android:summary="@string/pref_openweather_api_key_summary_unset"
         android:layout="@layout/preference_modern_item" />
+    <androidx.preference.ListPreference
+        android:key="pref_preview_ratio"
+        android:title="@string/pref_preview_ratio"
+        android:summary="%s"
+        android:defaultValue="9:16"
+        android:entries="@array/preview_ratio_entries"
+        android:entryValues="@array/preview_ratio_values"
+        android:layout="@layout/preference_modern_item" />
     <Preference android:key="pref_apply_api" android:title="@string/pref_apply_api_title"
         android:layout="@layout/preference_modern_item" />
 </PreferenceScreen>

@@ -99,6 +99,20 @@
     <item>180</item>
   </string-array>
 
+  <string-array name="preview_ratio_entries" translatable="false">
+    <item>9:16 (Tall)</item>
+    <item>3:4</item>
+    <item>1:1</item>
+    <item>16:9 (Wide)</item>
+  </string-array>
+
+  <string-array name="preview_ratio_values" translatable="false">
+    <item>9:16</item>
+    <item>3:4</item>
+    <item>1:1</item>
+    <item>16:9</item>
+  </string-array>
+
   <string-array name="nexus_background_entries" translatable="false">
     <item>@string/nexus_bg_pyramid</item>
     <item>@string/nexus_bg_pyramid_1</item>
