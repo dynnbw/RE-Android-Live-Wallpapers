@@ -774,7 +774,9 @@ class DeepSeaContainer extends GLBaseView {
             this.mIsBackgroundChanged = false;
             this.mTempBackImageCount++;
         }
-        if (!this.mSea2.hasBackgroundImage()) {
+        boolean hasBgImage = this.mSea2.hasBackgroundImage();
+        Log.d("DeepSea", "Render check: Sea2.hasBackgroundImage=" + hasBgImage + ", will draw: " + (hasBgImage ? "Sea2" : "Sea"));
+        if (!hasBgImage) {
             Matrix.setIdentityM(this.mModelMatrix, 0);
             this.mSea.setForDrawing();
             this.mSea.setBrightness(this.mBrightness);
