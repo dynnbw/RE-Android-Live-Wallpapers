@@ -2851,13 +2851,15 @@ class Sea2 extends GLBaseView {
     private float[] mVerticesData;
 
     public Sea2() {
-        this(GLESWallpaper.getAppContext());
+        this.mVerticesData = new float[]{-10.0f, 10.0f, -10.0f, 0.0f, 0.0f, -10.0f, -10.0f, -10.0f, 0.0f, 1.0f, 10.0f, -10.0f, -10.0f, 1.0f, 1.0f, 10.0f, 10.0f, -10.0f, 1.0f, 0.0f};
+        this.mIndicesData = new short[]{0, 1, 2, 0, 2, 3};
+        this.mBrightness = 0.0f;
+        this.mBackgroundImage = null;
     }
 
     public Sea2(Context context) {
         super(context);
-        Context resContext = context != null ? context : GLESWallpaper.getAppContext();
-        this.mVerticesData = RawResourceLoader.readRawFloatArray(resContext.getResources(), R.raw.deepsea_sea2_vertices);
+        this.mVerticesData = new float[]{-10.0f, 10.0f, -10.0f, 0.0f, 0.0f, -10.0f, -10.0f, -10.0f, 0.0f, 1.0f, 10.0f, -10.0f, -10.0f, 1.0f, 1.0f, 10.0f, 10.0f, -10.0f, 1.0f, 0.0f};
         this.mIndicesData = new short[]{0, 1, 2, 0, 2, 3};
         this.mBrightness = 0.0f;
         this.mBackgroundImage = null;
@@ -2874,14 +2876,9 @@ class Sea2 extends GLBaseView {
     @Override // com.reandroid.wallpaper.deepsea.GLBaseView
     public void initShader() {
         if (!isInitShader()) {
-                        Context resContext = getContext() != null ? getContext() : GLESWallpaper.getAppContext();
-            String vs = RawResourceLoader.readRawText(resContext.getResources(), R.raw.deepsea_sea_vs);
-            String fs = RawResourceLoader.readRawText(resContext.getResources(), R.raw.deepsea_sea_fs);
-            this.mProgramHandle = GLHelper.getCreatedAndLinkedProgram(
-                    GLHelper.getCompiledShader(35633, vs),
-                    GLHelper.getCompiledShader(35632, fs)
-            );
-            this.mPositionHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_position");
+            int createdAndLinkedProgram = GLHelper.getCreatedAndLinkedProgram(GLHelper.getCompiledShader(35633, "uniform mat4 u_MVPMatrix;\t\t\t\t\t\t\t\nattribute vec4 a_position;\t\t\t\t\t\t\t\nattribute vec2 a_texCoord;\t\t\t\t\t\t\t\nvarying vec2 v_texCoord;\t\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\n\tgl_Position = u_MVPMatrix * a_position;\t\t\t\n\tv_texCoord = a_texCoord;\t\t\t\t\t\t\n}"), GLHelper.getCompiledShader(35632, "precision mediump float;\t\t\t\t\t\t\t\nvarying vec2 v_texCoord;\t\t\t\t\t\t\t\nuniform float u_brightness;\t\t\t\t\t\t\nuniform sampler2D s_texture;\t\t\t\t\t\t\nvoid main(){\t\t\t\t\t\t\t\t\t\t\n\tfloat val = u_brightness;\t\t\t\t\t\t\n \tvec4 color = vec4(val, val, val, 0.0);\t\t\t\n\tgl_FragColor = texture2D(s_texture, v_texCoord) + color; \n}\t\t\t\t\t\t\t\t\t\t\t\t\t\n"));
+            this.mProgramHandle = createdAndLinkedProgram;
+            this.mPositionHandle = GLES20.glGetAttribLocation(createdAndLinkedProgram, "a_position");
             this.mTexCoordHandle = GLES20.glGetAttribLocation(this.mProgramHandle, "a_texCoord");
             this.mTextureHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "s_texture");
             this.mMVPMatrixHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "u_MVPMatrix");
