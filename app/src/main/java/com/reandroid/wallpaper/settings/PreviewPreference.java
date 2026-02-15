@@ -2,6 +2,7 @@ package com.reandroid.wallpaper.settings;
 
 import android.content.Context;
 import android.util.AttributeSet;
+import android.view.View;
 import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
@@ -58,7 +59,7 @@ public class PreviewPreference extends Preference {
         if (getSharedPreferences() != null) {
             ratio = getSharedPreferences().getString(PREF_PREVIEW_RATIO, DEFAULT_PREVIEW_RATIO);
         }
-        if (ratio == null || ratio.trim().isEmpty()) {
+        if (!isValidRatio(ratio)) {
             ratio = DEFAULT_PREVIEW_RATIO;
         }
 
@@ -67,6 +68,27 @@ public class PreviewPreference extends Preference {
             ConstraintLayout.LayoutParams params = (ConstraintLayout.LayoutParams) layoutParams;
             params.dimensionRatio = ratio;
             container.setLayoutParams(params);
+        }
+    }
+
+    private boolean isValidRatio(String value) {
+        if (value == null) {
+            return false;
+        }
+        String raw = value.trim();
+        if (raw.isEmpty()) {
+            return false;
+        }
+        String[] parts = raw.split(":");
+        if (parts.length != 2) {
+            return false;
+        }
+        try {
+            int w = Integer.parseInt(parts[0].trim());
+            int h = Integer.parseInt(parts[1].trim());
+            return w > 0 && h > 0;
+        } catch (NumberFormatException e) {
+            return false;
         }
     }
 }

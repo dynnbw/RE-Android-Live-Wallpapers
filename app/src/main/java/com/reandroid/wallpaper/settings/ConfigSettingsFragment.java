@@ -28,6 +28,26 @@ public class ConfigSettingsFragment extends PreferenceFragmentCompat {
             });
         }
 
+        EditTextPreference previewRatioPref = findPreference("pref_preview_ratio");
+        if (previewRatioPref != null) {
+            updatePreviewRatioSummary(previewRatioPref, previewRatioPref.getText());
+            previewRatioPref.setOnPreferenceChangeListener((preference, newValue) -> {
+                String normalized = normalizeRatio(newValue);
+                if (normalized == null) {
+                    Toast.makeText(requireContext(), R.string.pref_preview_ratio_invalid, Toast.LENGTH_SHORT).show();
+                    return false;
+                }
+                String raw = newValue == null ? "" : newValue.toString().trim();
+                if (!normalized.equals(raw)) {
+                    previewRatioPref.setText(normalized);
+                    updatePreviewRatioSummary(previewRatioPref, normalized);
+                    return false;
+                }
+                updatePreviewRatioSummary(previewRatioPref, normalized);
+                return true;
+            });
+        }
+
         Preference applyApi = findPreference("pref_apply_api");
         if (applyApi != null) {
             applyApi.setOnPreferenceClickListener(pref -> {
@@ -48,6 +68,40 @@ public class ConfigSettingsFragment extends PreferenceFragmentCompat {
             preference.setSummary(R.string.pref_openweather_api_key_summary_unset);
         } else {
             preference.setSummary(R.string.pref_openweather_api_key_summary_set);
+        }
+    }
+
+    private void updatePreviewRatioSummary(EditTextPreference preference, Object value) {
+        String text = value == null ? "" : value.toString().trim();
+        if (TextUtils.isEmpty(text)) {
+            preference.setSummary(R.string.pref_preview_ratio_summary);
+        } else {
+            preference.setSummary(text);
+        }
+    }
+
+    @Nullable
+    private String normalizeRatio(Object value) {
+        if (value == null) {
+            return null;
+        }
+        String raw = value.toString().trim();
+        if (TextUtils.isEmpty(raw)) {
+            return null;
+        }
+        String[] parts = raw.split(":");
+        if (parts.length != 2) {
+            return null;
+        }
+        try {
+            int w = Integer.parseInt(parts[0].trim());
+            int h = Integer.parseInt(parts[1].trim());
+            if (w <= 0 || h <= 0) {
+                return null;
+            }
+            return w + ":" + h;
+        } catch (NumberFormatException e) {
+            return null;
         }
     }
 }
