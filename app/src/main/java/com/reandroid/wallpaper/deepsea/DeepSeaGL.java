@@ -4197,12 +4197,14 @@ class Sea extends GLBaseView {
             this.mMVPMatrixHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "u_MVPMatrix");
             this.mBrightnessHandle = GLES20.glGetUniformLocation(this.mProgramHandle, "u_brightness");
             this.mTextureId = getTextureId();
+            Log.d("DeepSea", "Sea.initShader() - mTextureId = " + this.mTextureId + ", mBrightness = " + this.mBrightness);
             super.initShader();
         }
     }
 
     @Override // com.reandroid.wallpaper.deepsea.GLBaseView
     public void setForDrawing() {
+        Log.d("DeepSea", "Sea.setForDrawing() - mTextureId = " + this.mTextureId + ", mBrightness = " + this.mBrightness);
         GLES20.glUseProgram(this.mProgramHandle);
         this.mVertices.position(0);
         GLES20.glVertexAttribPointer(this.mPositionHandle, 3, 5126, false, 20, (Buffer) this.mVertices);
