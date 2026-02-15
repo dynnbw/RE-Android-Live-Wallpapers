@@ -2,7 +2,7 @@ package com.reandroid.wallpaper.settings;
 
 import android.content.Context;
 import android.util.AttributeSet;
-import android.view.View;
+import android.view.ViewGroup;
 import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
@@ -63,7 +63,7 @@ public class PreviewPreference extends Preference {
             ratio = DEFAULT_PREVIEW_RATIO;
         }
 
-        View.LayoutParams layoutParams = container.getLayoutParams();
+        ViewGroup.LayoutParams layoutParams = container.getLayoutParams();
         if (layoutParams instanceof ConstraintLayout.LayoutParams) {
             ConstraintLayout.LayoutParams params = (ConstraintLayout.LayoutParams) layoutParams;
             params.dimensionRatio = ratio;
