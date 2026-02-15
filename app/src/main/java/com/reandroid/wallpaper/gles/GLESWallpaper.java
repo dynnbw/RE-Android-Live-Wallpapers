@@ -128,6 +128,7 @@ public abstract class GLESWallpaper extends WallpaperService {
                         Resources res = getApplicationContext() != null ? getApplicationContext().getResources() : getResources();
                         mScene.init(holder.getSurface(), res, isPreview());
                         mScene.setResources(res);
+                        mScene.resize(width, height);
                     }
                 }
             } else {
@@ -166,6 +167,7 @@ public abstract class GLESWallpaper extends WallpaperService {
                     Resources res = getApplicationContext() != null ? getApplicationContext().getResources() : getResources();
                     mScene.init(holder.getSurface(), res, isPreview());
                     mScene.setResources(res);
+                    mScene.resize(width, height);
                 } else {
                     mScene.resize(width, height);
                 }
@@ -270,6 +272,7 @@ public abstract class GLESWallpaper extends WallpaperService {
                         Resources res = getApplicationContext() != null ? getApplicationContext().getResources() : getResources();
                         mScene.init(surface, res, isPreview());
                         mScene.setResources(res);
+                        mScene.resize(width, height);
                     }
                 }
             }
