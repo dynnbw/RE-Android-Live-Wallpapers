@@ -4172,7 +4172,7 @@ class Sea extends GLBaseView {
     public Sea() {
         this.mVerticesData = new float[]{-6.0f, 9.5f, -10.0f, 0.0f, 0.0f, -6.0f, -9.5f, -10.0f, 0.0f, 1.0f, 6.0f, -9.5f, -10.0f, 1.0f, 1.0f, 6.0f, 9.5f, -10.0f, 1.0f, 0.0f};
         this.mIndicesData = new short[]{0, 1, 2, 0, 2, 3};
-        this.mBrightness = -1.0f;
+        this.mBrightness = 0.0f;
         this.mBackgroundImage = null;
     }
 
@@ -4180,7 +4180,7 @@ class Sea extends GLBaseView {
         super(context);
         this.mVerticesData = new float[]{-6.0f, 9.5f, -10.0f, 0.0f, 0.0f, -6.0f, -9.5f, -10.0f, 0.0f, 1.0f, 6.0f, -9.5f, -10.0f, 1.0f, 1.0f, 6.0f, 9.5f, -10.0f, 1.0f, 0.0f};
         this.mIndicesData = new short[]{0, 1, 2, 0, 2, 3};
-        this.mBrightness = -1.0f;
+        this.mBrightness = 0.0f;
         this.mBackgroundImage = null;
     }
 
@@ -4228,6 +4228,7 @@ class Sea extends GLBaseView {
         GLES20.glEnable(3553);
         GLES20.glUniform1i(this.mTextureHandle, 0);
         GLES20.glUniform1f(this.mBrightnessHandle, this.mBrightness);
+        Log.d("DeepSea", "Sea.setForDrawing: textureId=" + this.mTextureId + ", brightness=" + this.mBrightness);
     }
 
     @Override // com.reandroid.wallpaper.deepsea.GLBaseView
@@ -4250,6 +4251,7 @@ class Sea extends GLBaseView {
 
     public void setBrightness(float f) {
         this.mBrightness = f;
+        Log.d("DeepSea", "Sea.setBrightness called: " + f);
     }
 
     public void changeDisplay(int i, int i2) {
