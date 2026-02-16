@@ -2,8 +2,7 @@ package com.reandroid.wallpaper.luminousdots.classes;
 
 import android.opengl.GLES20;
 import android.opengl.Matrix;
-import com.reandroid.wallpaper.luminousdots.utils.GraphicCell;
-import com.reandroid.wallpaper.luminousdots.utils.MotionThreadRandom;
+import com.reandroid.wallpaper.luminousdots.utils.MotionThreadDefault;
 import com.reandroid.wallpaper.luminousdots.utils.PatternSetting;
 import com.reandroid.wallpaper.luminousdots.utils.SmallGLUT;
 import java.nio.Buffer;
@@ -13,7 +12,7 @@ import java.nio.ShortBuffer;
 public class RandomModel {
     public GraphicCell mGraphicCell;
     public PatternSetting mPatternSetting;
-    public MotionThreadRandom motionThread;
+    public MotionThreadDefault motionThread;
     public int objCntX;
     public int objCntY;
     private float x;
@@ -37,9 +36,8 @@ public class RandomModel {
 
     public void draw(ShortBuffer shortBuffer, int i, float f, long j, float f2, float f3, float f4) {
         if (this.motionThread != null) {
-            this.motionThread.eventStartTime = this.eventStartTime;
-            this.motionThread.eventEndTime = this.eventEndTime;
-            this.motionThread.speedTimer = f4;
+            this.motionThread.SystemTimer = this.eventStartTime;
+            this.motionThread.SystemTimer = this.eventEndTime;
             if (this.motionThread.runState == 3) {
                 this.isEventEnd = true;
                 stopMotionThread();
@@ -49,26 +47,18 @@ public class RandomModel {
             try {
                 if (Const.resourceDeleted) {
                     FloatBuffer attrBuffer = this.mGraphicCell.getAttrBuffer(0);
-                    if (SmallGLUT.maPositionHandle >= 0) {
-                        attrBuffer.position(0);
-                        GLES20.glVertexAttribPointer(SmallGLUT.maPositionHandle, 3, 5126, false, 48, (Buffer) attrBuffer);
-                        GLES20.glEnableVertexAttribArray(SmallGLUT.maPositionHandle);
-                    }
-                    if (SmallGLUT.maTextureHandle >= 0) {
-                        attrBuffer.position(3);
-                        GLES20.glVertexAttribPointer(SmallGLUT.maTextureHandle, 2, 5126, false, 48, (Buffer) attrBuffer);
-                        GLES20.glEnableVertexAttribArray(SmallGLUT.maTextureHandle);
-                    }
-                    if (SmallGLUT.maAlphaHandle >= 0) {
-                        attrBuffer.position(5);
-                        GLES20.glVertexAttribPointer(SmallGLUT.maAlphaHandle, 1, 5126, false, 48, (Buffer) attrBuffer);
-                        GLES20.glEnableVertexAttribArray(SmallGLUT.maAlphaHandle);
-                    }
-                    if (SmallGLUT.maColorHandle >= 0) {
-                        attrBuffer.position(6);
-                        GLES20.glVertexAttribPointer(SmallGLUT.maColorHandle, 4, 5126, false, 48, (Buffer) attrBuffer);
-                        GLES20.glEnableVertexAttribArray(SmallGLUT.maColorHandle);
-                    }
+                    attrBuffer.position(0);
+                    GLES20.glVertexAttribPointer(SmallGLUT.maPositionHandle, 3, 5126, false, 48, (Buffer) attrBuffer);
+                    GLES20.glEnableVertexAttribArray(SmallGLUT.maPositionHandle);
+                    attrBuffer.position(3);
+                    GLES20.glVertexAttribPointer(SmallGLUT.maTextureHandle, 2, 5126, false, 48, (Buffer) attrBuffer);
+                    GLES20.glEnableVertexAttribArray(SmallGLUT.maTextureHandle);
+                    attrBuffer.position(5);
+                    GLES20.glVertexAttribPointer(SmallGLUT.maAlphaHandle, 1, 5126, false, 48, (Buffer) attrBuffer);
+                    GLES20.glEnableVertexAttribArray(SmallGLUT.maAlphaHandle);
+                    attrBuffer.position(6);
+                    GLES20.glVertexAttribPointer(SmallGLUT.maColorHandle, 4, 5126, false, 48, (Buffer) attrBuffer);
+                    GLES20.glEnableVertexAttribArray(SmallGLUT.maColorHandle);
                     Matrix.setLookAtM(this.mVMatrix, 0, 0.0f, 0.0f, -SmallGLUT.mHeight, 0.0f, 0.0f, 0.0f, f2, f3, 0.0f);
                     Matrix.setRotateM(this.mMMatrix, 0, 180.0f, 0.0f, 1.0f, 0.0f);
                     Matrix.multiplyMM(this.mMVPMatrix, 0, this.mVMatrix, 0, this.mMMatrix, 0);
@@ -94,13 +84,13 @@ public class RandomModel {
         if (this.motionThread != null) {
             stopMotionThread();
         }
-        this.motionThread = new MotionThreadRandom(this.mGraphicCell.getAttrBuffer(i), this.mGraphicCell.eventTimer, f, this.objCntY * this.objCntX);
-        this.motionThread.runState = (char) 1;
+        this.motionThread = new MotionThreadDefault(this.mGraphicCell.getAttrBuffer(i), this.mGraphicCell.eventTimer, f, 0.0f, this.objCntY * this.objCntX);
+        this.motionThread.runState = 1;
     }
 
     public void startMotionThread(long j) {
         if (this.motionThread != null && this.motionThread.runState == 1) {
-            this.motionThread.runState = (char) 2;
+            this.motionThread.runState = 2;
             this.motionThread.start();
         }
         if (this.motionThread != null) {
@@ -110,9 +100,11 @@ public class RandomModel {
 
     public void stopMotionThread() {
         if (this.motionThread != null && this.motionThread.isAlive()) {
-            this.motionThread.runState = (char) 3;
+            this.motionThread.runState = 3;
             this.motionThread.interrupt();
         }
         this.motionThread = null;
     }
+
 }
+
