@@ -84,16 +84,79 @@ public class FlsorescenceSettingsFragment extends PreferenceFragmentCompat {
     @Override
     public void onResume() {
         super.onResume();
+        // dot color scheme
         androidx.preference.ListPreference colorPref = findPreference(KEY_FLSORESCENCE_COLOR);
         if (colorPref != null) {
             colorPref.setOnPreferenceChangeListener((preference, newValue) -> {
                 int colorScheme = 0;
-                try {
-                    colorScheme = Integer.parseInt(newValue.toString());
-                } catch (Exception ignored) {}
+                try { colorScheme = Integer.parseInt(newValue.toString()); } catch (Exception ignored) {}
                 PreviewPreference preview = findPreference("pref_preview");
                 if (preview != null && preview.getScene() instanceof FlsorescenceGL) {
                     ((FlsorescenceGL) preview.getScene()).setColorScheme(colorScheme);
+                }
+                return true;
+            });
+        }
+        // dot scale
+        androidx.preference.SeekBarPreference scalePref = findPreference(KEY_FLSORESCENCE_SCALE);
+        if (scalePref != null) {
+            scalePref.setOnPreferenceChangeListener((preference, newValue) -> {
+                int progress = (int) newValue;
+                float scale = 0.5f + (progress - 50) * 0.01f;
+                PreviewPreference preview = findPreference("pref_preview");
+                if (preview != null && preview.getScene() instanceof FlsorescenceGL) {
+                    ((FlsorescenceGL) preview.getScene()).setScale(scale);
+                }
+                return true;
+            });
+        }
+        // motion speed
+        androidx.preference.SeekBarPreference speedPref = findPreference(KEY_FLSORESCENCE_SPEED);
+        if (speedPref != null) {
+            speedPref.setOnPreferenceChangeListener((preference, newValue) -> {
+                int progress = (int) newValue;
+                float speed = 0.5f + (progress - 50) * 0.01f;
+                PreviewPreference preview = findPreference("pref_preview");
+                if (preview != null && preview.getScene() instanceof FlsorescenceGL) {
+                    ((FlsorescenceGL) preview.getScene()).setSpeed(speed);
+                }
+                return true;
+            });
+        }
+        // dot quantity
+        androidx.preference.SeekBarPreference amountPref = findPreference(KEY_FLSORESCENCE_AMOUNT);
+        if (amountPref != null) {
+            amountPref.setOnPreferenceChangeListener((preference, newValue) -> {
+                int dots = (int) newValue;
+                PreviewPreference preview = findPreference("pref_preview");
+                if (preview != null && preview.getScene() instanceof FlsorescenceGL) {
+                    ((FlsorescenceGL) preview.getScene()).setAmount(dots);
+                }
+                return true;
+            });
+        }
+        // motion pattern
+        androidx.preference.ListPreference patternPref = findPreference(KEY_FLSORESCENCE_PATTERN);
+        if (patternPref != null) {
+            patternPref.setOnPreferenceChangeListener((preference, newValue) -> {
+                int pattern = 0;
+                try { pattern = Integer.parseInt(newValue.toString()); } catch (Exception ignored) {}
+                PreviewPreference preview = findPreference("pref_preview");
+                if (preview != null && preview.getScene() instanceof FlsorescenceGL) {
+                    ((FlsorescenceGL) preview.getScene()).setPattern(pattern);
+                }
+                return true;
+            });
+        }
+        // dot shape
+        androidx.preference.ListPreference shapePref = findPreference(KEY_FLSORESCENCE_SHAPE);
+        if (shapePref != null) {
+            shapePref.setOnPreferenceChangeListener((preference, newValue) -> {
+                int shape = 0;
+                try { shape = Integer.parseInt(newValue.toString()); } catch (Exception ignored) {}
+                PreviewPreference preview = findPreference("pref_preview");
+                if (preview != null && preview.getScene() instanceof FlsorescenceGL) {
+                    ((FlsorescenceGL) preview.getScene()).setShape(shape);
                 }
                 return true;
             });
