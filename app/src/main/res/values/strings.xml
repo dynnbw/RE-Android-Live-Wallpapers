@@ -91,6 +91,10 @@
     <string name="wallpaper_deepsea">Deep Sea</string>
     <string name="wallpaper_deepsea_author">Samsung</string>
     <string name="wallpaper_deepsea_desc">Translucent jellyfish swim through the deep sea.</string>
+
+    <string name="wallpaper_luminousdots">Luminous Dots</string>
+    <string name="wallpaper_luminousdots_author">Samsung</string>
+    <string name="wallpaper_luminousdots_desc">Glowing dots move smoothly across the screen as if alive.</string>
     
     <!-- Wallpaper showing a clock -->
     <string name="wallpaper_clock">Polar Clock</string>

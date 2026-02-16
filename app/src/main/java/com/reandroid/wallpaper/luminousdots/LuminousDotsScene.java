@@ -1,0 +1,138 @@
+package com.reandroid.wallpaper.luminousdots;
+
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+
+import com.reandroid.wallpaper.gles.GLESScene;
+import com.samsung.android.livewallpaper.luminousdots.LuminousDotsRenderer;
+import com.samsung.android.livewallpaper.luminousdots.classes.Const;
+
+public class LuminousDotsScene extends GLESScene {
+    private final Context mContext;
+    private LuminousDotsRenderer mRenderer;
+    private BroadcastReceiver mBatteryReceiver;
+    private BroadcastReceiver mScreenOffReceiver;
+    private boolean mSurfaceCreated;
+    private boolean mPendingResize = true;
+    private int mPendingWidth;
+    private int mPendingHeight;
+
+    public LuminousDotsScene(int width, int height, Context context) {
+        super(width, height);
+        mContext = context;
+        mPendingWidth = width;
+        mPendingHeight = height;
+    }
+
+    @Override
+    protected void onCreate() {
+        if (mRenderer == null) {
+            mRenderer = new LuminousDotsRenderer(mContext);
+        }
+        mRenderer.isPreview = isPreview();
+    }
+
+    @Override
+    public void start() {
+        if (mRenderer == null) {
+            return;
+        }
+        registerReceivers();
+        mRenderer.isPreview = isPreview();
+        mRenderer.isVisible = true;
+        if (!mSurfaceCreated) {
+            mRenderer.onSurfaceCreated(null, null);
+            mSurfaceCreated = true;
+            mPendingResize = true;
+        }
+    }
+
+    @Override
+    public void stop() {
+        unregisterReceivers();
+        if (mRenderer != null) {
+            mRenderer.isVisible = false;
+            mRenderer.invisible(false);
+        }
+    }
+
+    @Override
+    public void release() {
+        unregisterReceivers();
+        if (mRenderer != null) {
+            mRenderer.release();
+        }
+        mSurfaceCreated = false;
+    }
+
+    @Override
+    public void resize(int width, int height) {
+        super.resize(width, height);
+        mPendingWidth = width;
+        mPendingHeight = height;
+        mPendingResize = true;
+    }
+
+    @Override
+    public void drawFrame(long timeMs) {
+        if (mRenderer == null) {
+            return;
+        }
+        if (mPendingResize) {
+            mRenderer.onSurfaceChanged(null, mPendingWidth, mPendingHeight);
+            mPendingResize = false;
+        }
+        mRenderer.onDrawFrame(null);
+    }
+
+    private void registerReceivers() {
+        if (mBatteryReceiver == null) {
+            mBatteryReceiver = new BroadcastReceiver() {
+                @Override
+                public void onReceive(Context context, Intent intent) {
+                    if (Intent.ACTION_BATTERY_CHANGED.equals(intent.getAction())) {
+                        Const.batteryLevel = intent.getIntExtra("level", 0);
+                    }
+                }
+            };
+            IntentFilter batteryFilter = new IntentFilter();
+            batteryFilter.addAction(Intent.ACTION_BATTERY_CHANGED);
+            batteryFilter.addAction(Intent.ACTION_BATTERY_LOW);
+            mContext.registerReceiver(mBatteryReceiver, batteryFilter);
+        }
+
+        if (mScreenOffReceiver == null) {
+            mScreenOffReceiver = new BroadcastReceiver() {
+                @Override
+                public void onReceive(Context context, Intent intent) {
+                    if (Intent.ACTION_SCREEN_OFF.equals(intent.getAction())
+                            && mRenderer != null
+                            && !isPreview()) {
+                        mRenderer.onScreenOffEvent();
+                    }
+                }
+            };
+            mContext.registerReceiver(mScreenOffReceiver, new IntentFilter(Intent.ACTION_SCREEN_OFF));
+        }
+    }
+
+    private void unregisterReceivers() {
+        if (mBatteryReceiver != null) {
+            try {
+                mContext.unregisterReceiver(mBatteryReceiver);
+            } catch (IllegalArgumentException ignored) {
+            }
+            mBatteryReceiver = null;
+        }
+
+        if (mScreenOffReceiver != null) {
+            try {
+                mContext.unregisterReceiver(mScreenOffReceiver);
+            } catch (IllegalArgumentException ignored) {
+            }
+            mScreenOffReceiver = null;
+        }
+    }
+}
