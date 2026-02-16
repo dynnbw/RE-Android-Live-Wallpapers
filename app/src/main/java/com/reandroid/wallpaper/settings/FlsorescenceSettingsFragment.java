@@ -80,4 +80,23 @@ public class FlsorescenceSettingsFragment extends PreferenceFragmentCompat {
             android.widget.Toast.makeText(requireContext(), R.string.no_live_wallpaper_support, android.widget.Toast.LENGTH_SHORT).show();
         }
     }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        androidx.preference.ListPreference colorPref = findPreference(KEY_FLSORESCENCE_COLOR);
+        if (colorPref != null) {
+            colorPref.setOnPreferenceChangeListener((preference, newValue) -> {
+                int colorScheme = 0;
+                try {
+                    colorScheme = Integer.parseInt(newValue.toString());
+                } catch (Exception ignored) {}
+                PreviewPreference preview = findPreference("pref_preview");
+                if (preview != null && preview.getScene() instanceof FlsorescenceGL) {
+                    ((FlsorescenceGL) preview.getScene()).setColorScheme(colorScheme);
+                }
+                return true;
+            });
+        }
+    }
 }
