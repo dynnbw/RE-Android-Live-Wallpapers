@@ -1,17 +1,3 @@
-package com.reandroid.wallpaper.LuminousDots;
-
-import android.content.Context;
-import android.opengl.GLES20;
-import android.opengl.Matrix;
-import java.nio.ShortBuffer;
-import java.util.concurrent.ConcurrentHashMap;
-
-public class LuminousDotsRenderer {
-    // TODO: 迁移核心成员变量与渲染逻辑
-    private Context mContext;
-    private ConcurrentHashMap<Integer, classes.Glow> mGlowList = new ConcurrentHashMap<>();
-    // ...existing code...
-}
 package com.reandroid.wallpaper.luminousdots;
 
 import android.app.KeyguardManager;
@@ -774,7 +760,7 @@ public class LuminousDotsRenderer extends SmallGLUT {
         if (this.mMDownPattern != null && ((!this.isScreenOff || this.isPreview) && this.mBgAlphaLeftDown > 0.0f)) {
             GLES20.glUniform1f(mAlphaLoc, this.mBgAlphaLeftDown);
             this.mMDownPattern.setTransration((-f3) / 2.0f, -f3, 0.0f);
-            this.mMDownPattern.setRotateAng(this.rotateType[this.rotateArrIdx[this.rotateIdxLeftDown][0]][0
+            this.mMDownPattern.setRotateAng(this.rotateType[this.rotateArrIdx[this.rotateIdxLeftDown][0]][0], this.rotateType[this.rotateArrIdx[this.rotateIdxLeftDown][0]][1], this.rotateType[this.rotateArrIdx[this.rotateIdxLeftDown][0]][2], this.rotateType[this.rotateArrIdx[this.rotateIdxLeftDown][0]][3]);
             this.mMDownPattern.draw(this.mIndicsBuffer, 0, this.mScale, j, this.cameraPx, this.cameraPy);
         }
         if (this.mMDownPattern != null && ((!this.isScreenOff || this.isPreview) && this.mBgAlphaLeftDown > 0.0f)) {

@@ -1,4 +1,4 @@
-package com.reandroid.wallpaper.LuminousDots.utils;
+package com.reandroid.wallpaper.luminousdots.utils;
 
 public abstract class SmallGLUT {
     public static int mAlphaLoc;
