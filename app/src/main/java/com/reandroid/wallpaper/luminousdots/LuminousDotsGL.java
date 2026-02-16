@@ -68,8 +68,8 @@ public class LuminousDotsGL extends GLESScene {
     @Override
     protected void onCreate() {
         // 尝试使用原渲染器中的着色器声明（精简版）以兼容原有属性/uniform
-        final String vs = "uniform int uIsGradiatObj;\nvarying  float vIsGradiatObj;\nuniform mat4 u_mvpMatrix;\nattribute vec3 a_position;\nattribute vec2 a_texCoord;\nattribute vec4 aColor;\nvarying vec2 v_texCoord;\nvarying float vAlpha;\nvarying vec4 vColor;\nvoid main() { v_texCoord = a_texCoord; gl_Position.xyz = a_position; gl_Position.w = 1.0; gl_Position = u_mvpMatrix * gl_Position; vColor = aColor; vIsGradiatObj = float(uIsGradiatObj); vAlpha = 1.0; }";
-        final String fs = "precision mediump float; varying vec2 v_texCoord; varying float vAlpha; varying vec4 vColor; uniform float uAlpha; uniform vec4 uColor; uniform sampler2D s_texture; void main() { vec4 baseColor = texture2D(s_texture, v_texCoord); baseColor = baseColor * vColor; gl_FragColor = baseColor * vAlpha * uAlpha; }";
+        final String vs = "uniform int uIsGradiatObj;                         \t\t\t\nvarying  float vIsGradiatObj;                         \t\t\nuniform float u_BatteryAlpha;                               \nuniform float u_gradiantUpYStart;                         \nuniform float u_gradiantDownYStart;                     \nuniform float u_gradiantYUpGap;                     \t\t\nuniform float u_gradiantYDownGap;                     \t\nuniform mat4 u_mvpMatrix;                   \t\t\t\t\nattribute vec3 a_position;                        \t\t\t\t\nattribute vec2 a_texCoord;   \t\t\t\t\t\t\t\nvarying vec2 v_texCoord;     \t\t\t\t\t\t\t\nvarying float vAlpha; \t\t\t\t\t\t\t\t\nattribute vec4 aColor;\t\t\t\t\t\t\t\t\t\nvarying vec4 vColor;\t\t\t\t \t\t\t\t\nvoid main()                                          \t\t\t\t\n{                                                    \t\t\t\t\t\t\n \t\tv_texCoord = a_texCoord;  \t\t\t\t\t\t\t\n  \tgl_Position.xyz = a_position;                      \t\t\n  \tgl_Position.w = 1.0;                      \t\t\t\t\t\n \tgl_Position = u_mvpMatrix * gl_Position;  \t\t\t\n  \tvColor = aColor;\t\t\t\t\t\t\t\t\t\t\n  \tvIsGradiatObj = float(uIsGradiatObj);\t\t\t\t\t\t\n  \tvAlpha = 1.0;\t\t\t\t\t\t\t\t\t\n\tif( vIsGradiatObj <  1.0 )\t\t\t\t\t\t\t\n\t\tvColor.a = aColor.a * u_BatteryAlpha;\t\t\t\n  \t\tvAlpha = vColor.a;\t\t\t\t\t\t\t\n\t} \t\t\t\t\t\t\t\n  \t\tfloat gradiantAlpha = 1.0;                \t\t\t\t\n  \t\tif(gl_Position.y < u_gradiantDownYStart && gl_Position.y < 0.0){     \t\t\t\n  \t\t\tif(u_gradiantYDownGap > (u_gradiantDownYStart - gl_Position.y )){\t\t\n  \t\t\t\tgradiantAlpha = 1.0  - ( (u_gradiantDownYStart - gl_Position.y) / u_gradiantYDownGap);\t\n  \t\t\t}else{\t\t\t\t\t\t\t\n  \t\t\t\tgradiantAlpha = 0.0;\t\t\t\t\n  \t\t\t}\t\t\t\t\t\n  \t\t}\t\t\t\t\t\t\t\n \t\tif(gl_Position.y > u_gradiantUpYStart && gl_Position.y > 0.0){     \t\t\t\n  \t\t\tif(u_gradiantYUpGap > ( gl_Position.y - u_gradiantUpYStart )){\t\t\n  \t\t\t\tgradiantAlpha = 1.0  - ( (gl_Position.y - u_gradiantUpYStart) / u_gradiantYUpGap);\t\n  \t\t\t}else{\t\t\t\t\t\t\t\n  \t\t\t\tgradiantAlpha = 0.0;\t\t\t\t\n  \t\t\t}\t\t\t\t\t\n  \t\t}\t\t\t\t\t\t\n  vAlpha = vAlpha * gradiantAlpha;\t\t\t\n}";
+        final String fs = "precision mediump float;                             \t\t\t\nvarying vec2 v_texCoord;                            \t\t\t\t\nvarying float vAlpha; \t\t\t\t\t\t\t\t\t\nvarying vec4 vColor; \t\t\t\t\t\t\t\t\t\nvarying float v_TexIdx;\t\t\t \t\t\t\t\t\nuniform float uAlpha;                         \t\t\t\t\t\t\nuniform vec4 uColor;                         \t\t\t\t\t\t\nuniform sampler2D s_texture;                         \t\t\t\nuniform sampler2D s_texture1;                         \t\t\t\nvarying float vIsGradiatObj;                         \t\t\t\t\nvoid main()                                          \t\t\t\t\n{                                                    \t\t\t\t\n  \tvec4 baseColor;\t\t\t\t\t\t\t\t\t\n\tbaseColor = texture2D( s_texture, v_texCoord );\t\t\n\tif(vIsGradiatObj >= 1.0)\t\t\t\t\t\t\t\n \t\tbaseColor = uColor;\t\t\t\t\t\t\t\n\telse \t\t\t\t\t\t\t\t\t\t\t\n\t\tbaseColor = baseColor*vColor;\t\t\t\t\t\n  \tgl_FragColor = baseColor*vAlpha*uAlpha;\t\t\t\t\n}";
         mProgram = ESShader.loadProgram(vs, fs);
         if (mProgram == 0) {
             Log.w(TAG, "shader program failed to compile");
@@ -80,6 +80,12 @@ public class LuminousDotsGL extends GLESScene {
         SmallGLUT.mObjTexLoc = GLES20.glGetUniformLocation(mProgram, "s_texture");
         SmallGLUT.mColorLoc = GLES20.glGetUniformLocation(mProgram, "uColor");
         SmallGLUT.mAlphaLoc = GLES20.glGetUniformLocation(mProgram, "uAlpha");
+        SmallGLUT.mBatteryAlphaLoc = GLES20.glGetUniformLocation(mProgram, "u_BatteryAlpha");
+        SmallGLUT.mGradiantDownStartLoc = GLES20.glGetUniformLocation(mProgram, "u_gradiantDownYStart");
+        SmallGLUT.mGradiantUpStartLoc = GLES20.glGetUniformLocation(mProgram, "u_gradiantUpYStart");
+        SmallGLUT.mGradiantGapUpLoc = GLES20.glGetUniformLocation(mProgram, "u_gradiantYUpGap");
+        SmallGLUT.mGradiantGapDownLoc = GLES20.glGetUniformLocation(mProgram, "u_gradiantYDownGap");
+        SmallGLUT.mIsGradiantLoc = GLES20.glGetUniformLocation(mProgram, "uIsGradiatObj");
         maPosition = GLES20.glGetAttribLocation(mProgram, "a_position");
         maTexCoord = GLES20.glGetAttribLocation(mProgram, "a_texCoord");
         // populate SmallGLUT shared handles (legacy code expects these static fields)
@@ -207,6 +213,15 @@ public class LuminousDotsGL extends GLESScene {
         Matrix.setIdentityM(mModel, 0);
         Matrix.multiplyMM(mMVP, 0, mProjection, 0, mModel, 0);
         GLES20.glUniformMatrix4fv(SmallGLUT.mMVPLoc, 1, false, mMVP, 0);
+        // set basic uniform defaults (battery/gradient/color/alpha)
+        GLES20.glUniform1f(SmallGLUT.mAlphaLoc, 1.0f);
+        GLES20.glUniform4f(SmallGLUT.mColorLoc, 1.0f, 1.0f, 1.0f, 1.0f);
+        if (SmallGLUT.mBatteryAlphaLoc >= 0) GLES20.glUniform1f(SmallGLUT.mBatteryAlphaLoc, 1.0f);
+        if (SmallGLUT.mGradiantDownStartLoc >= 0) GLES20.glUniform1f(SmallGLUT.mGradiantDownStartLoc, -10000.0f);
+        if (SmallGLUT.mGradiantUpStartLoc >= 0) GLES20.glUniform1f(SmallGLUT.mGradiantUpStartLoc, 10000.0f);
+        if (SmallGLUT.mGradiantGapUpLoc >= 0) GLES20.glUniform1f(SmallGLUT.mGradiantGapUpLoc, 10000.0f);
+        if (SmallGLUT.mGradiantGapDownLoc >= 0) GLES20.glUniform1f(SmallGLUT.mGradiantGapDownLoc, 10000.0f);
+        if (SmallGLUT.mIsGradiantLoc >= 0) GLES20.glUniform1i(SmallGLUT.mIsGradiantLoc, 0);
         // enable blending (legacy wallpaper uses additive/premultiplied blending)
         GLES20.glEnable(GLES20.GL_BLEND);
         GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA);
