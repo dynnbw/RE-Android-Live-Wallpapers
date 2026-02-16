@@ -91,10 +91,6 @@
     <string name="wallpaper_deepsea">Deep Sea</string>
     <string name="wallpaper_deepsea_author">Samsung</string>
     <string name="wallpaper_deepsea_desc">Translucent jellyfish swim through the deep sea.</string>
-
-    <string name="wallpaper_luminousdots">Luminous Dots</string>
-    <string name="wallpaper_luminousdots_author">Samsung</string>
-    <string name="wallpaper_luminousdots_desc">Glowing dots move smoothly across the screen as if alive.</string>
     
     <!-- Wallpaper showing a clock -->
     <string name="wallpaper_clock">Polar Clock</string>
@@ -176,20 +172,6 @@
     <string name="settings_entry_holospiral">Holo Spiral</string>
     <string name="settings_entry_bluesea">Blue Sea</string>
     <string name="settings_entry_deepsea">Deep Sea</string>
-    <string name="settings_entry_luminousdots">Luminous Dots</string>
-
-    <string name="luminousdots_shape_title">Dot shape</string>
-    <string name="luminousdots_shape_summary">Change the shape of each dot</string>
-    <string name="luminousdots_color_title">Dot colour scheme</string>
-    <string name="luminousdots_color_summary">Change the colour scheme</string>
-    <string name="luminousdots_scale_title">Dot scale</string>
-    <string name="luminousdots_scale_summary">Change the scale of each dot</string>
-    <string name="luminousdots_amount_title">Dot quantity</string>
-    <string name="luminousdots_amount_summary">Change quantity of dots</string>
-    <string name="luminousdots_pattern_title">Motion pattern</string>
-    <string name="luminousdots_pattern_summary">Change motion pattern</string>
-    <string name="luminousdots_speed_title">Motion speed</string>
-    <string name="luminousdots_speed_summary">Change the speed of movement</string>
 
     <string name="pref_fall_leaf_count">Leaf count</string>
     <string name="pref_fall_leaf_count_summary">Adjust the number of falling leaves (affects performance)</string>
@@ -385,5 +367,9 @@
     <string name="wallpaper_bluesea_desc">Translucent sea creatures floating in brilliant blue sea.</string>
 
     <string name="openweather_api_key">YOUR_OPENWEATHER_API_KEY</string>
+
+    <!-- Luminous Dots -->
+    <string name="wallpaper_luminousdots">Luminous Dots</string>
+    <string name="app_description">Luminous Dots live wallpaper</string>
 
 </resources>

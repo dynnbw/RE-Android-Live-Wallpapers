@@ -1,71 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
-
-    <com.reandroid.wallpaper.settings.PreviewPreference
-        android:key="pref_preview"
-        android:title="@string/pref_live_preview" />
-
-    <Preference
-        android:key="pref_open_wallpaper_picker"
-        android:title="@string/pref_open_wallpaper_picker"
-        android:layout="@layout/preference_modern_item" />
-
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <SeekBarPreference
+        android:key="luminous_scale"
+        android:title="Scale"
+        android:defaultValue="0"
+        android:max="5" />
+    <SeekBarPreference
+        android:key="luminous_amount"
+        android:title="Amount"
+        android:defaultValue="0"
+        android:max="10" />
     <ListPreference
-        android:key="shapeRate"
-        android:title="@string/luminousdots_shape_title"
-        android:summary="@string/luminousdots_shape_summary"
-        android:entries="@array/luminousdots_shape_entries"
-        android:entryValues="@array/luminousdots_entry_values"
-        android:defaultValue="0"
-        android:layout="@layout/preference_modern_item" />
-
-    <androidx.preference.SeekBarPreference
-        android:key="scaleRate"
-        android:title="@string/luminousdots_scale_title"
-        android:summary="@string/luminousdots_scale_summary"
-        android:defaultValue="0"
-        android:max="5"
-        app:min="-5"
-        app:showSeekBarValue="true"
-        android:layout="@layout/preference_modern_seekbar" />
-
-    <androidx.preference.SeekBarPreference
-        android:key="unitCnt"
-        android:title="@string/luminousdots_amount_title"
-        android:summary="@string/luminousdots_amount_summary"
-        android:defaultValue="0"
-        android:max="5"
-        app:min="-5"
-        app:showSeekBarValue="true"
-        android:layout="@layout/preference_modern_seekbar" />
-
-    <ListPreference
-        android:key="selectColor"
-        android:title="@string/luminousdots_color_title"
-        android:summary="@string/luminousdots_color_summary"
-        android:entries="@array/luminousdots_color_entries"
-        android:entryValues="@array/luminousdots_entry_values"
-        android:defaultValue="0"
-        android:layout="@layout/preference_modern_item" />
-
-    <ListPreference
-        android:key="unitPattern"
-        android:title="@string/luminousdots_pattern_title"
-        android:summary="@string/luminousdots_pattern_summary"
-        android:entries="@array/luminousdots_pattern_entries"
-        android:entryValues="@array/luminousdots_entry_values"
-        android:defaultValue="0"
-        android:layout="@layout/preference_modern_item" />
-
-    <androidx.preference.SeekBarPreference
-        android:key="speedRate"
-        android:title="@string/luminousdots_speed_title"
-        android:summary="@string/luminousdots_speed_summary"
-        android:defaultValue="0"
-        android:max="5"
-        app:min="-5"
-        app:showSeekBarValue="true"
-        android:layout="@layout/preference_modern_seekbar" />
-
+        android:key="luminous_color"
+        android:title="Color"
+        android:entries="@array/color_preference_entries"
+        android:entryValues="@array/preference_entryvalues"
+        android:defaultValue="0" />
 </PreferenceScreen>
