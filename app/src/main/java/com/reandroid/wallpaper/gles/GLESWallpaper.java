@@ -245,9 +245,22 @@ public abstract class GLESWallpaper extends WallpaperService {
             Surface surface = mHolder == null ? null : mHolder.getSurface();
             
             EGLSurface eglSurface = EGL14.EGL_NO_SURFACE;
-            if (surface != null && surface.isValid()) {
-                int[] surfaceAttribs = {EGL14.EGL_NONE};
-                eglSurface = EGL14.eglCreateWindowSurface(display, config, surface, surfaceAttribs, 0);
+            int[] surfaceAttribs = {EGL14.EGL_NONE};
+            for (int attempt = 0; attempt < 20 && mRunning; attempt++) {
+                surface = mHolder == null ? null : mHolder.getSurface();
+                if (surface != null && surface.isValid()) {
+                    eglSurface = EGL14.eglCreateWindowSurface(display, config, surface, surfaceAttribs, 0);
+                    if (eglSurface != null && eglSurface != EGL14.EGL_NO_SURFACE) {
+                        break;
+                    }
+                }
+                try {
+                    Thread.sleep(50L);
+                } catch (InterruptedException ignored) {
+                    Thread.currentThread().interrupt();
+                    mRunning = false;
+                    break;
+                }
             }
 
             if (eglSurface == null || eglSurface == EGL14.EGL_NO_SURFACE) {
