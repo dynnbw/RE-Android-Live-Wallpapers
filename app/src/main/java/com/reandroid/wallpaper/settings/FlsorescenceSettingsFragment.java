@@ -130,7 +130,7 @@ public class FlsorescenceSettingsFragment extends PreferenceFragmentCompat {
                 int dots = (int) newValue;
                 PreviewPreference preview = findPreference("pref_preview");
                 if (preview != null && preview.getScene() instanceof FlsorescenceGL) {
-                    ((FlsorescenceGL) preview.getScene()).setAmount(dots);
+                    ((FlsorescenceGL) preview.getScene()).setActiveDots(dots);
                 }
                 return true;
             });
