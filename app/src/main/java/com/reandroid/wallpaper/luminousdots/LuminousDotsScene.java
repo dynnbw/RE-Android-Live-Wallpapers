@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.util.DisplayMetrics;
+import android.util.Log;
 
 import com.reandroid.wallpaper.gles.GLESScene;
 import com.reandroid.wallpaper.luminousdots.LuminousDotsRenderer;
@@ -44,7 +45,9 @@ public class LuminousDotsScene extends GLESScene {
 
     @Override
     public void start() {
+        Log.d("LuminousDotsScene", "start() called, isPreview=" + isPreview());
         if (mRenderer == null) {
+            Log.w("LuminousDotsScene", "Renderer is null, cannot start");
             return;
         }
         registerReceivers();
@@ -52,9 +55,12 @@ public class LuminousDotsScene extends GLESScene {
         mRenderer.isVisible = true;
         mRenderer.isSurfaceSettingOver = false;
         if (!mSurfaceCreated) {
+            Log.d("LuminousDotsScene", "Surface not created yet, calling onSurfaceCreated");
             mRenderer.onSurfaceCreated(null, null);
             mSurfaceCreated = true;
             mPendingResize = true;
+        } else {
+            Log.d("LuminousDotsScene", "Surface already created");
         }
     }
 
@@ -92,24 +98,30 @@ public class LuminousDotsScene extends GLESScene {
 
     @Override
     public void drawFrame(long timeMs) {
+        Log.d("LuminousDotsScene", "drawFrame called, timeMs=" + timeMs + ", mRenderer=" + (mRenderer != null));
         if (mRenderer == null) {
+            Log.w("LuminousDotsScene", "Renderer is null, skipping drawFrame");
             return;
         }
 
         if (mPendingWidth <= 0 || mPendingHeight <= 0) {
+            Log.d("LuminousDotsScene", "Pending size invalid, getting display metrics");
             DisplayMetrics dm = mContext.getResources().getDisplayMetrics();
             mPendingWidth = dm.widthPixels;
             mPendingHeight = dm.heightPixels;
             if (mPendingWidth <= 0 || mPendingHeight <= 0) {
+                Log.w("LuminousDotsScene", "Display metrics also invalid, skipping");
                 return;
             }
             mPendingResize = true;
         }
 
         if (mPendingResize) {
+            Log.d("LuminousDotsScene", "Pending resize, calling onSurfaceChanged: " + mPendingWidth + "x" + mPendingHeight);
             mRenderer.onSurfaceChanged(null, mPendingWidth, mPendingHeight);
             mPendingResize = false;
         }
+        Log.d("LuminousDotsScene", "Calling onDrawFrame");
         mRenderer.onDrawFrame(null);
     }
 

@@ -108,10 +108,13 @@ public class LuminousDotsRenderer extends SmallGLUT {
     }
 
     public void onSurfaceCreated(GL10 gl10, EGLConfig eGLConfig) {
+        Log.d("LuminousDots", "onSurfaceCreated called, gl10=" + gl10 + ", eGLConfig=" + eGLConfig);
         int i;
         int i2;
         while (this.mProgramObject == 0) {
+            Log.d("LuminousDots", "Loading shader program...");
             this.mProgramObject = ESShader.loadProgram("uniform int uIsGradiatObj;                         \t\t\t\nvarying  float vIsGradiatObj;                         \t\t\nuniform float u_BatteryAlpha;                               \nuniform float u_gradiantUpYStart;                         \nuniform float u_gradiantDownYStart;                     \nuniform float u_gradiantYUpGap;                     \t\t\nuniform float u_gradiantYDownGap;                     \t\nuniform mat4 u_mvpMatrix;                   \t\t\t\t\nattribute vec3 a_position;                        \t\t\t\t\nattribute vec2 a_texCoord;   \t\t\t\t\t\t\t\t\t\nvarying vec2 v_texCoord;     \t\t\t\t\t\t\t\t\t\nvarying float vAlpha; \t\t\t\t\t\t\t\t\t\t\t\nattribute vec4 aColor;\t\t\t\t\t\t\t\t\t\t\t\nvarying vec4 vColor;\t\t\t\t\t \t\t\t\t\t\t\nvoid main()                                          \t\t\t\t\n{                                                    \t\t\t\t\t\n \tv_texCoord = a_texCoord;  \t\t\t\t\t\t\t\t\n  \tgl_Position.xyz = a_position;                      \t\t\n  \tgl_Position.w = 1.0;                      \t\t\t\t\t\n \tgl_Position = u_mvpMatrix * gl_Position;  \t\t\t\n  \tvColor = aColor;\t\t\t\t\t\t\t\t\t\t\t\t\n  \tvIsGradiatObj = float(uIsGradiatObj);\t\t\t\t\t\n  \tvAlpha = 1.0;\t\t\t\t\t\t\t\t\t\t\t\t\t\n\tif( vIsGradiatObj <  1.0 ){\t\t\t\t\t\t\t\t\t\n\t\tvColor.a = aColor.a * u_BatteryAlpha;\t\t\t\t\n  \t\tvAlpha = vColor.a;\t\t\t\t\t\t\t\t\t\t\n\t} \t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\n  \tfloat gradiantAlpha = 1.0;                \t\t\t\t\t\n  \tif(gl_Position.y < u_gradiantDownYStart && gl_Position.y < 0.0){     \t\t\t\t\t\t\t\t\t\t\n  \t\tif(u_gradiantYDownGap > (u_gradiantDownYStart - gl_Position.y )){\t\t\t\t\t\t\t\t\t\n  \t\t\tgradiantAlpha = 1.0  - ( (u_gradiantDownYStart - gl_Position.y) / u_gradiantYDownGap);\t\n  \t\t}else{\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\n  \t\t\tgradiantAlpha = 0.0;\t\t\t\t\t\t\t\t\n  \t\t}\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\n  \t}\t\t\t\t\t\t\t\t\t\t\t     \t\t\t\t\t\n \tif(gl_Position.y > u_gradiantUpYStart && gl_Position.y > 0.0){     \t\t\t\t\t\t\t\t\t\t\n  \t\tif(u_gradiantYUpGap > ( gl_Position.y - u_gradiantUpYStart )){\t\t\t\t\t\t\t\t\t\t\n  \t\t\tgradiantAlpha = 1.0  - ( (gl_Position.y - u_gradiantUpYStart) / u_gradiantYUpGap);\t\t\n  \t\t}else{\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\n  \t\t\tgradiantAlpha = 0.0;\t\t\t\t\t\t\t\t\n  \t\t}\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\n  \t}\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\n  vAlpha = vAlpha * gradiantAlpha;\t\t\t\t\t\t\n}\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\n", "precision mediump float;                             \t\t\t\t\nvarying vec2 v_texCoord;                            \t\t\t\t\t\nvarying float vAlpha; \t\t\t\t\t\t\t\t\t\t\t\t\t\nvarying vec4 vColor; \t\t\t\t\t\t\t\t\t\t\t\t\t\nvarying float v_TexIdx;\t\t\t \t\t\t\t\t\t\t\t\t\t\nuniform float uAlpha;                         \t\t\t\t\t\t\t\nuniform vec4 uColor;                         \t\t\t\t\t\t\t\nuniform sampler2D s_texture;                         \t\t\t\t\nuniform sampler2D s_texture1;                         \t\t\t\t\nvarying float vIsGradiatObj;                         \t\t\t\t\t\nvoid main()                                          \t\t\t\t\t\t\n{                                                    \t\t\t\t\t\t\t\n  \tvec4 baseColor;\t\t\t\t\t\t\t\t\t\t\t\t\t\t\n\tbaseColor = texture2D( s_texture, v_texCoord );\t\t\t\n\tif(vIsGradiatObj >= 1.0)\t\t\t\t\t\t\t\t\t\t\t\n \t\tbaseColor = uColor;\t\t\t\t\t\t\t\t\t\t\t\t\n\telse \t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\n\t\tbaseColor = baseColor*vColor;\t\t\t\t\t\t\t\t\n  \tgl_FragColor = baseColor*vAlpha*uAlpha;\t\t\t\t\t\n}                                              \t\t\t\t\t\t\t\t\n");
+            Log.d("LuminousDots", "Shader program loaded: " + this.mProgramObject);
             mMVPLoc = GLES20.glGetUniformLocation(this.mProgramObject, "u_mvpMatrix");
             mObjTexLoc = GLES20.glGetUniformLocation(this.mProgramObject, "s_texture");
             mColorLoc = GLES20.glGetUniformLocation(this.mProgramObject, "uColor");
@@ -126,6 +129,7 @@ public class LuminousDotsRenderer extends SmallGLUT {
             maTextureHandle = GLES20.glGetAttribLocation(this.mProgramObject, "a_texCoord");
             maAlphaHandle = GLES20.glGetAttribLocation(this.mProgramObject, "aAlpha");
             maColorHandle = GLES20.glGetAttribLocation(this.mProgramObject, "aColor");
+            Log.d("LuminousDots", "Attribute handles: pos=" + maPositionHandle + ", tex=" + maTextureHandle + ", alpha=" + maAlphaHandle + ", color=" + maColorHandle);
         }
         this.mScale = (((this.mContext.getSharedPreferences("luminousdots", 0).getInt("scaleRate", 0) + 5) * 17) + 85) / 88.0f;
         if (this.mScale < 1.9f) {
@@ -217,12 +221,15 @@ public class LuminousDotsRenderer extends SmallGLUT {
     }
 
     public void onSurfaceChanged(GL10 gl10, int i, int i2) {
+        Log.d("LuminousDots", "onSurfaceChanged called: width=" + i + ", height=" + i2);
         int i3;
         WallpaperManager wallpaperManager = WallpaperManager.getInstance(this.mContext);
         WindowManager windowManager = (WindowManager) this.mContext.getSystemService("window");
         mWidth = windowManager.getDefaultDisplay().getWidth();
         mHeight = windowManager.getDefaultDisplay().getHeight();
+        Log.d("LuminousDots", "Display size: " + mWidth + "x" + mHeight);
         if (mWidth <= 0 || mHeight <= 0) {
+            Log.w("LuminousDots", "Invalid surface size, skipping initialization");
             return;
         }
         this.xMaxOffset = wallpaperManager.getDesiredMinimumWidth();
@@ -580,6 +587,7 @@ public class LuminousDotsRenderer extends SmallGLUT {
     }
 
     public boolean onDrawFrame(GL10 gl10) {
+        Log.d("LuminousDots", "onDrawFrame called, isVisible=" + this.isVisible + ", isSurfaceSettingOver=" + this.isSurfaceSettingOver + ", isPreview=" + this.isPreview);
         int i;
         int i2;
         int i3;
@@ -591,6 +599,7 @@ public class LuminousDotsRenderer extends SmallGLUT {
         if (!this.isVisible || Const.isSurfaceClear) {
             Const.isSurfaceClear = false;
             this.isDrawingOver = true;
+            Log.d("LuminousDots", "Skipping draw: not visible or surface clear");
             return false;
         }
         if (this.isScreenOff && !this.isPreview) {
