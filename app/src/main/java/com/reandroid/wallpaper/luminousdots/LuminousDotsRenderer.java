@@ -250,6 +250,11 @@ public class LuminousDotsRenderer extends SmallGLUT {
         // 纵向范围根据屏幕高度调整，确保内容在整个屏幕高度上正确显示
         float verticalRange = ((float) mHeight) / ((float) mWidth) * f;  // 基于宽高比调整纵向范围
         Matrix.frustumM(mProjMatrix, 0, -f, f, -verticalRange, verticalRange, 1.4f, i3 + 100);
+        
+        // 根据屏幕比例调整相机位置，确保内容正确显示
+        this.cameraPy = verticalRange * 50.0f;  // 原来是固定50.0f，现在基于纵向范围调整
+        this.cameraPyPre = this.cameraPy;
+        
         deleteAllRandomPattern();
         this.createRandomPatternTimer = System.currentTimeMillis();
         deleteAllPatternThread();
@@ -266,8 +271,7 @@ public class LuminousDotsRenderer extends SmallGLUT {
             int i3 = 0;
             int i4 = 0;
             int i5 = 0;
-            // 修改布局大小计算：基于屏幕高度而不是对角线，确保在不同屏幕比例下都能正确显示
-            int i6 = mHeight / 32;  // 原来是 diagonalXY / 32，现在改为 mHeight / 32
+            int i6 = ((int) Const.diagonalXY) / 32;
             this.halfLayoutSize = i6 * 16;
             boolean z = false;
             GraphicCell graphicCell = this.mMUpPattern.mGraphicCell;
