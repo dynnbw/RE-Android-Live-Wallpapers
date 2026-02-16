@@ -222,6 +222,9 @@ public class LuminousDotsRenderer extends SmallGLUT {
         WindowManager windowManager = (WindowManager) this.mContext.getSystemService("window");
         mWidth = windowManager.getDefaultDisplay().getWidth();
         mHeight = windowManager.getDefaultDisplay().getHeight();
+        if (mWidth <= 0 || mHeight <= 0) {
+            return;
+        }
         this.xMaxOffset = wallpaperManager.getDesiredMinimumWidth();
         this.yMaxOffset = wallpaperManager.getDesiredMinimumHeight();
         float f = ((float) mWidth) / ((float) mHeight);
@@ -1013,6 +1016,9 @@ public class LuminousDotsRenderer extends SmallGLUT {
         WindowManager windowManager = (WindowManager) this.mContext.getSystemService("window");
         mWidth = windowManager.getDefaultDisplay().getWidth();
         mHeight = windowManager.getDefaultDisplay().getHeight();
+        if (mWidth <= 0 || mHeight <= 0) {
+            return;
+        }
         this.xMaxOffset = wallpaperManager.getDesiredMinimumWidth();
         this.yMaxOffset = wallpaperManager.getDesiredMinimumHeight();
         float f = ((float) mWidth) / ((float) mHeight);

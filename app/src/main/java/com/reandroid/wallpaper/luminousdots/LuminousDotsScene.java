@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.util.DisplayMetrics;
 
 import com.reandroid.wallpaper.gles.GLESScene;
 import com.reandroid.wallpaper.luminousdots.LuminousDotsRenderer;
@@ -22,8 +23,14 @@ public class LuminousDotsScene extends GLESScene {
     public LuminousDotsScene(int width, int height, Context context) {
         super(width, height);
         mContext = context;
-        mPendingWidth = width;
-        mPendingHeight = height;
+        if (width <= 0 || height <= 0) {
+            DisplayMetrics dm = mContext.getResources().getDisplayMetrics();
+            mPendingWidth = dm.widthPixels;
+            mPendingHeight = dm.heightPixels;
+        } else {
+            mPendingWidth = width;
+            mPendingHeight = height;
+        }
     }
 
     @Override
@@ -72,8 +79,14 @@ public class LuminousDotsScene extends GLESScene {
     @Override
     public void resize(int width, int height) {
         super.resize(width, height);
-        mPendingWidth = width;
-        mPendingHeight = height;
+        if (width <= 0 || height <= 0) {
+            DisplayMetrics dm = mContext.getResources().getDisplayMetrics();
+            mPendingWidth = dm.widthPixels;
+            mPendingHeight = dm.heightPixels;
+        } else {
+            mPendingWidth = width;
+            mPendingHeight = height;
+        }
         mPendingResize = true;
     }
 
@@ -82,6 +95,17 @@ public class LuminousDotsScene extends GLESScene {
         if (mRenderer == null) {
             return;
         }
+
+        if (mPendingWidth <= 0 || mPendingHeight <= 0) {
+            DisplayMetrics dm = mContext.getResources().getDisplayMetrics();
+            mPendingWidth = dm.widthPixels;
+            mPendingHeight = dm.heightPixels;
+            if (mPendingWidth <= 0 || mPendingHeight <= 0) {
+                return;
+            }
+            mPendingResize = true;
+        }
+
         if (mPendingResize) {
             mRenderer.onSurfaceChanged(null, mPendingWidth, mPendingHeight);
             mPendingResize = false;
