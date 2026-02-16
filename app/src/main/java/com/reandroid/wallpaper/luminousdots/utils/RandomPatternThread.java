@@ -31,33 +31,32 @@ public class RandomPatternThread extends Thread {
         randomPatternAttr.endTime = i9;
         randomModel.eventEndTime = i9;
         boolean z = this.attr.shapeIdx >= 3;
-        int i10 = 1;
-        while (true) {
-            int i11 = i10;
-            if (i11 < randomObjShape.length) {
-                int i12 = 0;
-                while (true) {
-                    int i13 = i12;
-                    if (i13 < randomObjShape[i11].length) {
-                        randomModel.mGraphicCell.oneDotSetting(i8, 0, randomModel.mGraphicCell.getInitObjAttr((-i7) + ((this.attr.offsetX + (i11 - 1)) * i6), i7 - ((this.attr.offsetY + i13) * i6), 0.0f, 1.0f), i6, i6, z);
-                        i8 += 48;
-                        i12 = i13 + 1;
-                    }
-                }
-                i10 = i11 + 1;
-            } else {
-                randomModel.mGraphicCell.setAttrBuffer(0, randomModel.mPatternSetting.createPattern(this.attr.colorTheme, randomModel.mGraphicCell.getAttrBuffer(0), new int[][]{new int[]{0, 0, i, i2, i3, i4, i5, 0}}, this.attr.mConst.objColor, randomObjShape[1].length, true, this.attr.isReverse, this.attr.amount));
-                randomModel.mGraphicCell.eventTimer = this.SystemTimer;
-                randomModel.objCntX = randomObjShape.length - 1;
-                randomModel.objCntY = randomObjShape[1].length;
-                randomModel.setMotionThread(0, this.attr.speed);
-                synchronized (this.attr.randomPatternList) {
-                    this.attr.randomPatternList.remove(Integer.valueOf(this.attr.arrIdx));
-                    this.attr.randomPatternList.put(Integer.valueOf(this.attr.arrIdx), randomModel);
-                    this.isRunning = false;
-                }
-                return;
+        for (int i10 = 1; i10 < randomObjShape.length; i10++) {
+            for (int i12 = 0; i12 < randomObjShape[i10].length; i12++) {
+                randomModel.mGraphicCell.oneDotSetting(
+                        i8,
+                        0,
+                        randomModel.mGraphicCell.getInitObjAttr(
+                                (-i7) + ((this.attr.offsetX + (i10 - 1)) * i6),
+                                i7 - ((this.attr.offsetY + i12) * i6),
+                                0.0f,
+                                1.0f),
+                        i6,
+                        i6,
+                        z);
+                i8 += 48;
             }
+        }
+
+        randomModel.mGraphicCell.setAttrBuffer(0, randomModel.mPatternSetting.createPattern(this.attr.colorTheme, randomModel.mGraphicCell.getAttrBuffer(0), new int[][]{new int[]{0, 0, i, i2, i3, i4, i5, 0}}, this.attr.mConst.objColor, randomObjShape[1].length, true, this.attr.isReverse, this.attr.amount));
+        randomModel.mGraphicCell.eventTimer = this.SystemTimer;
+        randomModel.objCntX = randomObjShape.length - 1;
+        randomModel.objCntY = randomObjShape[1].length;
+        randomModel.setMotionThread(0, this.attr.speed);
+        synchronized (this.attr.randomPatternList) {
+            this.attr.randomPatternList.remove(Integer.valueOf(this.attr.arrIdx));
+            this.attr.randomPatternList.put(Integer.valueOf(this.attr.arrIdx), randomModel);
+            this.isRunning = false;
         }
     }
 }

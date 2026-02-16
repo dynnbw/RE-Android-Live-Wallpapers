@@ -581,7 +581,7 @@ public class LuminousDotsRenderer extends SmallGLUT {
         int i2;
         int i3;
         int i4;
-        Glow glow;
+        Glow glow = null;
         this.isDrawingOver = false;
         long currentTimeMillis = System.currentTimeMillis();
         long j = this.SystemTimer;
@@ -878,9 +878,9 @@ public class LuminousDotsRenderer extends SmallGLUT {
     }
 
     public void deleteAllPatternThread() {
-        RandomPatternThread randomPatternThread;
         if (this.patternThreadList != null) {
             for (Integer num : this.patternThreadList.keySet()) {
+                RandomPatternThread randomPatternThread = null;
                 try {
                     randomPatternThread = this.patternThreadList.get(num);
                 } catch (ConcurrentModificationException e) {
@@ -897,10 +897,10 @@ public class LuminousDotsRenderer extends SmallGLUT {
     }
 
     public void deleteAllRandomPattern() {
-        RandomModel randomModel;
         if (this.mapRandomPattern != null) {
             Iterator<Integer> it = this.mapRandomPattern.keySet().iterator();
             while (it.hasNext()) {
+                RandomModel randomModel = null;
                 try {
                     randomModel = this.mapRandomPattern.get(it.next());
                 } catch (ConcurrentModificationException e) {
@@ -918,7 +918,6 @@ public class LuminousDotsRenderer extends SmallGLUT {
     }
 
     private void createRandomPattern(int i) {
-        int i2;
         float f;
         int i3;
         int i4;
@@ -928,10 +927,11 @@ public class LuminousDotsRenderer extends SmallGLUT {
         int randomIntNum2 = getRandomIntNum(0, this.mConstGraphic.objColor.length - 1);
         SharedPreferences sharedPreferences = this.mContext.getSharedPreferences("luminousdots", 0);
         int i7 = sharedPreferences.getInt("scaleRate", 0) + 5;
-        if (sharedPreferences.getInt("speedRate", 0) + 5 >= 6) {
-            f = ((i2 * 9) + 80) / 100.0f;
+        int speedLevel = sharedPreferences.getInt("speedRate", 0) + 5;
+        if (speedLevel >= 6) {
+            f = ((speedLevel * 9) + 80) / 100.0f;
         } else {
-            f = ((i2 * 8) + 80) / 100.0f;
+            f = ((speedLevel * 8) + 80) / 100.0f;
         }
         RandomPatternAttr randomPatternAttr = new RandomPatternAttr(i, this.mapRandomPattern, this.mConstGraphic, 32, 3, randomIntNum, randomIntNum2, this.mShape, this.mDotAmount, f);
         randomPatternAttr.colorTheme = this.mColorState;
@@ -1008,7 +1008,7 @@ public class LuminousDotsRenderer extends SmallGLUT {
     public void visible() {
         int i;
         int i2;
-        Glow glow;
+        Glow glow = null;
         WallpaperManager wallpaperManager = WallpaperManager.getInstance(this.mContext);
         WindowManager windowManager = (WindowManager) this.mContext.getSystemService("window");
         mWidth = windowManager.getDefaultDisplay().getWidth();
@@ -1133,7 +1133,7 @@ public class LuminousDotsRenderer extends SmallGLUT {
     }
 
     public void invisible(boolean z) {
-        Glow glow;
+        Glow glow = null;
         this.needUpdateConst = false;
         this.isSurfaceSettingOver = false;
         deleteAllPatternThread();
@@ -1163,7 +1163,7 @@ public class LuminousDotsRenderer extends SmallGLUT {
     }
 
     public void release() {
-        Glow glow;
+        Glow glow = null;
         deleteAllRandomPattern();
         deleteAllPatternThread();
         if (this.mIndicsBuffer != null) {
