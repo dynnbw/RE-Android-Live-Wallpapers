@@ -1,3 +1,17 @@
+package com.reandroid.wallpaper.LuminousDots;
+
+import android.content.Context;
+import android.opengl.GLES20;
+import android.opengl.Matrix;
+import java.nio.ShortBuffer;
+import java.util.concurrent.ConcurrentHashMap;
+
+public class LuminousDotsRenderer {
+    // TODO: 迁移核心成员变量与渲染逻辑
+    private Context mContext;
+    private ConcurrentHashMap<Integer, classes.Glow> mGlowList = new ConcurrentHashMap<>();
+    // ...existing code...
+}
 package com.reandroid.wallpaper.luminousdots;
 
 import android.app.KeyguardManager;

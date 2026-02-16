@@ -5,15 +5,19 @@ import android.opengl.GLSurfaceView;
 import com.reandroid.wallpaper.gles.GLESScene;
 
 public class LuminousDotsScene extends GLESScene {
+    private LuminousDotsRenderer renderer;
+
     public LuminousDotsScene(Context context) {
         super(context);
-        // TODO: 迁移发光点核心渲染逻辑
+        renderer = new LuminousDotsRenderer();
+        // TODO: 初始化参数与资源
     }
 
     @Override
     public void onDrawFrame(GLSurfaceView glSurfaceView) {
         super.onDrawFrame(glSurfaceView);
-        // TODO: 实现发光点壁纸的绘制
+        // 调用发光点渲染器进行绘制
+        // renderer.draw(...); // 具体参数待迁移
     }
 }
 
