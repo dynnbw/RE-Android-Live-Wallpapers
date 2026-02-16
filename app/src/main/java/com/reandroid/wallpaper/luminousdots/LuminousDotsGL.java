@@ -11,6 +11,8 @@ import com.reandroid.wallpaper.gles.GLESScene;
 import com.reandroid.wallpaper.gles.RawResourceLoader;
 import com.reandroid.wallpaper.luminousdots.classes.GraphicCell;
 import com.reandroid.wallpaper.luminousdots.classes.ConstGraphic;
+import com.reandroid.wallpaper.luminousdots.classes.Model;
+import com.reandroid.wallpaper.luminousdots.classes.Glow;
 import com.reandroid.wallpaper.luminousdots.utils.ESShader;
 import com.reandroid.wallpaper.luminousdots.utils.PatternSetting;
 import com.reandroid.wallpaper.luminousdots.utils.SmallGLUT;
@@ -19,6 +21,8 @@ import com.reandroid.wallpaper.musicvis.GLTextureUtils;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
+import java.nio.ShortBuffer;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 简化的 LuminousDots 场景骨架。
@@ -48,7 +52,13 @@ public class LuminousDotsGL extends GLESScene {
     private GraphicCell mGraphicCell;
     private PatternSetting mPatternSetting;
     private ConstGraphic mConst = new ConstGraphic();
+    private Model mMUpPattern;
+    private Model mMDownPattern;
+    private short[] mIndices;
+    private ShortBuffer mIndicesBuffer;
+    private ConcurrentHashMap<Integer, com.reandroid.wallpaper.luminousdots.classes.Glow> mGlowList = new ConcurrentHashMap<>();
     private boolean mInitialized = false;
+    private float mScale = 1.0f;
     private static final String TAG = "LuminousDotsGL";
 
     public LuminousDotsGL(int width, int height) {
@@ -118,8 +128,69 @@ public class LuminousDotsGL extends GLESScene {
             int rows = height / cellSize + 2;
             int pages = 3; // 保留若干页
             mGraphicCell = new GraphicCell(cols, rows, pages);
+            // create model instances (use square obj count approximated by max(cols,rows))
+            int objCnt = Math.max(8, Math.min(32, Math.max(cols, rows)));
+            mMUpPattern = new Model(mConst, objCnt, pages);
+            mMDownPattern = new Model(mConst, objCnt, pages);
+            // create base pattern buffers
+            createConst();
             mInitialized = true;
             Log.i(TAG, "Initialized LuminousDotsGL textures and GraphicCell: cols=" + cols + " rows=" + rows + " cellSize=" + cellSize);
+        }
+    }
+
+    // initialize indices, patterns and glow list
+    private boolean createConst() {
+        try {
+            // prepare indices for quads (triangle list per quad)
+            int maxQuads = 1024;
+            mIndices = new short[maxQuads * 6];
+            int idx = 0;
+            int v = 0;
+            for (int q = 0; q < maxQuads; q++) {
+                short s = (short) (v);
+                mIndices[idx++] = (short) (s + 0);
+                mIndices[idx++] = (short) (s + 1);
+                mIndices[idx++] = (short) (s + 2);
+                mIndices[idx++] = (short) (s + 2);
+                mIndices[idx++] = (short) (s + 1);
+                mIndices[idx++] = (short) (s + 3);
+                v += 4;
+            }
+            mIndicesBuffer = ByteBuffer.allocateDirect(mIndices.length * 2).order(ByteOrder.nativeOrder()).asShortBuffer();
+            mIndicesBuffer.put(mIndices).position(0);
+
+            // create initial patterns using PatternSetting
+            if (mMUpPattern != null && mMUpPattern.mGraphicCell != null) {
+                FloatBuffer bufUp = mMUpPattern.mGraphicCell.getAttrBuffer(0);
+                if (bufUp == null) {
+                    // allocate
+                    bufUp = ByteBuffer.allocateDirect(4 * 12 * 1024 * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
+                }
+                mMUpPattern.mGraphicCell.setAttrBuffer(0, mPatternSetting.createPattern(0, bufUp, new com.reandroid.wallpaper.luminousdots.classes.ConstGraphicPattern_UR().OBJ_PATTERN, mConst.objColor, 32, false, false, 32));
+            }
+            if (mMDownPattern != null && mMDownPattern.mGraphicCell != null) {
+                FloatBuffer bufDown = mMDownPattern.mGraphicCell.getAttrBuffer(0);
+                if (bufDown == null) {
+                    bufDown = ByteBuffer.allocateDirect(4 * 12 * 1024 * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
+                }
+                mMDownPattern.mGraphicCell.setAttrBuffer(0, mPatternSetting.createPattern(0, bufDown, new com.reandroid.wallpaper.luminousdots.classes.ConstGraphicPattern_UR().OBJ_PATTERN_DOWN, mConst.objColor, 32, false, false, 32));
+            }
+
+            // setup glow list from ConstGraphic.GLOW_POS
+            mGlowList.clear();
+            int[][] glowPos = mConst.GLOW_POS;
+            for (int i = 0; i < glowPos.length; i++) {
+                int[] gp = glowPos[i];
+                com.reandroid.wallpaper.luminousdots.classes.Glow glow = new com.reandroid.wallpaper.luminousdots.classes.Glow(mConst, 1);
+                // initialize a simple attr for glow
+                glow.mGraphicCell.oneDotSetting(0, 0, new float[]{gp[0], gp[1], 0.0f, 1.0f, 0.016f,0.016f,0.016f,1.0f,0,0,0,0}, 16, 16, false);
+                glow.mGraphicCell.commitPattern(0, System.currentTimeMillis());
+                mGlowList.put(i, glow);
+            }
+            return true;
+        } catch (Exception e) {
+            return false;
         }
     }
 
@@ -145,49 +216,34 @@ public class LuminousDotsGL extends GLESScene {
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, mObjTex0 != 0 ? mObjTex0 : mObjTex1);
         GLES20.glUniform1i(SmallGLUT.mObjTexLoc, 0);
 
-        // If GraphicCell exists, render its interleaved attribute buffers (legacy format: 12 floats per vertex)
-        if (mGraphicCell != null) {
-            final int attrCnt = 12;
-            // iterate pages
-            for (int page = 0; page < 3; page++) {
-                FloatBuffer buf = mGraphicCell.getAttrBuffer(page);
-                if (buf == null) continue;
-                int totalFloats = buf.limit();
-                int totalVertices = totalFloats / attrCnt; // number of vertices
-                int objectCount = totalVertices / 4; // 4 verts per quad
+        // Prefer drawing using Model/Glow objects if initialized
+        if (mMUpPattern != null && mMUpPattern.mGraphicCell != null) {
+            // draw up/down patterns
+            // bind object texture
+            GLES20.glActiveTexture(GLES20.GL_TEXTURE0);
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, mObjTex0 != 0 ? mObjTex0 : mObjTex1);
+            GLES20.glUniform1i(SmallGLUT.mObjTexLoc, 0);
 
-                // draw each object (4 vertices) as TRIANGLE_STRIP
-                for (int obj = 0; obj < objectCount; obj++) {
-                    int startVertex = obj * 4;
-                    int startFloat = startVertex * attrCnt;
+            // draw models
+            if (mMUpPattern != null) {
+                mMUpPattern.draw(mIndicesBuffer, 0, mScale, System.currentTimeMillis(), 0.0f, 1.0f);
+            }
+            if (mMDownPattern != null) {
+                mMDownPattern.draw(mIndicesBuffer, 0, mScale, System.currentTimeMillis(), 0.0f, 1.0f);
+            }
 
-                    // position (vec3) at offset 0
-                    buf.position(startFloat + 0);
-                    GLES20.glEnableVertexAttribArray(maPosition);
-                    GLES20.glVertexAttribPointer(maPosition, 3, GLES20.GL_FLOAT, false, attrCnt * 4, buf);
-
-                    // texcoord (vec2) at offset 3
-                    if (maTexCoord >= 0) {
-                        buf.position(startFloat + 3);
-                        GLES20.glEnableVertexAttribArray(maTexCoord);
-                        GLES20.glVertexAttribPointer(maTexCoord, 2, GLES20.GL_FLOAT, false, attrCnt * 4, buf);
-                    }
-
-                    // color (vec4) at offset 6
-                    int colorHandle = SmallGLUT.maColorHandle;
-                    if (colorHandle >= 0) {
-                        buf.position(startFloat + 6);
-                        GLES20.glEnableVertexAttribArray(colorHandle);
-                        GLES20.glVertexAttribPointer(colorHandle, 4, GLES20.GL_FLOAT, false, attrCnt * 4, buf);
-                    }
-
-                    GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4);
-
-                    // disable per-object attribute arrays
-                    GLES20.glDisableVertexAttribArray(maPosition);
-                    if (maTexCoord >= 0) GLES20.glDisableVertexAttribArray(maTexCoord);
-                    if (colorHandle >= 0) GLES20.glDisableVertexAttribArray(colorHandle);
-                }
+            // draw glows (may use different glow textures)
+            int[] texGlow = new int[]{mGlowTex0, mGlowTex1, mGlowTex2};
+            int gi = 0;
+            for (Integer key : mGlowList.keySet()) {
+                com.reandroid.wallpaper.luminousdots.classes.Glow glow = mGlowList.get(key);
+                if (glow == null) continue;
+                int tex = texGlow[gi % texGlow.length];
+                GLES20.glActiveTexture(GLES20.GL_TEXTURE0);
+                GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, tex != 0 ? tex : mGlowTex0);
+                GLES20.glUniform1i(SmallGLUT.mObjTexLoc, 0);
+                glow.draw(mIndicesBuffer, 0, mScale, System.currentTimeMillis(), 0.0f, 1.0f, 0);
+                gi++;
             }
         } else {
             // fallback: draw full-screen quad
