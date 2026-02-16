@@ -246,15 +246,13 @@ public class LuminousDotsRenderer extends SmallGLUT {
         } else {
             i3 = this.yMaxOffset;
         }
-        // 修改投影矩阵以适应不同屏幕比例
-        // 纵向范围根据屏幕高度调整，确保内容在整个屏幕高度上正确显示
-        float verticalRange = ((float) mHeight) / ((float) mWidth) * f;  // 基于宽高比调整纵向范围
-        Matrix.frustumM(mProjMatrix, 0, -f, f, -verticalRange, verticalRange, 1.4f, i3 + 100);
-        
-        // 相机位置保持不变，使用原始值
-        this.cameraPy = 50.0f;
-        this.cameraPyPre = 50.0f;
-        
+        if (this.xMaxOffset > this.yMaxOffset) {
+            i3 = this.xMaxOffset;
+        } else {
+            i3 = this.yMaxOffset;
+        }
+        // 恢复原始投影矩阵设置，因为我们通过调整布局大小来适配不同屏幕比例
+        Matrix.frustumM(mProjMatrix, 0, -f, f, -1.0f, 1.0f, 1.4f, i3 + 100);
         deleteAllRandomPattern();
         this.createRandomPatternTimer = System.currentTimeMillis();
         deleteAllPatternThread();
@@ -271,7 +269,18 @@ public class LuminousDotsRenderer extends SmallGLUT {
             int i3 = 0;
             int i4 = 0;
             int i5 = 0;
-            int i6 = ((int) Const.diagonalXY) / 32;
+            // 根本性适配现代手机屏幕比例：基于屏幕高度计算布局大小
+            // 现代手机屏幕比例更高，需要更大的布局来填满屏幕
+            float screenAspectRatio = (float) mWidth / (float) mHeight;
+            int baseSize;
+            if (screenAspectRatio > 1.8f) { // 18:9 或更高
+                baseSize = (int) (mHeight * 0.8f); // 使用屏幕高度的80%作为基准
+            } else if (screenAspectRatio > 1.6f) { // 16:9
+                baseSize = (int) (mHeight * 0.7f); // 使用屏幕高度的70%作为基准
+            } else { // 更方的屏幕
+                baseSize = (int) (mHeight * 0.6f); // 使用屏幕高度的60%作为基准
+            }
+            int i6 = baseSize / 32;
             this.halfLayoutSize = i6 * 16;
             boolean z = false;
             GraphicCell graphicCell = this.mMUpPattern.mGraphicCell;
