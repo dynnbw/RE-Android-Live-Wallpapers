@@ -1015,7 +1015,7 @@ public class LuminousDotsRenderer extends SmallGLUT {
         mHeight = windowManager.getDefaultDisplay().getHeight();
         this.xMaxOffset = wallpaperManager.getDesiredMinimumWidth();
         this.yMaxOffset = wallpaperManager.getDesiredMinimumHeight();
-        float f = mWidth / mHeight;
+        float f = ((float) mWidth) / ((float) mHeight);
         if (this.xMaxOffset <= mWidth) {
             this.xMaxOffset = mWidth;
         }
