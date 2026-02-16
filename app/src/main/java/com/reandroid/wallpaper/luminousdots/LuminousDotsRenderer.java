@@ -246,7 +246,17 @@ public class LuminousDotsRenderer extends SmallGLUT {
         } else {
             i3 = this.yMaxOffset;
         }
-        Matrix.frustumM(mProjMatrix, 0, -f, f, -1.0f, 1.0f, 1.4f, i3 + 100);
+        // 修改投影矩阵以适应不同屏幕比例
+        // 确保内容在任何宽高比下都能正确显示
+        if (mWidth > mHeight) {
+            // 横屏或宽屏设备
+            float aspect = ((float) mWidth) / ((float) mHeight);
+            Matrix.frustumM(mProjMatrix, 0, -aspect, aspect, -1.0f, 1.0f, 1.4f, i3 + 100);
+        } else {
+            // 竖屏设备（壁纸通常是这种情况）
+            float aspect = ((float) mHeight) / ((float) mWidth);
+            Matrix.frustumM(mProjMatrix, 0, -1.0f, 1.0f, -aspect, aspect, 1.4f, i3 + 100);
+        }
         deleteAllRandomPattern();
         this.createRandomPatternTimer = System.currentTimeMillis();
         deleteAllPatternThread();
