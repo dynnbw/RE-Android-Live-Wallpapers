@@ -605,24 +605,20 @@ public class LuminousDotsRenderer extends SmallGLUT {
 
     public boolean onDrawFrame(GL10 gl10) {
         Log.d("LuminousDots", "onDrawFrame called, isVisible=" + this.isVisible + ", isSurfaceSettingOver=" + this.isSurfaceSettingOver + ", isPreview=" + this.isPreview);
-        int i;
-        int i2;
-        int i3;
-        int i4;
-        Glow glow = null;
-        this.isDrawingOver = false;
-        long currentTimeMillis = System.currentTimeMillis();
-        long j = this.SystemTimer;
+        Log.d("LuminousDots", "Const.isSurfaceClear=" + Const.isSurfaceClear + ", isScreenOff=" + this.isScreenOff);
+
         if (!this.isVisible || Const.isSurfaceClear) {
             Const.isSurfaceClear = false;
             this.isDrawingOver = true;
             Log.d("LuminousDots", "Skipping draw: not visible or surface clear");
             return false;
         }
+
         if (this.isScreenOff && !this.isPreview) {
+            Log.d("LuminousDots", "Screen is off and not in preview mode");
             if (!this.isSurfaceSettingOver) {
                 visible();
-                this.mNoViewedTimerGap += currentTimeMillis - this.drawWaitingTimer;
+                this.mNoViewedTimerGap += System.currentTimeMillis() - this.drawWaitingTimer;
                 this.isDrawingOver = true;
                 return false;
             }
@@ -640,13 +636,14 @@ public class LuminousDotsRenderer extends SmallGLUT {
             this.mBgAlphaLeftUp = f2;
             if (this.uAlpha < 0.0f) {
                 this.isScreenOff = false;
-                this.mNoViewedTimerGap = currentTimeMillis - this.SystemTimer;
-                this.batteryUpdateTimer = currentTimeMillis;
-                this.alphaEventTimer = currentTimeMillis - this.mNoViewedTimerGap;
-                this.createRandomPatternTimer = currentTimeMillis;
+                this.mNoViewedTimerGap = System.currentTimeMillis() - this.SystemTimer;
+                this.batteryUpdateTimer = System.currentTimeMillis();
+                this.alphaEventTimer = System.currentTimeMillis() - this.mNoViewedTimerGap;
+                this.createRandomPatternTimer = System.currentTimeMillis();
             }
             GLES20.glUniform1f(SmallGLUT.mBatteryAlphaLoc, Const.uBatteryAlpha);
         } else if (!this.isSurfaceSettingOver) {
+            Log.d("LuminousDots", "Surface not set, calling visible()");
             visible();
             this.isDrawingOver = true;
             return false;
@@ -660,10 +657,20 @@ public class LuminousDotsRenderer extends SmallGLUT {
                 this.mBgAlphaLeftDown = this.uAlpha;
             }
             this.mGlowAlpha = 1.0f;
-            j = this.SystemTimer;
         }
+
         GLES20.glClear(16640);
+        int error = GLES20.glGetError();
+        if (error != GLES20.GL_NO_ERROR) {
+            Log.e("LuminousDots", "OpenGL Error after glClear: " + error);
+        }
+
         GLES20.glUseProgram(this.mProgramObject);
+        error = GLES20.glGetError();
+        if (error != GLES20.GL_NO_ERROR) {
+            Log.e("LuminousDots", "OpenGL Error after glUseProgram: " + error);
+        }
+
         if (this.screenLockGap > 0.0f) {
             KeyguardManager keyguardManager = (KeyguardManager) this.mContext.getSystemService("keyguard");
             if (!keyguardManager.inKeyguardRestrictedInputMode()) {
@@ -671,18 +678,25 @@ public class LuminousDotsRenderer extends SmallGLUT {
             }
             keyguardManager.exitKeyguardSecurely(null);
         }
+
         GLES20.glEnable(3042);
         GLES20.glBlendFunc(770, 769);
+        error = GLES20.glGetError();
+        if (error != GLES20.GL_NO_ERROR) {
+            Log.e("LuminousDots", "OpenGL Error after glEnable/glBlendFunc: " + error);
+        }
+
         switch (this.mShape) {
             case 0:
                 GLES20.glActiveTexture(33984);
                 if (this.mColorState == 0) {
                     GLES20.glBindTexture(3553, this.mObjTexId0);
-                    break;
-                } else {
-                    GLES20.glBindTexture(3553, this.mObjTexId0_1);
-                    break;
                 }
+                error = GLES20.glGetError();
+                if (error != GLES20.GL_NO_ERROR) {
+                    Log.e("LuminousDots", "OpenGL Error after glBindTexture: " + error);
+                }
+                break;
             case 1:
                 GLES20.glActiveTexture(33984);
                 GLES20.glBindTexture(3553, this.mObjTexId1);
