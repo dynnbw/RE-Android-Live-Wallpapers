@@ -329,6 +329,18 @@
             <meta-data android:name="android.service.wallpaper" android:resource="@xml/deepsea" />
         </service>
 
+        <service
+            android:exported="true"
+            android:label="@string/wallpaper_luminousdots"
+            android:name="com.reandroid.wallpaper.luminousdots.LuminousDotsWallpaper"
+            android:permission="android.permission.BIND_WALLPAPER"
+            android:enabled="true">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data android:name="android.service.wallpaper" android:resource="@xml/luminousdots" />
+        </service>
+
         <activity
             android:label="@string/wallpaper_vis2"
             android:name="com.reandroid.wallpaper.settings.MusicVis2SettingsActivity"
@@ -519,6 +531,13 @@
             android:theme="@style/Theme.WallpaperSettings"
             android:exported="true"
             android:enabled="@bool/config_enable_walkaround_wallpaper" />
+
+        <activity
+            android:label="@string/wallpaper_luminousdots"
+            android:name="com.reandroid.wallpaper.luminousdots.LuminousDotsSettingsActivity"
+            android:theme="@style/Theme.WallpaperSettings"
+            android:exported="true"
+            android:enabled="true" />
 
     </application>
 
