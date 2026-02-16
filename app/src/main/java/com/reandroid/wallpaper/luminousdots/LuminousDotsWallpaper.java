@@ -1,11 +1,12 @@
-package com.reandroid.wallpaper.luminousdots;
+package com.reandroid.wallpaper.LuminousDots;
 
+import android.content.Context;
 import com.reandroid.wallpaper.gles.GLESWallpaper;
-import com.reandroid.wallpaper.gles.GLESScene;
 
 public class LuminousDotsWallpaper extends GLESWallpaper {
-    @Override
-    protected GLESScene createScene(int width, int height) {
-        return new LuminousDotsGL(width, height);
+    public LuminousDotsWallpaper(Context context) {
+        super(context);
+        setScene(new LuminousDotsScene(context));
+        // TODO: 注册壁纸、设置资源、初始化参数
     }
 }
