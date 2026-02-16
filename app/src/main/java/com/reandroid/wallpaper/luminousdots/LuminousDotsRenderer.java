@@ -22,18 +22,7 @@ import com.reandroid.wallpaper.luminousdots.utils.ESShader;
 import com.reandroid.wallpaper.luminousdots.utils.GraphicCell;
 import com.reandroid.wallpaper.luminousdots.utils.RandomPatternThread;
 import com.reandroid.wallpaper.luminousdots.utils.SmallGLUT;
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
-import java.nio.ShortBuffer;
-import java.util.Calendar;
-import java.util.ConcurrentModificationException;
-import java.util.Iterator;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.RejectedExecutionException;
-import javax.microedition.khronos.egl.EGLConfig;
-import javax.microedition.khronos.opengles.GL10;
+import net.rbgrn.opengl.GLWallpaperService;
 
 public class LuminousDotsRenderer extends SmallGLUT {
     private static long targetFrameInterval = 31;
