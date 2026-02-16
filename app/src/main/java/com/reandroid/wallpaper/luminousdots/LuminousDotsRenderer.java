@@ -122,12 +122,11 @@ public class LuminousDotsRenderer extends SmallGLUT {
         this.mContext = context;
     }
 
+    @Override
     public void onSurfaceCreated(GL10 gl10, EGLConfig eGLConfig) {
-        Log.d("LuminousDots", "onSurfaceCreated called, gl10=" + gl10 + ", eGLConfig=" + eGLConfig);
         int i;
         int i2;
         while (this.mProgramObject == 0) {
-            Log.d("LuminousDots", "Loading shader program...");
             this.mProgramObject = ESShader.loadProgram("uniform int uIsGradiatObj;                         \t\t\t\nvarying  float vIsGradiatObj;                         \t\t\nuniform float u_BatteryAlpha;                               \nuniform float u_gradiantUpYStart;                         \nuniform float u_gradiantDownYStart;                     \nuniform float u_gradiantYUpGap;                     \t\t\nuniform float u_gradiantYDownGap;                     \t\nuniform mat4 u_mvpMatrix;                   \t\t\t\t\nattribute vec3 a_position;                        \t\t\t\t\nattribute vec2 a_texCoord;   \t\t\t\t\t\t\t\t\t\nvarying vec2 v_texCoord;     \t\t\t\t\t\t\t\t\t\nvarying float vAlpha; \t\t\t\t\t\t\t\t\t\t\t\nattribute vec4 aColor;\t\t\t\t\t\t\t\t\t\t\t\nvarying vec4 vColor;\t\t\t\t\t \t\t\t\t\t\t\nvoid main()                                          \t\t\t\t\n{                                                    \t\t\t\t\t\n \tv_texCoord = a_texCoord;  \t\t\t\t\t\t\t\t\n  \tgl_Position.xyz = a_position;                      \t\t\n  \tgl_Position.w = 1.0;                      \t\t\t\t\t\n \tgl_Position = u_mvpMatrix * gl_Position;  \t\t\t\n  \tvColor = aColor;\t\t\t\t\t\t\t\t\t\t\t\t\n  \tvIsGradiatObj = float(uIsGradiatObj);\t\t\t\t\t\n  \tvAlpha = 1.0;\t\t\t\t\t\t\t\t\t\t\t\t\t\n\tif( vIsGradiatObj <  1.0 ){\t\t\t\t\t\t\t\t\t\n\t\tvColor.a = aColor.a * u_BatteryAlpha;\t\t\t\t\n  \t\tvAlpha = vColor.a;\t\t\t\t\t\t\t\t\t\t\n\t} \t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\n  \tfloat gradiantAlpha = 1.0;                \t\t\t\t\t\n  \tif(gl_Position.y < u_gradiantDownYStart && gl_Position.y < 0.0){     \t\t\t\t\t\t\t\t\t\t\n  \t\tif(u_gradiantYDownGap > (u_gradiantDownYStart - gl_Position.y )){\t\t\t\t\t\t\t\t\t\n  \t\t\tgradiantAlpha = 1.0  - ( (u_gradiantDownYStart - gl_Position.y) / u_gradiantYDownGap);\t\n  \t\t}else{\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\n  \t\t\tgradiantAlpha = 0.0;\t\t\t\t\t\t\t\t\n  \t\t}\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\n  \t}\t\t\t\t\t\t\t\t\t\t\t     \t\t\t\t\t\n \tif(gl_Position.y > u_gradiantUpYStart && gl_Position.y > 0.0){     \t\t\t\t\t\t\t\t\t\t\n  \t\tif(u_gradiantYUpGap > ( gl_Position.y - u_gradiantUpYStart )){\t\t\t\t\t\t\t\t\t\t\n  \t\t\tgradiantAlpha = 1.0  - ( (gl_Position.y - u_gradiantUpYStart) / u_gradiantYUpGap);\t\t\n  \t\t}else{\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\n  \t\t\tgradiantAlpha = 0.0;\t\t\t\t\t\t\t\t\n  \t\t}\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\n  \t}\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\n  vAlpha = vAlpha * gradiantAlpha;\t\t\t\t\t\t\n}\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\n", "precision mediump float;                             \t\t\t\t\nvarying vec2 v_texCoord;                            \t\t\t\t\t\nvarying float vAlpha; \t\t\t\t\t\t\t\t\t\t\t\t\t\nvarying vec4 vColor; \t\t\t\t\t\t\t\t\t\t\t\t\t\nvarying float v_TexIdx;\t\t\t \t\t\t\t\t\t\t\t\t\t\nuniform float uAlpha;                         \t\t\t\t\t\t\t\nuniform vec4 uColor;                         \t\t\t\t\t\t\t\nuniform sampler2D s_texture;                         \t\t\t\t\nuniform sampler2D s_texture1;                         \t\t\t\t\nvarying float vIsGradiatObj;                         \t\t\t\t\t\nvoid main()                                          \t\t\t\t\t\t\n{                                                    \t\t\t\t\t\t\t\n  \tvec4 baseColor;\t\t\t\t\t\t\t\t\t\t\t\t\t\t\n\tbaseColor = texture2D( s_texture, v_texCoord );\t\t\t\n\tif(vIsGradiatObj >= 1.0)\t\t\t\t\t\t\t\t\t\t\t\n \t\tbaseColor = uColor;\t\t\t\t\t\t\t\t\t\t\t\t\n\telse \t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\n\t\tbaseColor = baseColor*vColor;\t\t\t\t\t\t\t\t\n  \tgl_FragColor = baseColor*vAlpha*uAlpha;\t\t\t\t\t\n}                                              \t\t\t\t\t\t\t\t\n");
             Log.d("LuminousDots", "Shader program loaded: " + this.mProgramObject);
             mMVPLoc = GLES20.glGetUniformLocation(this.mProgramObject, "u_mvpMatrix");
@@ -148,11 +147,11 @@ public class LuminousDotsRenderer extends SmallGLUT {
         }
         this.mScale = (((this.mContext.getSharedPreferences("luminousdots", 0).getInt("scaleRate", 0) + 5) * 17) + 85) / 88.0f;
         if (this.mScale < 1.9f) {
-            i = R.raw.box0_64;
-            i2 = R.raw.box0_1_64;
+            i = R.raw.texture1;
+            i2 = R.raw.texture2;
         } else {
-            i = R.raw.box0_128;
-            i2 = R.raw.box0_1_128;
+            i = R.raw.texture3;
+            i2 = R.raw.texture4;
         }
         InputStream openRawResource = this.mContext.getResources().openRawResource(i);
         this.mObjTexId0 = loadTexture(openRawResource, this.mObjTexId0, gl10);
@@ -168,35 +167,35 @@ public class LuminousDotsRenderer extends SmallGLUT {
         } catch (IOException e2) {
             e2.printStackTrace();
         }
-        InputStream openRawResource3 = this.mContext.getResources().openRawResource(R.raw.round0);
+        InputStream openRawResource3 = this.mContext.getResources().openRawResource(R.raw.texture5);
         this.mObjTexId1 = loadTexture(openRawResource3, this.mObjTexId1, gl10);
         try {
             openRawResource3.close();
         } catch (IOException e3) {
             e3.printStackTrace();
         }
-        InputStream openRawResource4 = this.mContext.getResources().openRawResource(R.raw.dot0);
+        InputStream openRawResource4 = this.mContext.getResources().openRawResource(R.raw.texture6);
         this.mObjTexId2 = loadTexture(openRawResource4, this.mObjTexId2, gl10);
         try {
             openRawResource4.close();
         } catch (IOException e4) {
             e4.printStackTrace();
         }
-        InputStream openRawResource5 = this.mContext.getResources().openRawResource(R.raw.glowbox);
+        InputStream openRawResource5 = this.mContext.getResources().openRawResource(R.raw.texture7);
         this.mGlowTexId0 = loadTexture(openRawResource5, this.mGlowTexId0, gl10);
         try {
             openRawResource5.close();
         } catch (IOException e5) {
             e5.printStackTrace();
         }
-        InputStream openRawResource6 = this.mContext.getResources().openRawResource(R.raw.glowround);
+        InputStream openRawResource6 = this.mContext.getResources().openRawResource(R.raw.texture8);
         this.mGlowTexId1 = loadTexture(openRawResource6, this.mGlowTexId1, gl10);
         try {
             openRawResource6.close();
         } catch (IOException e6) {
             e6.printStackTrace();
         }
-        InputStream openRawResource7 = this.mContext.getResources().openRawResource(R.raw.glowdot);
+        InputStream openRawResource7 = this.mContext.getResources().openRawResource(R.raw.texture9);
         this.mGlowTexId2 = loadTexture(openRawResource7, this.mGlowTexId2, gl10);
         try {
             openRawResource7.close();
@@ -211,28 +210,23 @@ public class LuminousDotsRenderer extends SmallGLUT {
             GLES20.glGenTextures(1, iArr, 0);
             i = iArr[0];
         }
-        GLES20.glBindTexture(3553, i);
-        GLES20.glTexParameterf(3553, 10241, 9729.0f);
-        GLES20.glTexParameterf(3553, 10240, 9728.0f);
-        GLES20.glTexParameteri(3553, 10242, 33071);
-        GLES20.glTexParameteri(3553, 10243, 33071);
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, i);
+        GLES20.glTexParameterf(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR);
+        GLES20.glTexParameterf(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR);
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE);
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE);
         try {
-            try {
-                ETC1Util.loadTexture(3553, 0, 0, 6407, 33635, inputStream);
-                try {
-                    inputStream.close();
-                } catch (IOException e) {
-                }
-            } catch (IOException e2) {
-                Log.w("LuminusDots", ": Could not load texture: " + e2);
-            }
-            return i;
+            ETC1Util.loadTexture(GLES20.GL_TEXTURE_2D, 0, 0, GLES20.GL_RGB, GLES20.GL_ETC1_RGB8_OES, inputStream);
+        } catch (IOException e) {
+            Log.w("LuminousDots", "Could not load texture: " + e);
         } finally {
             try {
                 inputStream.close();
-            } catch (IOException e3) {
+            } catch (IOException e) {
+                Log.w("LuminousDots", "Error closing texture input stream: " + e);
             }
         }
+        return i;
     }
 
     public void onSurfaceChanged(GL10 gl10, int i, int i2) {
@@ -775,6 +769,12 @@ public class LuminousDotsRenderer extends SmallGLUT {
             GLES20.glUniform1f(mAlphaLoc, 1.0f - this.mBgAlphaRightUp);
             this.mMDownPattern.setTransration(f3 / 2.0f, f3, 0.0f);
             this.mMDownPattern.setRotateAng(this.rotateType[this.rotateArrIdx[this.rotateIdxRightUp][1]][0], this.rotateType[this.rotateArrIdx[this.rotateIdxRightUp][1]][1], this.rotateType[this.rotateArrIdx[this.rotateIdxRightUp][1]][2], this.rotateType[this.rotateArrIdx[this.rotateIdxRightUp][1]][3]);
+            this.mMDownPattern.draw(this.mIndicsBuffer, 0, this.mScale, j, this.cameraPx, this.cameraPy);
+        }
+        if (this.mMDownPattern != null && ((!this.isScreenOff || this.isPreview) && this.mBgAlphaLeftDown > 0.0f)) {
+            GLES20.glUniform1f(mAlphaLoc, this.mBgAlphaLeftDown);
+            this.mMDownPattern.setTransration((-f3) / 2.0f, -f3, 0.0f);
+            this.mMDownPattern.setRotateAng(this.rotateType[this.rotateArrIdx[this.rotateIdxLeftDown][0]][0
             this.mMDownPattern.draw(this.mIndicsBuffer, 0, this.mScale, j, this.cameraPx, this.cameraPy);
         }
         if (this.mMDownPattern != null && ((!this.isScreenOff || this.isPreview) && this.mBgAlphaLeftDown > 0.0f)) {
