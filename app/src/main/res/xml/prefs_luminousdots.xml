@@ -13,7 +13,5 @@
     <ListPreference
         android:key="luminous_color"
         android:title="Color"
-        android:entries="@array/color_preference_entries"
-        android:entryValues="@array/preference_entryvalues"
         android:defaultValue="0" />
 </PreferenceScreen>
