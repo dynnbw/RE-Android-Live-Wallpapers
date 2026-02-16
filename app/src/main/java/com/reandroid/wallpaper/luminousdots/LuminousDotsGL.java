@@ -72,6 +72,11 @@ public class LuminousDotsGL extends GLESScene {
         SmallGLUT.mAlphaLoc = GLES20.glGetUniformLocation(mProgram, "uAlpha");
         maPosition = GLES20.glGetAttribLocation(mProgram, "a_position");
         maTexCoord = GLES20.glGetAttribLocation(mProgram, "a_texCoord");
+        // populate SmallGLUT shared handles (legacy code expects these static fields)
+        SmallGLUT.maPositionHandle = maPosition;
+        SmallGLUT.maTextureHandle = maTexCoord;
+        SmallGLUT.maColorHandle = GLES20.glGetAttribLocation(mProgram, "aColor");
+        SmallGLUT.maAlphaHandle = GLES20.glGetAttribLocation(mProgram, "aAlpha");
 
         float[] verts = new float[]{ -1f, -1f, 0f, 1f, -1f, 0f, -1f, 1f, 0f, 1f, 1f, 0f };
         float[] tex = new float[]{0f,1f, 1f,1f, 0f,0f, 1f,0f};
@@ -131,26 +136,71 @@ public class LuminousDotsGL extends GLESScene {
         Matrix.setIdentityM(mModel, 0);
         Matrix.multiplyMM(mMVP, 0, mProjection, 0, mModel, 0);
         GLES20.glUniformMatrix4fv(SmallGLUT.mMVPLoc, 1, false, mMVP, 0);
+        // enable blending (legacy wallpaper uses additive/premultiplied blending)
+        GLES20.glEnable(GLES20.GL_BLEND);
+        GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA);
 
         // bind texture unit 0
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0);
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, mObjTex0 != 0 ? mObjTex0 : mObjTex1);
         GLES20.glUniform1i(SmallGLUT.mObjTexLoc, 0);
 
-        // position
-        GLES20.glEnableVertexAttribArray(maPosition);
-        GLES20.glVertexAttribPointer(maPosition, 3, GLES20.GL_FLOAT, false, 0, mVertexBuffer);
+        // If GraphicCell exists, render its interleaved attribute buffers (legacy format: 12 floats per vertex)
+        if (mGraphicCell != null) {
+            final int attrCnt = 12;
+            // iterate pages
+            for (int page = 0; page < 3; page++) {
+                FloatBuffer buf = mGraphicCell.getAttrBuffer(page);
+                if (buf == null) continue;
+                int totalFloats = buf.limit();
+                int totalVertices = totalFloats / attrCnt; // number of vertices
+                int objectCount = totalVertices / 4; // 4 verts per quad
 
-        // texcoord
-        if (maTexCoord >= 0) {
-            GLES20.glEnableVertexAttribArray(maTexCoord);
-            GLES20.glVertexAttribPointer(maTexCoord, 2, GLES20.GL_FLOAT, false, 0, mTexCoordBuffer);
+                // draw each object (4 vertices) as TRIANGLE_STRIP
+                for (int obj = 0; obj < objectCount; obj++) {
+                    int startVertex = obj * 4;
+                    int startFloat = startVertex * attrCnt;
+
+                    // position (vec3) at offset 0
+                    buf.position(startFloat + 0);
+                    GLES20.glEnableVertexAttribArray(maPosition);
+                    GLES20.glVertexAttribPointer(maPosition, 3, GLES20.GL_FLOAT, false, attrCnt * 4, buf);
+
+                    // texcoord (vec2) at offset 3
+                    if (maTexCoord >= 0) {
+                        buf.position(startFloat + 3);
+                        GLES20.glEnableVertexAttribArray(maTexCoord);
+                        GLES20.glVertexAttribPointer(maTexCoord, 2, GLES20.GL_FLOAT, false, attrCnt * 4, buf);
+                    }
+
+                    // color (vec4) at offset 6
+                    int colorHandle = SmallGLUT.maColorHandle;
+                    if (colorHandle >= 0) {
+                        buf.position(startFloat + 6);
+                        GLES20.glEnableVertexAttribArray(colorHandle);
+                        GLES20.glVertexAttribPointer(colorHandle, 4, GLES20.GL_FLOAT, false, attrCnt * 4, buf);
+                    }
+
+                    GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4);
+
+                    // disable per-object attribute arrays
+                    GLES20.glDisableVertexAttribArray(maPosition);
+                    if (maTexCoord >= 0) GLES20.glDisableVertexAttribArray(maTexCoord);
+                    if (colorHandle >= 0) GLES20.glDisableVertexAttribArray(colorHandle);
+                }
+            }
+        } else {
+            // fallback: draw full-screen quad
+            GLES20.glEnableVertexAttribArray(maPosition);
+            GLES20.glVertexAttribPointer(maPosition, 3, GLES20.GL_FLOAT, false, 0, mVertexBuffer);
+            if (maTexCoord >= 0) {
+                GLES20.glEnableVertexAttribArray(maTexCoord);
+                GLES20.glVertexAttribPointer(maTexCoord, 2, GLES20.GL_FLOAT, false, 0, mTexCoordBuffer);
+            }
+            GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4);
+            GLES20.glDisableVertexAttribArray(maPosition);
+            if (maTexCoord >= 0) GLES20.glDisableVertexAttribArray(maTexCoord);
         }
-
-        GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4);
-
-        GLES20.glDisableVertexAttribArray(maPosition);
-        if (maTexCoord >= 0) GLES20.glDisableVertexAttribArray(maTexCoord);
     }
 
     @Override
