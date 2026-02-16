@@ -62,6 +62,13 @@ public class LuminousDotsGL extends GLESScene {
     private float mScale = 1.0f;
     private static final String TAG = "LuminousDotsGL";
 
+    private void checkGLError(String op) {
+        int error = GLES20.glGetError();
+        if (error != GLES20.GL_NO_ERROR) {
+            Log.e(TAG, op + ": glError " + error);
+        }
+    }
+
     public LuminousDotsGL(int width, int height) {
         super(width, height);
     }
@@ -118,6 +125,16 @@ public class LuminousDotsGL extends GLESScene {
         if (mProgram == 0) {
             Log.w(TAG, "shader program failed to compile");
         }
+        // log program info and check link status
+        try {
+            int[] linkStatus = new int[1];
+            GLES20.glGetProgramiv(mProgram, GLES20.GL_LINK_STATUS, linkStatus, 0);
+            String progLog = GLES20.glGetProgramInfoLog(mProgram);
+            Log.i(TAG, "Program linkStatus=" + linkStatus[0] + " infoLog=" + progLog);
+            checkGLError("glGetProgramInfoLog");
+        } catch (Exception _e) {
+            Log.w(TAG, "Unable to query shader program info", _e);
+        }
         // store locations into SmallGLUT shared fields
         SmallGLUT.mProgramObject = mProgram;
         SmallGLUT.mMVPLoc = GLES20.glGetUniformLocation(mProgram, "u_mvpMatrix");
@@ -170,6 +187,8 @@ public class LuminousDotsGL extends GLESScene {
             try { mObjTex0 = GLTextureUtils.loadTexture(mResources, R.drawable.dot0); } catch (Exception e) { mObjTex0 = 0; }
             try { mObjTex1 = GLTextureUtils.loadTexture(mResources, R.drawable.round0); } catch (Exception e) { mObjTex1 = 0; }
             try { mObjTex2 = GLTextureUtils.loadTexture(mResources, R.drawable.icon_box); } catch (Exception e) { mObjTex2 = 0; }
+
+            Log.i(TAG, "Textures loaded: glow0="+mGlowTex0+" glow1="+mGlowTex1+" glow2="+mGlowTex2+" obj0="+mObjTex0+" obj1="+mObjTex1+" obj2="+mObjTex2);
 
             // 构建 GraphicCell 网格，使用对角线 / 32 作为参考（近似原实现）
             int diag = (int) Math.hypot(width, height);
@@ -248,15 +267,18 @@ public class LuminousDotsGL extends GLESScene {
     public void drawFrame(long timeMs) {
         if (mProgram == 0) return;
         GLES20.glViewport(0, 0, mWidth, mHeight);
-        GLES20.glClearColor(0f, 0f, 0f, 1f);
+        // diagnostic: clear to magenta so missing draw is obvious
+        GLES20.glClearColor(1f, 0f, 1f, 1f);
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);
 
         GLES20.glUseProgram(mProgram);
+        checkGLError("glUseProgram");
 
         // MVP
         Matrix.setIdentityM(mModel, 0);
         Matrix.multiplyMM(mMVP, 0, mProjection, 0, mModel, 0);
         GLES20.glUniformMatrix4fv(SmallGLUT.mMVPLoc, 1, false, mMVP, 0);
+        checkGLError("glUniformMatrix4fv");
         // set basic uniform defaults (battery/gradient/color/alpha)
         GLES20.glUniform1f(SmallGLUT.mAlphaLoc, 1.0f);
         GLES20.glUniform4f(SmallGLUT.mColorLoc, 1.0f, 1.0f, 1.0f, 1.0f);
@@ -273,7 +295,9 @@ public class LuminousDotsGL extends GLESScene {
         // bind texture unit 0
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0);
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, mObjTex0 != 0 ? mObjTex0 : mObjTex1);
+        checkGLError("glBindTexture obj");
         GLES20.glUniform1i(SmallGLUT.mObjTexLoc, 0);
+        checkGLError("glUniform1i objTexLoc");
 
         // Prefer drawing using Model/Glow objects if initialized
         if (mMUpPattern != null && mMUpPattern.mGraphicCell != null) {
@@ -286,9 +310,11 @@ public class LuminousDotsGL extends GLESScene {
             // draw models
                 if (mMUpPattern != null) {
                     mMUpPattern.draw(mIndicesBuffer, 0, mScale, System.currentTimeMillis(), 0.0f, 1.0f);
+                    checkGLError("mMUpPattern.draw");
                 }
                 if (mMDownPattern != null) {
                     mMDownPattern.draw(mIndicesBuffer, 0, mScale, System.currentTimeMillis(), 0.0f, 1.0f);
+                    checkGLError("mMDownPattern.draw");
                 }
 
             // draw glows (may use different glow textures)
@@ -300,8 +326,11 @@ public class LuminousDotsGL extends GLESScene {
                 int tex = texGlow[gi % texGlow.length];
                 GLES20.glActiveTexture(GLES20.GL_TEXTURE0);
                 GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, tex != 0 ? tex : mGlowTex0);
+                    checkGLError("glBindTexture glow");
                 GLES20.glUniform1i(SmallGLUT.mObjTexLoc, 0);
+                    checkGLError("glUniform1i glowTexLoc");
                 glow.draw(mIndicesBuffer, 0, mScale, System.currentTimeMillis(), 0.0f, 1.0f, 0);
+                    checkGLError("glow.draw");
                 gi++;
             }
             // Ensure motion threads for models and glows are running
