@@ -36,18 +36,26 @@ public class Model {
         try {
             if (Const.resourceDeleted) {
                 FloatBuffer attrBuffer = this.mGraphicCell.getAttrBuffer(i);
-                attrBuffer.position(0);
-                GLES20.glVertexAttribPointer(SmallGLUT.maPositionHandle, 3, 5126, false, 48, (Buffer) attrBuffer);
-                GLES20.glEnableVertexAttribArray(SmallGLUT.maPositionHandle);
-                attrBuffer.position(3);
-                GLES20.glVertexAttribPointer(SmallGLUT.maTextureHandle, 2, 5126, false, 48, (Buffer) attrBuffer);
-                GLES20.glEnableVertexAttribArray(SmallGLUT.maTextureHandle);
-                attrBuffer.position(5);
-                GLES20.glVertexAttribPointer(SmallGLUT.maAlphaHandle, 1, 5126, false, 48, (Buffer) attrBuffer);
-                GLES20.glEnableVertexAttribArray(SmallGLUT.maAlphaHandle);
-                attrBuffer.position(6);
-                GLES20.glVertexAttribPointer(SmallGLUT.maColorHandle, 4, 5126, false, 48, (Buffer) attrBuffer);
-                GLES20.glEnableVertexAttribArray(SmallGLUT.maColorHandle);
+                if (SmallGLUT.maPositionHandle >= 0) {
+                    attrBuffer.position(0);
+                    GLES20.glVertexAttribPointer(SmallGLUT.maPositionHandle, 3, 5126, false, 48, (Buffer) attrBuffer);
+                    GLES20.glEnableVertexAttribArray(SmallGLUT.maPositionHandle);
+                }
+                if (SmallGLUT.maTextureHandle >= 0) {
+                    attrBuffer.position(3);
+                    GLES20.glVertexAttribPointer(SmallGLUT.maTextureHandle, 2, 5126, false, 48, (Buffer) attrBuffer);
+                    GLES20.glEnableVertexAttribArray(SmallGLUT.maTextureHandle);
+                }
+                if (SmallGLUT.maAlphaHandle >= 0) {
+                    attrBuffer.position(5);
+                    GLES20.glVertexAttribPointer(SmallGLUT.maAlphaHandle, 1, 5126, false, 48, (Buffer) attrBuffer);
+                    GLES20.glEnableVertexAttribArray(SmallGLUT.maAlphaHandle);
+                }
+                if (SmallGLUT.maColorHandle >= 0) {
+                    attrBuffer.position(6);
+                    GLES20.glVertexAttribPointer(SmallGLUT.maColorHandle, 4, 5126, false, 48, (Buffer) attrBuffer);
+                    GLES20.glEnableVertexAttribArray(SmallGLUT.maColorHandle);
+                }
                 Matrix.setLookAtM(this.mVMatrix, 0, 0.0f, 0.0f, -SmallGLUT.mHeight, 0.0f, 0.0f, 0.0f, f2, f3, 0.0f);
                 Matrix.setRotateM(this.mMMatrix, 0, 180.0f, 0.0f, 1.0f, 0.0f);
                 Matrix.multiplyMM(this.mMVPMatrix, 0, this.mVMatrix, 0, this.mMMatrix, 0);
