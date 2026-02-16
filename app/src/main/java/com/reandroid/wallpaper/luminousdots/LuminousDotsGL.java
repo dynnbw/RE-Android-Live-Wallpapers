@@ -11,6 +11,7 @@ import com.reandroid.wallpaper.gles.GLESScene;
 import com.reandroid.wallpaper.gles.RawResourceLoader;
 import com.reandroid.wallpaper.luminousdots.classes.GraphicCell;
 import com.reandroid.wallpaper.luminousdots.classes.ConstGraphic;
+import com.reandroid.wallpaper.luminousdots.classes.Const;
 import com.reandroid.wallpaper.luminousdots.classes.Model;
 import com.reandroid.wallpaper.luminousdots.classes.Glow;
 import com.reandroid.wallpaper.luminousdots.utils.ESShader;
@@ -240,12 +241,12 @@ public class LuminousDotsGL extends GLESScene {
             GLES20.glUniform1i(SmallGLUT.mObjTexLoc, 0);
 
             // draw models
-            if (mMUpPattern != null) {
-                mMUpPattern.draw(mIndicesBuffer, 0, mScale, System.currentTimeMillis(), 0.0f, 1.0f);
-            }
-            if (mMDownPattern != null) {
-                mMDownPattern.draw(mIndicesBuffer, 0, mScale, System.currentTimeMillis(), 0.0f, 1.0f);
-            }
+                if (mMUpPattern != null) {
+                    mMUpPattern.draw(mIndicesBuffer, 0, mScale, System.currentTimeMillis(), 0.0f, 1.0f);
+                }
+                if (mMDownPattern != null) {
+                    mMDownPattern.draw(mIndicesBuffer, 0, mScale, System.currentTimeMillis(), 0.0f, 1.0f);
+                }
 
             // draw glows (may use different glow textures)
             int[] texGlow = new int[]{mGlowTex0, mGlowTex1, mGlowTex2};
@@ -260,6 +261,29 @@ public class LuminousDotsGL extends GLESScene {
                 glow.draw(mIndicesBuffer, 0, mScale, System.currentTimeMillis(), 0.0f, 1.0f, 0);
                 gi++;
             }
+            // Ensure motion threads for models and glows are running
+            long now = System.currentTimeMillis();
+            try {
+                if (mMUpPattern != null) {
+                    mMUpPattern.mGraphicCell.eventTimer = now;
+                    mMUpPattern.setMotionThread(0, Const.mSpeed, Const.mSpeedTimer);
+                    mMUpPattern.startMotionThread(now);
+                }
+                if (mMDownPattern != null) {
+                    mMDownPattern.mGraphicCell.eventTimer = now;
+                    mMDownPattern.setMotionThread(0, Const.mSpeed, Const.mSpeedTimer);
+                    mMDownPattern.startMotionThread(now);
+                }
+                int gi2 = 0;
+                for (Integer key2 : mGlowList.keySet()) {
+                    com.reandroid.wallpaper.luminousdots.classes.Glow g = mGlowList.get(key2);
+                    if (g == null) continue;
+                    g.mGraphicCell.eventTimer = now;
+                    g.setMotionThread(0, Const.mSpeed, Const.mSpeedTimer);
+                    g.startMotionThread(now);
+                    gi2++;
+                }
+            } catch (Exception ignored) {}
         } else {
             // fallback: draw full-screen quad
             GLES20.glEnableVertexAttribArray(maPosition);
