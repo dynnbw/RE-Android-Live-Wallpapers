@@ -371,5 +371,9 @@
     <!-- Luminous Dots -->
     <string name="wallpaper_luminousdots">Luminous Dots</string>
     <string name="app_description">Luminous Dots live wallpaper</string>
+    <string name="luminous_scale">Scale</string>
+    <string name="luminous_amount">Amount</string>
+    <string name="luminous_color">Color</string>
+    <string name="luminous_show_glow">Show glow</string>
 
 </resources>
