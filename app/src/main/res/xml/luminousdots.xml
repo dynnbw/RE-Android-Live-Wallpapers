@@ -3,4 +3,5 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:thumbnail="@drawable/icon_luminousdots"
     android:author="@string/wallpaper_luminousdots_author"
-    android:description="@string/wallpaper_luminousdots_desc" />
+    android:description="@string/wallpaper_luminousdots_desc"
+    android:settingsActivity="com.reandroid.wallpaper.settings.LuminousDotsSettingsActivity" />

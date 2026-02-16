@@ -230,4 +230,28 @@
     <item>13</item>
     <item>14</item>
   </string-array>
+
+  <string-array name="luminousdots_shape_entries" translatable="false">
+    <item>Box</item>
+    <item>Round</item>
+    <item>Dot</item>
+  </string-array>
+
+  <string-array name="luminousdots_color_entries" translatable="false">
+    <item>Blue</item>
+    <item>Green</item>
+    <item>Orange</item>
+  </string-array>
+
+  <string-array name="luminousdots_pattern_entries" translatable="false">
+    <item>Random</item>
+    <item>Horizontal</item>
+    <item>Vertical</item>
+  </string-array>
+
+  <string-array name="luminousdots_entry_values" translatable="false">
+    <item>0</item>
+    <item>1</item>
+    <item>2</item>
+  </string-array>
 </resources>

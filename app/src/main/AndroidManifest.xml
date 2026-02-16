@@ -532,6 +532,13 @@
             android:exported="true"
             android:enabled="@bool/config_enable_walkaround_wallpaper" />
 
+        <activity
+            android:label="@string/wallpaper_luminousdots"
+            android:name="com.reandroid.wallpaper.settings.LuminousDotsSettingsActivity"
+            android:theme="@style/Theme.WallpaperSettings"
+            android:exported="true"
+            android:enabled="@bool/config_enable_luminousdots_wallpaper" />
+
     </application>
 
 </manifest>
