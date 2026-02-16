@@ -247,16 +247,9 @@ public class LuminousDotsRenderer extends SmallGLUT {
             i3 = this.yMaxOffset;
         }
         // 修改投影矩阵以适应不同屏幕比例
-        // 确保内容在任何宽高比下都能正确显示
-        if (mWidth > mHeight) {
-            // 横屏或宽屏设备
-            float aspect = ((float) mWidth) / ((float) mHeight);
-            Matrix.frustumM(mProjMatrix, 0, -aspect, aspect, -1.0f, 1.0f, 1.4f, i3 + 100);
-        } else {
-            // 竖屏设备（壁纸通常是这种情况）
-            float aspect = ((float) mHeight) / ((float) mWidth);
-            Matrix.frustumM(mProjMatrix, 0, -1.0f, 1.0f, -aspect, aspect, 1.4f, i3 + 100);
-        }
+        // 纵向范围根据屏幕高度调整，确保内容在整个屏幕高度上正确显示
+        float verticalRange = ((float) mHeight) / ((float) mWidth) * f;  // 基于宽高比调整纵向范围
+        Matrix.frustumM(mProjMatrix, 0, -f, f, -verticalRange, verticalRange, 1.4f, i3 + 100);
         deleteAllRandomPattern();
         this.createRandomPatternTimer = System.currentTimeMillis();
         deleteAllPatternThread();
@@ -273,7 +266,8 @@ public class LuminousDotsRenderer extends SmallGLUT {
             int i3 = 0;
             int i4 = 0;
             int i5 = 0;
-            int i6 = ((int) Const.diagonalXY) / 32;
+            // 修改布局大小计算：基于屏幕高度而不是对角线，确保在不同屏幕比例下都能正确显示
+            int i6 = mHeight / 32;  // 原来是 diagonalXY / 32，现在改为 mHeight / 32
             this.halfLayoutSize = i6 * 16;
             boolean z = false;
             GraphicCell graphicCell = this.mMUpPattern.mGraphicCell;
