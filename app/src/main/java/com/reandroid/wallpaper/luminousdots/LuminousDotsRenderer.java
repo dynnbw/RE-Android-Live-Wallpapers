@@ -251,9 +251,9 @@ public class LuminousDotsRenderer extends SmallGLUT {
         float verticalRange = ((float) mHeight) / ((float) mWidth) * f;  // 基于宽高比调整纵向范围
         Matrix.frustumM(mProjMatrix, 0, -f, f, -verticalRange, verticalRange, 1.4f, i3 + 100);
         
-        // 根据屏幕比例调整相机位置，确保内容正确显示
-        this.cameraPy = verticalRange * 50.0f;  // 原来是固定50.0f，现在基于纵向范围调整
-        this.cameraPyPre = this.cameraPy;
+        // 相机位置保持不变，使用原始值
+        this.cameraPy = 50.0f;
+        this.cameraPyPre = 50.0f;
         
         deleteAllRandomPattern();
         this.createRandomPatternTimer = System.currentTimeMillis();
