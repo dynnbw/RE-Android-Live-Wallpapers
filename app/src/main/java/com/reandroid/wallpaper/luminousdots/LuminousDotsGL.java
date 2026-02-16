@@ -71,7 +71,50 @@ public class LuminousDotsGL extends GLESScene {
         // 尝试使用原渲染器中的着色器声明（精简版）以兼容原有属性/uniform
         final String vs = "uniform int uIsGradiatObj;                         \t\t\t\nvarying  float vIsGradiatObj;                         \t\t\nuniform float u_BatteryAlpha;                               \nuniform float u_gradiantUpYStart;                         \nuniform float u_gradiantDownYStart;                     \nuniform float u_gradiantYUpGap;                     \t\t\nuniform float u_gradiantYDownGap;                     \t\nuniform mat4 u_mvpMatrix;                   \t\t\t\t\nattribute vec3 a_position;                        \t\t\t\t\nattribute vec2 a_texCoord;   \t\t\t\t\t\t\t\nvarying vec2 v_texCoord;     \t\t\t\t\t\t\t\nvarying float vAlpha; \t\t\t\t\t\t\t\t\nattribute vec4 aColor;\t\t\t\t\t\t\t\t\t\nvarying vec4 vColor;\t\t\t\t \t\t\t\t\nvoid main()                                          \t\t\t\t\n{                                                    \t\t\t\t\t\t\n \t\tv_texCoord = a_texCoord;  \t\t\t\t\t\t\t\n  \tgl_Position.xyz = a_position;                      \t\t\n  \tgl_Position.w = 1.0;                      \t\t\t\t\t\n \tgl_Position = u_mvpMatrix * gl_Position;  \t\t\t\n  \tvColor = aColor;\t\t\t\t\t\t\t\t\t\t\n  \tvIsGradiatObj = float(uIsGradiatObj);\t\t\t\t\t\t\n  \tvAlpha = 1.0;\t\t\t\t\t\t\t\t\t\n\tif( vIsGradiatObj <  1.0 )\t\t\t\t\t\t\t\n\t\tvColor.a = aColor.a * u_BatteryAlpha;\t\t\t\n  \t\tvAlpha = vColor.a;\t\t\t\t\t\t\t\n\t} \t\t\t\t\t\t\t\n  \t\tfloat gradiantAlpha = 1.0;                \t\t\t\t\n  \t\tif(gl_Position.y < u_gradiantDownYStart && gl_Position.y < 0.0){     \t\t\t\n  \t\t\tif(u_gradiantYDownGap > (u_gradiantDownYStart - gl_Position.y )){\t\t\n  \t\t\t\tgradiantAlpha = 1.0  - ( (u_gradiantDownYStart - gl_Position.y) / u_gradiantYDownGap);\t\n  \t\t\t}else{\t\t\t\t\t\t\t\n  \t\t\t\tgradiantAlpha = 0.0;\t\t\t\t\n  \t\t\t}\t\t\t\t\t\n  \t\t}\t\t\t\t\t\t\t\n \t\tif(gl_Position.y > u_gradiantUpYStart && gl_Position.y > 0.0){     \t\t\t\n  \t\t\tif(u_gradiantYUpGap > ( gl_Position.y - u_gradiantUpYStart )){\t\t\n  \t\t\t\tgradiantAlpha = 1.0  - ( (gl_Position.y - u_gradiantUpYStart) / u_gradiantYUpGap);\t\n  \t\t\t}else{\t\t\t\t\t\t\t\n  \t\t\t\tgradiantAlpha = 0.0;\t\t\t\t\n  \t\t\t}\t\t\t\t\t\n  \t\t}\t\t\t\t\t\t\n  vAlpha = vAlpha * gradiantAlpha;\t\t\t\n}";
         final String fs = "precision mediump float;                             \t\t\t\nvarying vec2 v_texCoord;                            \t\t\t\t\nvarying float vAlpha; \t\t\t\t\t\t\t\t\t\nvarying vec4 vColor; \t\t\t\t\t\t\t\t\t\nvarying float v_TexIdx;\t\t\t \t\t\t\t\t\nuniform float uAlpha;                         \t\t\t\t\t\t\nuniform vec4 uColor;                         \t\t\t\t\t\t\nuniform sampler2D s_texture;                         \t\t\t\nuniform sampler2D s_texture1;                         \t\t\t\nvarying float vIsGradiatObj;                         \t\t\t\t\nvoid main()                                          \t\t\t\t\n{                                                    \t\t\t\t\n  \tvec4 baseColor;\t\t\t\t\t\t\t\t\t\n\tbaseColor = texture2D( s_texture, v_texCoord );\t\t\n\tif(vIsGradiatObj >= 1.0)\t\t\t\t\t\t\t\n \t\tbaseColor = uColor;\t\t\t\t\t\t\t\n\telse \t\t\t\t\t\t\t\t\t\t\t\n\t\tbaseColor = baseColor*vColor;\t\t\t\t\t\n  \tgl_FragColor = baseColor*vAlpha*uAlpha;\t\t\t\t\n}";
-        mProgram = ESShader.loadProgram(vs, fs);
+        final String vs_fixed =
+            "uniform int uIsGradiatObj;\n" +
+            "uniform float u_BatteryAlpha;\n" +
+            "uniform float u_gradiantUpYStart;\n" +
+            "uniform float u_gradiantDownYStart;\n" +
+            "uniform float u_gradiantYUpGap;\n" +
+            "uniform float u_gradiantYDownGap;\n" +
+            "uniform mat4 u_mvpMatrix;\n" +
+            "attribute vec3 a_position;\n" +
+            "attribute vec2 a_texCoord;\n" +
+            "attribute vec4 aColor;\n" +
+            "varying vec2 v_texCoord;\n" +
+            "varying float vAlpha;\n" +
+            "varying vec4 vColor;\n" +
+            "varying float vIsGradiatObj;\n" +
+            "void main() {\n" +
+            "    v_texCoord = a_texCoord;\n" +
+            "    vec4 pos = vec4(a_position, 1.0);\n" +
+            "    gl_Position = u_mvpMatrix * pos;\n" +
+            "    vColor = aColor;\n" +
+            "    vIsGradiatObj = float(uIsGradiatObj);\n" +
+            "    vAlpha = 1.0;\n" +
+            "    if (vIsGradiatObj < 1.0) {\n" +
+            "        vColor.a = aColor.a * u_BatteryAlpha;\n" +
+            "        vAlpha = vColor.a;\n" +
+            "    }\n" +
+            "    float gradiantAlpha = 1.0;\n" +
+            "    if (gl_Position.y < u_gradiantDownYStart && gl_Position.y < 0.0) {\n" +
+            "        if (u_gradiantYDownGap > (u_gradiantDownYStart - gl_Position.y)) {\n" +
+            "            gradiantAlpha = 1.0 - ((u_gradiantDownYStart - gl_Position.y) / u_gradiantYDownGap);\n" +
+            "        } else {\n" +
+            "            gradiantAlpha = 0.0;\n" +
+            "        }\n" +
+            "    }\n" +
+            "    if (gl_Position.y > u_gradiantUpYStart && gl_Position.y > 0.0) {\n" +
+            "        if (u_gradiantYUpGap > (gl_Position.y - u_gradiantUpYStart)) {\n" +
+            "            gradiantAlpha = 1.0 - ((gl_Position.y - u_gradiantUpYStart) / u_gradiantYUpGap);\n" +
+            "        } else {\n" +
+            "            gradiantAlpha = 0.0;\n" +
+            "        }\n" +
+            "    }\n" +
+            "    vAlpha = vAlpha * gradiantAlpha;\n" +
+            "}\n";
+        mProgram = ESShader.loadProgram(vs_fixed, fs);
         if (mProgram == 0) {
             Log.w(TAG, "shader program failed to compile");
         }
