@@ -2,7 +2,7 @@ package com.reandroid.wallpaper.luminousdots.classes;
 
 import android.opengl.GLES20;
 import android.opengl.Matrix;
-import com.reandroid.wallpaper.luminousdots.utils.GraphicCell;
+import com.reandroid.wallpaper.luminousdots.utils.GraphicCell; 
 import com.reandroid.wallpaper.luminousdots.utils.MotionThreadDefault;
 import com.reandroid.wallpaper.luminousdots.utils.SmallGLUT;
 import java.nio.Buffer;
@@ -31,26 +31,18 @@ public class Glow {
         try {
             if (Const.resourceDeleted) {
                 FloatBuffer attrBuffer = this.mGraphicCell.getAttrBuffer(i);
-                if (SmallGLUT.maPositionHandle >= 0) {
-                    attrBuffer.position(0);
-                    GLES20.glVertexAttribPointer(SmallGLUT.maPositionHandle, 3, 5126, false, 48, (Buffer) attrBuffer);
-                    GLES20.glEnableVertexAttribArray(SmallGLUT.maPositionHandle);
-                }
-                if (SmallGLUT.maTextureHandle >= 0) {
-                    attrBuffer.position(3);
-                    GLES20.glVertexAttribPointer(SmallGLUT.maTextureHandle, 2, 5126, false, 48, (Buffer) attrBuffer);
-                    GLES20.glEnableVertexAttribArray(SmallGLUT.maTextureHandle);
-                }
-                if (SmallGLUT.maAlphaHandle >= 0) {
-                    attrBuffer.position(5);
-                    GLES20.glVertexAttribPointer(SmallGLUT.maAlphaHandle, 1, 5126, false, 48, (Buffer) attrBuffer);
-                    GLES20.glEnableVertexAttribArray(SmallGLUT.maAlphaHandle);
-                }
-                if (SmallGLUT.maColorHandle >= 0) {
-                    attrBuffer.position(6);
-                    GLES20.glVertexAttribPointer(SmallGLUT.maColorHandle, 4, 5126, false, 48, (Buffer) attrBuffer);
-                    GLES20.glEnableVertexAttribArray(SmallGLUT.maColorHandle);
-                }
+                attrBuffer.position(0);
+                GLES20.glVertexAttribPointer(SmallGLUT.maPositionHandle, 3, 5126, false, 48, (Buffer) attrBuffer);
+                GLES20.glEnableVertexAttribArray(SmallGLUT.maPositionHandle);
+                attrBuffer.position(3);
+                GLES20.glVertexAttribPointer(SmallGLUT.maTextureHandle, 2, 5126, false, 48, (Buffer) attrBuffer);
+                GLES20.glEnableVertexAttribArray(SmallGLUT.maTextureHandle);
+                attrBuffer.position(5);
+                GLES20.glVertexAttribPointer(SmallGLUT.maAlphaHandle, 1, 5126, false, 48, (Buffer) attrBuffer);
+                GLES20.glEnableVertexAttribArray(SmallGLUT.maAlphaHandle);
+                attrBuffer.position(6);
+                GLES20.glVertexAttribPointer(SmallGLUT.maColorHandle, 4, 5126, false, 48, (Buffer) attrBuffer);
+                GLES20.glEnableVertexAttribArray(SmallGLUT.maColorHandle);
                 Matrix.setLookAtM(this.mVMatrix, 0, 0.0f, 0.0f, -SmallGLUT.mHeight, 0.0f, 0.0f, 0.0f, f2, f3, 0.0f);
                 Matrix.setRotateM(this.mMMatrix, 0, 180.0f, 0.0f, 1.0f, 0.0f);
                 Matrix.multiplyMM(this.mMVPMatrix, 0, this.mVMatrix, 0, this.mMMatrix, 0);
@@ -96,4 +88,34 @@ public class Glow {
         }
         this.motionThread = null;
     }
+}
+package com.reandroid.wallpaper.LuminousDots.classes;
+
+import android.opengl.GLES20;
+import android.opengl.Matrix;
+import com.reandroid.wallpaper.LuminousDots.utils.GraphicCell;
+import com.reandroid.wallpaper.LuminousDots.utils.MotionThreadDefault;
+import com.reandroid.wallpaper.LuminousDots.utils.SmallGLUT;
+import java.nio.Buffer;
+import java.nio.FloatBuffer;
+import java.nio.ShortBuffer;
+
+public class Glow {
+    public GraphicCell mGraphicCell;
+    public MotionThreadDefault motionThread;
+    private int objCnt;
+    private float x;
+    private float y;
+    private float z;
+    private float[] mMVPMatrix = new float[16];
+    private float[] mMMatrix = new float[16];
+    private float[] mVMatrix = new float[16];
+    private float currentRotate = 0.0f;
+
+    public Glow(ConstGraphic constGraphic, int i) {
+        this.mGraphicCell = new GraphicCell(i, i, 1);
+        this.objCnt = i;
+    }
+
+    // TODO: 迁移draw与setRotateAng等方法
 }

@@ -1,7 +1,6 @@
 package com.reandroid.wallpaper.luminousdots.utils;
 
 import android.util.Log;
-import com.reandroid.wallpaper.luminousdots.LuminousDotsRenderer;
 import com.reandroid.wallpaper.luminousdots.classes.Const;
 import com.reandroid.wallpaper.luminousdots.classes.ConstGraphic;
 import java.nio.FloatBuffer;
@@ -98,44 +97,54 @@ public class PatternSetting extends SmallGLUT {
                                 break;
                             }
                             float f2 = 0.0f;
-                            for (int i21 = 0; i21 < 4; i21++) {
-                                int i22 = (i21 * 12) + i7 + 2;
-                                floatBuffer.put(i22 + 4, fArr2[i6][0]);
-                                floatBuffer.put(i22 + 5, fArr2[i6][1]);
-                                floatBuffer.put(i22 + 6, fArr2[i6][2]);
-                                floatBuffer.put(i22 + 7, fArr2[i6][3] * levAlpha * f);
-                                if (!z && i14 == 0) {
-                                    floatBuffer.put(i22 + 7, floatBuffer.get(i22 + 7) * (randomIntNum3 / (objShape[0][0] / 3.0f)));
-                                }
-                                floatBuffer.put(i22 + 3, floatBuffer.get(i22 + 7));
-                                if (z) {
-                                    floatBuffer.put(i22 + 8, (randomIntNum3 * i3) + i12);
-                                    floatBuffer.put(i22 + 9, i13 + randomIntNum2);
-                                    floatBuffer.put(i22 + 7, 0.0f);
-                                } else {
-                                    floatBuffer.put(i22 + 8, i12);
-                                    floatBuffer.put(i22 + 9, i13 + 2000 + (randomIntNum3 * i3) + randomIntNum2);
-                                    if (f2 == 0.0f) {
-                                        f2 = LuminousDotsRenderer.getdefaultalpha(40000L, floatBuffer.get(i22 + 8), floatBuffer.get(i22 + 9), 6500L, 6500L, floatBuffer.get(i22 + 3), Const.mSpeed, Const.mSpeedTimer);
+                            int i20 = 0;
+                            while (true) {
+                                int i21 = i20;
+                                if (i21 < 4) {
+                                    int i22 = (i21 * 12) + i7 + 2;
+                                    floatBuffer.put(i22 + 4, fArr2[i6][0]);
+                                    floatBuffer.put(i22 + 5, fArr2[i6][1]);
+                                    floatBuffer.put(i22 + 6, fArr2[i6][2]);
+                                    floatBuffer.put(i22 + 7, fArr2[i6][3] * levAlpha * f);
+                                    if (!z && i14 == 0) {
+                                        floatBuffer.put(i22 + 7, floatBuffer.get(i22 + 7) * (randomIntNum3 / (objShape[0][0] / 3.0f)));
                                     }
-                                    floatBuffer.put(i22 + 7, f2);
+                                    floatBuffer.put(i22 + 3, floatBuffer.get(i22 + 7));
+                                    if (z) {
+                                        floatBuffer.put(i22 + 8, (randomIntNum3 * i3) + i12);
+                                        floatBuffer.put(i22 + 9, i13 + randomIntNum2);
+                                        floatBuffer.put(i22 + 7, 0.0f);
+                                    } else {
+                                        floatBuffer.put(i22 + 8, i12);
+                                        floatBuffer.put(i22 + 9, i13 + 2000 + (randomIntNum3 * i3) + randomIntNum2);
+                                        if (f2 == 0.0f) {
+                                            f2 = SmallGLUT.getdefaultalpha(40000L, floatBuffer.get(i22 + 8), floatBuffer.get(i22 + 9), 6500L, 6500L, floatBuffer.get(i22 + 3), Const.mSpeed, Const.mSpeedTimer);
+                                        }
+                                        floatBuffer.put(i22 + 7, f2);
+                                    }
+                                    i20 = i21 + 1;
                                 }
                             }
                         } else {
-                            for (int i24 = 0; i24 < 4; i24++) {
-                                if (z2) {
-                                    i4 = (((objShape.length - 2) - (i16 - 1)) + i8) * i2;
-                                    i5 = ((objShape[i16].length - 1) - i18) + i9;
-                                } else {
-                                    i4 = ((i16 - 1) + i8) * i2;
-                                    i5 = i18 + i9;
+                            int i23 = 0;
+                            while (true) {
+                                int i24 = i23;
+                                if (i24 < 4) {
+                                    if (z2) {
+                                        i4 = (((objShape.length - 2) - (i16 - 1)) + i8) * i2;
+                                        i5 = ((objShape[i16].length - 1) - i18) + i9;
+                                    } else {
+                                        i4 = ((i16 - 1) + i8) * i2;
+                                        i5 = i18 + i9;
+                                    }
+                                    int i25 = ((i4 + i5) * 4 * 12) + (i24 * 12) + 2;
+                                    floatBuffer.put(i25 + 3, 0.0f);
+                                    floatBuffer.put(i25 + 4, 0.0f);
+                                    floatBuffer.put(i25 + 5, 0.0f);
+                                    floatBuffer.put(i25 + 6, 0.0f);
+                                    floatBuffer.put(i25 + 7, 0.0f);
+                                    i23 = i24 + 1;
                                 }
-                                int i25 = ((i4 + i5) * 4 * 12) + (i24 * 12) + 2;
-                                floatBuffer.put(i25 + 3, 0.0f);
-                                floatBuffer.put(i25 + 4, 0.0f);
-                                floatBuffer.put(i25 + 5, 0.0f);
-                                floatBuffer.put(i25 + 6, 0.0f);
-                                floatBuffer.put(i25 + 7, 0.0f);
                             }
                         }
                         i17 = i18 + 1;
@@ -147,4 +156,23 @@ public class PatternSetting extends SmallGLUT {
             }
         }
     }
+}
+package com.reandroid.wallpaper.LuminousDots.utils;
+
+import android.util.Log;
+import com.reandroid.wallpaper.LuminousDots.LuminousDotsRenderer;
+import com.reandroid.wallpaper.LuminousDots.classes.Const;
+import com.reandroid.wallpaper.LuminousDots.classes.ConstGraphic;
+import java.nio.FloatBuffer;
+
+public class PatternSetting extends SmallGLUT {
+    private ConstGraphic mConst;
+    private float mAmountAlpha = 1.0f;
+    private float mAlpha = 1.0f;
+
+    public PatternSetting(ConstGraphic constGraphic) {
+        this.mConst = constGraphic;
+    }
+
+    // TODO: createPattern与createStreamPattern方法迁移
 }

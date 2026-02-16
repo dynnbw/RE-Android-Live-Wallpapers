@@ -2,7 +2,6 @@ package com.reandroid.wallpaper.luminousdots.classes;
 
 import android.opengl.GLES20;
 import android.opengl.Matrix;
-import android.util.Log;
 import com.reandroid.wallpaper.luminousdots.utils.GraphicCell;
 import com.reandroid.wallpaper.luminousdots.utils.MotionThreadDefault;
 import com.reandroid.wallpaper.luminousdots.utils.PatternSetting;
@@ -35,41 +34,20 @@ public class Model {
 
     public void draw(ShortBuffer shortBuffer, int i, float f, long j, float f2, float f3) {
         try {
-            Log.d("Model", "draw called, resourceDeleted=" + Const.resourceDeleted + ", attrBuffer=" + (this.mGraphicCell != null ? this.mGraphicCell.getAttrBuffer(i) : "null"));
             if (Const.resourceDeleted) {
                 FloatBuffer attrBuffer = this.mGraphicCell.getAttrBuffer(i);
-                if (attrBuffer == null) {
-                    Log.w("Model", "attrBuffer is null, skipping draw");
-                    return;
-                }
-                if (SmallGLUT.maPositionHandle >= 0) {
-                    attrBuffer.position(0);
-                    GLES20.glVertexAttribPointer(SmallGLUT.maPositionHandle, 3, 5126, false, 48, (Buffer) attrBuffer);
-                    GLES20.glEnableVertexAttribArray(SmallGLUT.maPositionHandle);
-                } else {
-                    Log.w("Model", "maPositionHandle invalid: " + SmallGLUT.maPositionHandle);
-                }
-                if (SmallGLUT.maTextureHandle >= 0) {
-                    attrBuffer.position(3);
-                    GLES20.glVertexAttribPointer(SmallGLUT.maTextureHandle, 2, 5126, false, 48, (Buffer) attrBuffer);
-                    GLES20.glEnableVertexAttribArray(SmallGLUT.maTextureHandle);
-                } else {
-                    Log.w("Model", "maTextureHandle invalid: " + SmallGLUT.maTextureHandle);
-                }
-                if (SmallGLUT.maAlphaHandle >= 0) {
-                    attrBuffer.position(5);
-                    GLES20.glVertexAttribPointer(SmallGLUT.maAlphaHandle, 1, 5126, false, 48, (Buffer) attrBuffer);
-                    GLES20.glEnableVertexAttribArray(SmallGLUT.maAlphaHandle);
-                } else {
-                    Log.w("Model", "maAlphaHandle invalid: " + SmallGLUT.maAlphaHandle);
-                }
-                if (SmallGLUT.maColorHandle >= 0) {
-                    attrBuffer.position(6);
-                    GLES20.glVertexAttribPointer(SmallGLUT.maColorHandle, 4, 5126, false, 48, (Buffer) attrBuffer);
-                    GLES20.glEnableVertexAttribArray(SmallGLUT.maColorHandle);
-                } else {
-                    Log.w("Model", "maColorHandle invalid: " + SmallGLUT.maColorHandle);
-                }
+                attrBuffer.position(0);
+                GLES20.glVertexAttribPointer(SmallGLUT.maPositionHandle, 3, 5126, false, 48, (Buffer) attrBuffer);
+                GLES20.glEnableVertexAttribArray(SmallGLUT.maPositionHandle);
+                attrBuffer.position(3);
+                GLES20.glVertexAttribPointer(SmallGLUT.maTextureHandle, 2, 5126, false, 48, (Buffer) attrBuffer);
+                GLES20.glEnableVertexAttribArray(SmallGLUT.maTextureHandle);
+                attrBuffer.position(5);
+                GLES20.glVertexAttribPointer(SmallGLUT.maAlphaHandle, 1, 5126, false, 48, (Buffer) attrBuffer);
+                GLES20.glEnableVertexAttribArray(SmallGLUT.maAlphaHandle);
+                attrBuffer.position(6);
+                GLES20.glVertexAttribPointer(SmallGLUT.maColorHandle, 4, 5126, false, 48, (Buffer) attrBuffer);
+                GLES20.glEnableVertexAttribArray(SmallGLUT.maColorHandle);
                 Matrix.setLookAtM(this.mVMatrix, 0, 0.0f, 0.0f, -SmallGLUT.mHeight, 0.0f, 0.0f, 0.0f, f2, f3, 0.0f);
                 Matrix.setRotateM(this.mMMatrix, 0, 180.0f, 0.0f, 1.0f, 0.0f);
                 Matrix.multiplyMM(this.mMVPMatrix, 0, this.mVMatrix, 0, this.mMMatrix, 0);
@@ -79,12 +57,8 @@ public class Model {
                 Matrix.rotateM(this.mMVPMatrix, 0, this.currentRotate, this.rotateX, this.rotateY, this.rotateZ);
                 GLES20.glUniformMatrix4fv(SmallGLUT.mMVPLoc, 1, false, this.mMVPMatrix, 0);
                 GLES20.glDrawElements(4, this.mObjCnt * this.mObjCnt * 6, 5123, shortBuffer);
-                Log.d("Model", "Draw completed successfully");
-            } else {
-                Log.d("Model", "Resources deleted, skipping draw");
             }
-        } catch (Exception e) {
-            Log.e("Model", "Exception in draw: " + e.getMessage(), e);
+        } catch (NullPointerException e) {
         }
     }
 
@@ -126,4 +100,40 @@ public class Model {
         }
         this.motionThread = null;
     }
+}
+package com.reandroid.wallpaper.LuminousDots.classes;
+
+import android.opengl.GLES20;
+import android.opengl.Matrix;
+import com.reandroid.wallpaper.LuminousDots.utils.GraphicCell;
+import com.reandroid.wallpaper.LuminousDots.utils.MotionThreadDefault;
+import com.reandroid.wallpaper.LuminousDots.utils.PatternSetting;
+import com.reandroid.wallpaper.LuminousDots.utils.SmallGLUT;
+import java.nio.Buffer;
+import java.nio.FloatBuffer;
+import java.nio.ShortBuffer;
+
+public class Model {
+    public GraphicCell mGraphicCell;
+    private int mObjCnt;
+    public PatternSetting mPatternSetting;
+    public MotionThreadDefault motionThread;
+    private float rotateX;
+    private float rotateY;
+    private float rotateZ;
+    private float transX;
+    private float transY;
+    private float transZ;
+    private float[] mMVPMatrix = new float[16];
+    private float[] mMMatrix = new float[16];
+    private float[] mVMatrix = new float[16];
+    private float currentRotate = 0.0f;
+
+    public Model(ConstGraphic constGraphic, int i, int i2) {
+        this.mGraphicCell = new GraphicCell(i, i, i2);
+        this.mPatternSetting = new PatternSetting(constGraphic);
+        this.mObjCnt = i;
+    }
+
+    // TODO: 迁移draw等方法
 }
