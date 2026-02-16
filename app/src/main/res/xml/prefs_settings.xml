@@ -67,6 +67,9 @@
     <Preference android:key="pref_deepsea" android:title="@string/settings_entry_deepsea"
         app:fragment="com.reandroid.wallpaper.settings.DeepSeaSettingsFragment"
         android:layout="@layout/preference_modern_item" />
+    <Preference android:key="pref_luminousdots" android:title="@string/wallpaper_luminousdots"
+        app:fragment="com.reandroid.wallpaper.luminousdots.LuminousDotsSettingsFragment"
+        android:layout="@layout/preference_modern_item" />
     <Preference android:key="pref_open_wallpaper_chooser"
         android:title="@string/pref_open_wallpaper_chooser"
         android:layout="@layout/preference_modern_item" />
