@@ -34,9 +34,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.RejectedExecutionException;
 import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.opengles.GL10;
-import net.rbgrn.opengl.GLWallpaperService;
 
-public class LuminousDotsRenderer extends SmallGLUT implements GLWallpaperService.Renderer {
+public class LuminousDotsRenderer extends SmallGLUT {
     private static long targetFrameInterval = 31;
     public long alphaEventTimer;
     private long createRandomPatternTimer;
@@ -108,7 +107,6 @@ public class LuminousDotsRenderer extends SmallGLUT implements GLWallpaperServic
         this.mContext = context;
     }
 
-    @Override // net.rbgrn.opengl.GLWallpaperService.Renderer
     public void onSurfaceCreated(GL10 gl10, EGLConfig eGLConfig) {
         int i;
         int i2;
@@ -218,7 +216,6 @@ public class LuminousDotsRenderer extends SmallGLUT implements GLWallpaperServic
         }
     }
 
-    @Override // net.rbgrn.opengl.GLWallpaperService.Renderer
     public void onSurfaceChanged(GL10 gl10, int i, int i2) {
         int i3;
         WallpaperManager wallpaperManager = WallpaperManager.getInstance(this.mContext);
@@ -579,7 +576,6 @@ public class LuminousDotsRenderer extends SmallGLUT implements GLWallpaperServic
         }
     }
 
-    @Override // net.rbgrn.opengl.GLWallpaperService.Renderer
     public boolean onDrawFrame(GL10 gl10) {
         int i;
         int i2;

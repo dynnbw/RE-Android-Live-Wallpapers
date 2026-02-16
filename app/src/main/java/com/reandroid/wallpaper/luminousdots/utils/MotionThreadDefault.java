@@ -36,7 +36,7 @@ public class MotionThreadDefault extends Thread {
                         long j = this.SystemTimer;
                         long j2 = this.eventTimer;
                         int i2 = i * 4 * 12;
-                        long j3 = this.attrBuffer.get(i2 + 10);
+                        float j3 = this.attrBuffer.get(i2 + 10);
                         if (j3 > 0) {
                             float f = LuminousDotsRenderer.getdefaultalpha((j - j2) + 40000, j3, this.attrBuffer.get(i2 + 11), 6500L, 6500L, this.attrBuffer.get(i2 + 5), this.speed, this.speedTimer);
                             this.attrBuffer.put(i2 + 6 + 3, f);

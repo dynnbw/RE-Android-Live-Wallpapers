@@ -59,16 +59,19 @@ public abstract class SmallGLUT {
         }
     }
 
-    public static float getdefaultalpha(long j, long j2, long j3, long j4, long j5, float f, float f2, float f3) {
-        long j6 = ((float) j3) + ((((float) j3) + f3) - ((float) j2)) + f3;
-        float f4 = ((float) (j - (j6 * (j / j6)))) * f2;
-        long j7 = ((float) j3) * f2;
-        long j8 = ((float) j2) * f2;
-        if (((float) j7) > 0.0f && ((float) j7) + f3 < f4) {
-            float f5 = ((f4 - (((float) j7) + f3)) / ((float) j5)) * f;
+    public static float getdefaultalpha(long j, float j2, float j3, float j4, float j5, float f, float f2, float f3) {
+        float cycle = j3 + ((j3 + f3) - j2) + f3;
+        if (cycle <= 0.0f) {
+            return f;
+        }
+        float f4 = (((float) (j % ((long) Math.max(1.0f, cycle))))) * f2;
+        float j7 = j3 * f2;
+        float j8 = j2 * f2;
+        if (j7 > 0.0f && j7 + f3 < f4) {
+            float f5 = ((f4 - (j7 + f3)) / j5) * f;
             return f5 > f ? f : f5;
-        } else if (((float) j8) > 0.0f && ((float) j8) < f4) {
-            float f6 = f * ((((float) j4) - (f4 - ((float) j8))) / ((float) j4));
+        } else if (j8 > 0.0f && j8 < f4) {
+            float f6 = f * ((j4 - (f4 - j8)) / j4);
             if (f6 <= 0.0f) {
                 return 0.0f;
             }
@@ -78,17 +81,17 @@ public abstract class SmallGLUT {
         }
     }
 
-    public static float getrandomalpha(long j, long j2, long j3, float f, float f2) {
+    public static float getrandomalpha(long j, float j2, float j3, float f, float f2) {
         float f3 = ((float) j) * f2;
-        float f4 = ((float) j3) * f2;
-        if (((float) j2) > 0.0f && ((float) j2) < f3) {
-            float f5 = ((f4 - (f3 - ((float) j2))) / f4) * f;
+        float f4 = j3 * f2;
+        if (j2 > 0.0f && j2 < f3) {
+            float f5 = ((f4 - (f3 - j2)) / f4) * f;
             if (f5 < 0.0f) {
                 return 0.0f;
             }
             return f5;
         }
-        if (j2 < 0.0d || ((float) j2) > f3) {
+        if (j2 < 0.0f || j2 > f3) {
         }
         return 0.0f;
     }
