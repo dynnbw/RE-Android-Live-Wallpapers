@@ -6,8 +6,8 @@ import android.content.Intent;
 import android.content.IntentFilter;
 
 import com.reandroid.wallpaper.gles.GLESScene;
-import com.samsung.android.livewallpaper.luminousdots.LuminousDotsRenderer;
-import com.samsung.android.livewallpaper.luminousdots.classes.Const;
+import com.reandroid.wallpaper.luminousdots.LuminousDotsRenderer;
+import com.reandroid.wallpaper.luminousdots.classes.Const;
 
 public class LuminousDotsScene extends GLESScene {
     private final Context mContext;
@@ -30,6 +30,7 @@ public class LuminousDotsScene extends GLESScene {
     protected void onCreate() {
         if (mRenderer == null) {
             mRenderer = new LuminousDotsRenderer(mContext);
+            mRenderer.isSurfaceSettingOver = false;
         }
         mRenderer.isPreview = isPreview();
     }
@@ -42,6 +43,7 @@ public class LuminousDotsScene extends GLESScene {
         registerReceivers();
         mRenderer.isPreview = isPreview();
         mRenderer.isVisible = true;
+        mRenderer.isSurfaceSettingOver = false;
         if (!mSurfaceCreated) {
             mRenderer.onSurfaceCreated(null, null);
             mSurfaceCreated = true;
@@ -136,3 +138,4 @@ public class LuminousDotsScene extends GLESScene {
         }
     }
 }
+
