@@ -205,12 +205,6 @@ public abstract class GLESWallpaper extends WallpaperService {
                 return;
             }
 
-            Surface surface = mHolder == null ? null : mHolder.getSurface();
-            if (surface == null || !surface.isValid()) {
-                logD("startRenderer: Surface未就绪，等待后续回调");
-                return;
-            }
-
             mRunning = true;
             mThread = new Thread(this, "GLESWallpaperThread");
             mThread.start();
@@ -246,7 +240,7 @@ public abstract class GLESWallpaper extends WallpaperService {
             
             EGLSurface eglSurface = EGL14.EGL_NO_SURFACE;
             int[] surfaceAttribs = {EGL14.EGL_NONE};
-            for (int attempt = 0; attempt < 20 && mRunning; attempt++) {
+            while (mRunning) {
                 surface = mHolder == null ? null : mHolder.getSurface();
                 if (surface != null && surface.isValid()) {
                     eglSurface = EGL14.eglCreateWindowSurface(display, config, surface, surfaceAttribs, 0);
@@ -255,7 +249,7 @@ public abstract class GLESWallpaper extends WallpaperService {
                     }
                 }
                 try {
-                    Thread.sleep(50L);
+                    Thread.sleep(100L);
                 } catch (InterruptedException ignored) {
                     Thread.currentThread().interrupt();
                     mRunning = false;
