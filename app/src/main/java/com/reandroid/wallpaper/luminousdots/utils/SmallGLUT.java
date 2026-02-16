@@ -1,4 +1,4 @@
-package com.reandroid.wallpaper.luminousdots.utils;
+package com.reandroid.wallpaper.LuminousDots.utils;
 
 public abstract class SmallGLUT {
     public static int mAlphaLoc;
@@ -25,7 +25,7 @@ public abstract class SmallGLUT {
     protected int mObjTexId0_1;
     protected int mObjTexId1;
     protected int mObjTexId2;
-    public static int mProgramObject;
+    protected int mProgramObject;
     protected int mColorState = -1;
     public long mNoViewedTimerGap = 0;
     public long mSetBatteryRowLvTimer = 0;
@@ -55,37 +55,5 @@ public abstract class SmallGLUT {
             default:
                 return 0.5f;
         }
-    }
-
-    public static float getdefaultalpha(long j, long j2, long j3, long j4, long j5, float f, float f2, float f3) {
-        float cycle = (((float) j3) + ((((float) j3) + f3) - ((float) j2)) + f3);
-        float f4 = ((float) (j - (long) (cycle * (j / (long) cycle)))) * f2;
-        float j7 = ((float) j3) * f2;
-        float j8 = ((float) j2) * f2;
-        if (j7 > 0.0f && j7 + f3 < f4) {
-            float f5 = ((f4 - (j7 + f3)) / ((float) j5)) * f;
-            return f5 > f ? f : f5;
-        } else if (j8 > 0.0f && j8 < f4) {
-            float f6 = f * ((((float) j4) - (f4 - j8)) / ((float) j4));
-            if (f6 <= 0.0f) {
-                return 0.0f;
-            }
-            return f6;
-        } else {
-            return f;
-        }
-    }
-
-    public static float getrandomalpha(long j, long j2, long j3, float f, float f2) {
-        float f3 = ((float) j) * f2;
-        float f4 = ((float) j3) * f2;
-        if (((float) j2) > 0.0f && ((float) j2) < f3) {
-            float f5 = ((f4 - (f3 - ((float) j2))) / f4) * f;
-            if (f5 < 0.0f) {
-                return 0.0f;
-            }
-            return f5;
-        }
-        return 0.0f;
     }
 }

@@ -1,6 +1,7 @@
-package com.reandroid.wallpaper.luminousdots.utils;
+package com.reandroid.wallpaper.LuminousDots.utils;
 
-import com.reandroid.wallpaper.luminousdots.classes.Const;
+import com.reandroid.wallpaper.LuminousDots.LuminousDotsRenderer;
+import com.reandroid.wallpaper.LuminousDots.classes.Const;
 import java.nio.FloatBuffer;
 
 public class MotionThreadDefault extends Thread {
@@ -35,9 +36,9 @@ public class MotionThreadDefault extends Thread {
                         long j = this.SystemTimer;
                         long j2 = this.eventTimer;
                         int i2 = i * 4 * 12;
-                        long j3 = (long) this.attrBuffer.get(i2 + 10);
+                        long j3 = this.attrBuffer.get(i2 + 10);
                         if (j3 > 0) {
-                            float f = SmallGLUT.getdefaultalpha((j - j2) + 40000, j3, (long) this.attrBuffer.get(i2 + 11), 6500L, 6500L, this.attrBuffer.get(i2 + 5), this.speed, this.speedTimer);
+                            float f = LuminousDotsRenderer.getdefaultalpha((j - j2) + 40000, j3, this.attrBuffer.get(i2 + 11), 6500L, 6500L, this.attrBuffer.get(i2 + 5), this.speed, this.speedTimer);
                             this.attrBuffer.put(i2 + 6 + 3, f);
                             this.attrBuffer.put(i2 + 12 + 6 + 3, f);
                             this.attrBuffer.put(i2 + 24 + 6 + 3, f);
