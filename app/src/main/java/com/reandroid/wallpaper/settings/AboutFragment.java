@@ -49,28 +49,11 @@ public class AboutFragment extends PreferenceFragmentCompat {
                 return true;
             });
         }
-        // 微信
-        Preference wechat = findPreference("about_wechat");
-        if (wechat != null) {
-            wechat.setOnPreferenceClickListener(pref -> {
-                copyToClipboard(getString(R.string.about_wechat_group));
-                Toast.makeText(getContext(), R.string.copied_to_clipboard, Toast.LENGTH_SHORT).show();
-                return true;
-            });
-        }
         // 反馈
         Preference feedback = findPreference("about_feedback");
         if (feedback != null) {
             feedback.setOnPreferenceClickListener(pref -> {
-                openUrl(getString(R.string.about_feedback_channel));
-                return true;
-            });
-        }
-        // 检查更新
-        Preference update = findPreference("about_check_update");
-        if (update != null) {
-            update.setOnPreferenceClickListener(pref -> {
-                openUrl(getString(R.string.about_check_update_url));
+                Toast.makeText(getContext(), R.string.about_feedback_contact, Toast.LENGTH_SHORT).show();
                 return true;
             });
         }
