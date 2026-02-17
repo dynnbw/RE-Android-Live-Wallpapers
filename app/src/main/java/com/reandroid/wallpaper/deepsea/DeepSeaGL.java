@@ -101,6 +101,16 @@ public class DeepSeaGL extends GLESScene implements SharedPreferences.OnSharedPr
             mPrefs.registerOnSharedPreferenceChangeListener(this);
         }
 
+        // 主动刷新缓存图片，保证预览页也能显示
+        String type = mPrefs.getString(KEY_BACKGROUND_IMAGE_TYPE, "0");
+        if ("0".equals(type)) {
+            mContainer.setCheckBitmap(null);
+        } else {
+            String cachePath = getCachePath(context);
+            Bitmap bmp = DeepSeaSettings.loadBitmap(cachePath);
+            mContainer.setCheckBitmap(bmp);
+        }
+
         onSharedPreferenceChanged(mPrefs, null);
     }
 
