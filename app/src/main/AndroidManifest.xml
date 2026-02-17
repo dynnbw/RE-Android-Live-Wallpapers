@@ -328,18 +328,15 @@
             </intent-filter>
             <meta-data android:name="android.service.wallpaper" android:resource="@xml/deepsea" />
         </service>
-
+        
         <service
             android:exported="true"
-            android:label="@string/wallpaper_luminousdots"
-            android:name="com.reandroid.wallpaper.luminousdots.LuminousDotsWallpaper"
-            android:permission="android.permission.BIND_WALLPAPER"
-            android:enabled="true">
+            android:permission="android.permission.BIND_WALLPAPER">
             <intent-filter>
                 <action android:name="android.service.wallpaper.WallpaperService" />
             </intent-filter>
-            <meta-data android:name="android.service.wallpaper" android:resource="@xml/luminousdots" />
         </service>
+
 
         <activity
             android:label="@string/wallpaper_vis2"
@@ -368,6 +365,10 @@
             android:theme="@style/Theme.WallpaperSettings"
             android:exported="true"
             android:enabled="@bool/config_enable_vis5_wallpaper" />
+            
+        <activity
+            android:theme="@style/Theme.WallpaperSettings"
+            android:exported="true" />
 
         <service
             android:exported="true"
@@ -533,11 +534,20 @@
             android:enabled="@bool/config_enable_walkaround_wallpaper" />
 
         <activity
-            android:label="@string/wallpaper_luminousdots"
-            android:name="com.reandroid.wallpaper.luminousdots.LuminousDotsSettingsActivity"
             android:theme="@style/Theme.WallpaperSettings"
             android:exported="true"
             android:enabled="true" />
+
+        <service
+            android:exported="true"
+            android:label="@string/wallpaper_flsorescence"
+            android:name="com.reandroid.wallpaper.flsorescence.FlsorescenceWallpaper"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data android:name="android.service.wallpaper" android:resource="@xml/flsorescence" />
+        </service>
 
     </application>
 

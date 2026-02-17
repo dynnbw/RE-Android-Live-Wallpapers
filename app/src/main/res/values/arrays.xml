@@ -230,4 +230,49 @@
         <item>13</item>
         <item>14</item>
     </string-array>
+    
+    <!-- Luminous Dots Shape Options -->
+    
+    
+    <!-- Luminous Dots Color Options -->
+    
+    
+    <!-- Luminous Dots Pattern Options -->
+        <item>Dot</item>
+        <item>Glow Dot</item>
+        <item>Round</item>
+        <item>Glow Round</item>
+    </string-array>
+    <string-array name="flsorescence_shape_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
+    <!-- Flsorescence Color Options -->
+    <string-array name="flsorescence_color_entries" translatable="false">
+        <item>Blue</item>
+        <item>Green</item>
+        <item>Orange</item>
+    </string-array>
+    <string-array name="flsorescence_color_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+    <!-- Flsorescence Pattern Options -->
+    <string-array name="flsorescence_pattern_entries" translatable="false">
+        <item>Pattern 1</item>
+        <item>Pattern 2</item>
+        <item>Pattern 3</item>
+        <item>Pattern 4</item>
+        <item>Pattern 5</item>
+    </string-array>
+    <string-array name="flsorescence_pattern_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+    </string-array>
 </resources>
