@@ -401,17 +401,12 @@
     <string name="about_email_address">3471348199@qq.com</string>
     <string name="about_qq">QQ Group</string>
     <string name="about_qq_number">3471348199</string>
-    <string name="about_wechat">WeChat Group</string>
-    <string name="about_wechat_group">wallpaperdev</string>
     <string name="about_feedback">Feedback</string>
-    <string name="about_feedback_channel">https://github.com/zyfxv/android-live-wallpapers/issues</string>
-    <string name="about_check_update">Check for Updates</string>
-    <string name="about_check_update_url">https://github.com/zyfxv/android-live-wallpapers/releases</string>
+    <string name="about_feedback_contact">For feedback, please use the above contact information.</string>
     <string name="about_thanks">Acknowledgements</string>
     <string name="about_thanks_original">Thanks to the original authors</string>
-    <string name="about_thanks_original_detail">Original: The Android Open Source Project (AOSP) and all contributors</string>
-    <string name="about_open_source">Open Source Notice</string>
-    <string name="about_open_source_detail">This project is open source under the Apache License 2.0</string>
+    <string name="about_thanks_original_detail">Original: MediaTek、Google、Samsung</string>
+
     <string name="about_developer">Developer</string>
     <string name="about_author">Author</string>
     <string name="about_author_detail">念. and contributors</string>

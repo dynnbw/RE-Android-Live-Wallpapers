@@ -210,7 +210,6 @@
     <string name="pref_nexus_trail_size_summary">パルストレイルエフェクトの長さ（デフォルト:40）</string>
     <string name="pref_nexus_mode">配色モード</string>
     <string name="pref_nexus_mode_summary">パルスのカラースキームを選択</string>
-</resources>
     <string name="about_title">このアプリについて</string>
     <string name="about_app_info">アプリ情報</string>
     <string name="about_project_intro">プロジェクト紹介</string>
@@ -225,17 +224,12 @@
     <string name="about_email_address">3471348199@qq.com</string>
     <string name="about_qq">QQグループ</string>
     <string name="about_qq_number">3471348199</string>
-    <string name="about_wechat">WeChatグループ</string>
-    <string name="about_wechat_group">wallpaperdev</string>
     <string name="about_feedback">フィードバック</string>
-    <string name="about_feedback_channel">https://github.com/zyfxv/android-live-wallpapers/issues</string>
-    <string name="about_check_update">アップデート確認</string>
-    <string name="about_check_update_url">https://github.com/zyfxv/android-live-wallpapers/releases</string>
+    <string name="about_feedback_contact">ご意見・ご要望は上記の連絡先までお寄せください。</string>
     <string name="about_thanks">謝辞</string>
     <string name="about_thanks_original">オリジナル作者に感謝</string>
     <string name="about_thanks_original_detail">オリジナル：Androidオープンソースプロジェクト（AOSP）と全ての貢献者</string>
-    <string name="about_open_source">オープンソースについて</string>
-    <string name="about_open_source_detail">本プロジェクトはApache License 2.0で公開されています</string>
+
     <string name="about_developer">開発者</string>
     <string name="about_author">作者</string>
     <string name="about_author_detail">念. およびコントリビューター</string>
@@ -246,3 +240,4 @@
     <string name="copied_to_clipboard">クリップボードにコピーしました</string>
     <string name="no_browser_found">ブラウザが見つかりません</string>
     <string name="no_email_found">メールアプリが見つかりません</string>
+</resources>

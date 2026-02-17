@@ -385,22 +385,17 @@
     <string name="about_official_website_url">https://github.com/zyfxv/android-live-wallpapers</string>
     <string name="about_email">邮箱</string>
     <string name="about_email_address">3471348199@qq.com</string>
-    <string name="about_qq">QQ群</string>
+    <string name="about_qq">QQ</string>
     <string name="about_qq_number">3471348199</string>
-    <string name="about_wechat">微信群</string>
-    <string name="about_wechat_group">wallpaperdev</string>
     <string name="about_feedback">反馈</string>
-    <string name="about_feedback_channel">https://github.com/zyfxv/android-live-wallpapers/issues</string>
-    <string name="about_check_update">检查更新</string>
-    <string name="about_check_update_url">https://github.com/zyfxv/android-live-wallpapers/releases</string>
+    <string name="about_feedback_contact">反馈请通过上述联系方式</string>
     <string name="about_thanks">致谢</string>
     <string name="about_thanks_original">感谢原作者</string>
-    <string name="about_thanks_original_detail">原作者：Android 开源项目（AOSP）及所有贡献者</string>
-    <string name="about_open_source">开源声明</string>
-    <string name="about_open_source_detail">本项目基于 Apache License 2.0 开源</string>
+    <string name="about_thanks_original_detail">原作者：MediaTek、Google、Samsung</string>
+
     <string name="about_developer">开发者</string>
     <string name="about_author">作者</string>
-    <string name="about_author_detail">念. 及贡献者</string>
+    <string name="about_author_detail">念. </string>
     <string name="about_disclaimer">免责声明</string>
     <string name="about_disclaimer_title">仅供学习与交流</string>
     <string name="about_disclaimer_detail">本项目仅供非商业、学习交流使用，所有权归原著作权人所有。</string>
