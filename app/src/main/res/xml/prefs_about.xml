@@ -37,20 +37,17 @@
         android:summary="@string/about_email_address"
         android:key="about_email" />
     <Preference
+        android:title="@string/about_email"
+        android:summary="xujiekai508@gmail.com"
+        android:key="about_email2" />
+    <Preference
         android:title="@string/about_qq"
         android:summary="@string/about_qq_number"
         android:key="about_qq" />
     <Preference
-        android:title="@string/about_wechat"
-        android:summary="@string/about_wechat_group"
-        android:key="about_wechat" />
-    <Preference
         android:title="@string/about_feedback"
-        android:summary="@string/about_feedback_channel"
+        android:summary="@string/about_feedback_contact"
         android:key="about_feedback" />
-    <Preference
-        android:title="@string/about_check_update"
-        android:key="about_check_update" />
 
     <!-- 鸣谢与开源说明 -->
     <PreferenceCategory android:title="@string/about_thanks" />
@@ -58,10 +55,7 @@
         android:title="@string/about_thanks_original"
         android:summary="@string/about_thanks_original_detail"
         android:selectable="false" />
-    <Preference
-        android:title="@string/about_open_source"
-        android:summary="@string/about_open_source_detail"
-        android:selectable="false" />
+
 
     <!-- 开发者信息 -->
     <PreferenceCategory android:title="@string/about_developer" />
