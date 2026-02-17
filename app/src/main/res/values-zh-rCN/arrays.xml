@@ -86,7 +86,7 @@
         <item>13</item>
         <item>14</item>
     </string-array>
-    
+</resources>
     <!-- Luminous Dots Shape Options -->
     <string-array name="luminousdots_shape_entries" translatable="false">
         <item>圆点</item>
