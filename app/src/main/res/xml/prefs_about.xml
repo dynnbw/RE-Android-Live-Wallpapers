@@ -8,7 +8,8 @@
         android:icon="@mipmap/ic_launcher"
         android:title="@string/app_name"
         android:summary="@string/app_version_summary"
-        android:selectable="false" />
+        android:selectable="false"
+        android:key="about_version" />
 
     <!-- 项目简介 -->
     <PreferenceCategory android:title="@string/about_project_intro" />
