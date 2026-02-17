@@ -56,8 +56,11 @@ public class PreviewPreference extends Preference {
 
     private void applyPreviewRatio(FrameLayout container) {
         String ratio = DEFAULT_PREVIEW_RATIO;
-        if (getSharedPreferences() != null) {
-            ratio = getSharedPreferences().getString(PREF_PREVIEW_RATIO, DEFAULT_PREVIEW_RATIO);
+        // 始终从全局 SharedPreferences 读取，避免 Fragment 层级 name 不一致
+        Context context = getContext();
+        if (context != null) {
+            android.content.SharedPreferences globalPrefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context);
+            ratio = globalPrefs.getString(PREF_PREVIEW_RATIO, DEFAULT_PREVIEW_RATIO);
         }
         if (!isValidRatio(ratio)) {
             ratio = DEFAULT_PREVIEW_RATIO;
