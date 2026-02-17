@@ -41,6 +41,10 @@ android {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
+        debug {
+            // 使用与 release 相同的 signingConfig（可改为单独的 debug keystore）
+            signingConfig signingConfigs.release
+        }
     }
 }
 
