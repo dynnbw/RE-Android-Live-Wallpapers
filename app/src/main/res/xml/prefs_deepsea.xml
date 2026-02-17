@@ -5,13 +5,6 @@
         android:key="pref_preview"
         android:title="@string/pref_live_preview" />
 
-    <androidx.preference.EditTextPreference
-        android:key="pref_preview_ratio"
-        android:title="@string/pref_preview_ratio"
-        android:dialogTitle="@string/pref_preview_ratio_dialog"
-        android:summary="@string/pref_preview_ratio_summary"
-        android:defaultValue="9:16"
-        android:layout="@layout/preference_modern_item" />
 
     <Preference
         android:key="pref_open_wallpaper_picker"
