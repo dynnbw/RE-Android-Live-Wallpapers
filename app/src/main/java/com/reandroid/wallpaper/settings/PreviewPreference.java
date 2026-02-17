@@ -44,13 +44,13 @@ public class PreviewPreference extends Preference {
         super.onBindViewHolder(holder);
         FrameLayout container = (FrameLayout) holder.findViewById(R.id.preview_container);
         if (container == null || mSceneFactory == null) return;
+        // 移除所有子View，保证每次都刷新比例
+        container.removeAllViews();
         applyPreviewRatio(container);
-        if (container.getChildCount() > 0) return;
-
         mPreviewView = new GLESPreviewView(getContext(), mSceneFactory);
         mPreviewView.setLayoutParams(new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT));
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT));
         container.addView(mPreviewView);
     }
 
