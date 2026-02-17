@@ -3,8 +3,12 @@ plugins {
 }
 
 android {
-    compileSdk 33
-    namespace "com.reandroid.wallpaper"
+	compileSdk 33
+	namespace "com.reandroid.wallpaper"
+
+    buildFeatures {
+        buildConfig true
+    }
 
     defaultConfig {
         applicationId "com.reandroid.wallpaper"
