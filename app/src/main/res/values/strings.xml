@@ -22,6 +22,37 @@
     <skip />
     <!-- Application name -->
     <string name="wallpapers">REAndroid Live Wallpapers</string>
+    
+    <!-- Luminous Dots Settings -->
+    <string name="pref_luminousdots_shape">Dot shape</string>
+    <string name="pref_luminousdots_shape_summary">Change the shape of each dot</string>
+    <string name="pref_luminousdots_color">Dot colour scheme</string>
+    <string name="pref_luminousdots_color_summary">Change the colour scheme</string>
+    <string name="pref_luminousdots_scale">Dot scale</string>
+    <string name="pref_luminousdots_scale_summary">Change the scale of each dot</string>
+    <string name="pref_luminousdots_speed">Motion speed</string>
+    <string name="pref_luminousdots_speed_summary">Change the speed of movement</string>
+    <string name="pref_luminousdots_amount">Dot quantity</string>
+    <string name="pref_luminousdots_amount_summary">Change quantity of dots</string>
+    <string name="pref_luminousdots_pattern">Motion pattern</string>
+    <string name="pref_luminousdots_pattern_summary">Change motion pattern</string>
+
+    <!-- Flsorescence (荧光) Wallpaper -->
+    <string name="wallpaper_flsorescence">Flsorescence</string>
+    <string name="wallpaper_flsorescence_author">Samsung</string>
+    <string name="wallpaper_flsorescence_desc">Glowing dots move smoothly across the screen as if alive.</string>
+    <string name="pref_flsorescence_shape">Dot shape</string>
+    <string name="pref_flsorescence_shape_summary">Change the shape of each dot</string>
+    <string name="pref_flsorescence_color">Dot colour scheme</string>
+    <string name="pref_flsorescence_color_summary">Change the colour scheme</string>
+    <string name="pref_flsorescence_scale">Dot scale</string>
+    <string name="pref_flsorescence_scale_summary">Change the scale of each dot</string>
+    <string name="pref_flsorescence_speed">Motion speed</string>
+    <string name="pref_flsorescence_speed_summary">Change the speed of movement</string>
+    <string name="pref_flsorescence_amount">Dot quantity</string>
+    <string name="pref_flsorescence_amount_summary">Change quantity of dots</string>
+    <string name="pref_flsorescence_pattern">Motion pattern</string>
+    <string name="pref_flsorescence_pattern_summary">Change motion pattern</string>
 
     <!-- Wallpapers: -->
     <skip />    
@@ -48,6 +79,13 @@
     </string>
     
     <!-- Wallpaper showing Galaxy 4 -->
+    
+    <!-- Wallpaper showing luminous dots -->
+    <string name="wallpaper_luminousdots">Luminous Dots</string>
+    <string name="wallpaper_luminousdots_author">Samsung</string>
+    <string name="wallpaper_luminousdots_desc">
+        Glowing dots move smoothly across the screen as if alive.
+    </string>
     <string name="wallpaper_galaxy4">Galaxy 4</string>
     <string name="wallpaper_galaxy4_author">Google</string>
     <string name="wallpaper_description_galaxy4">
@@ -366,14 +404,10 @@
     <string name="wallpaper_bluesea_author">TAT</string>
     <string name="wallpaper_bluesea_desc">Translucent sea creatures floating in brilliant blue sea.</string>
 
-    <string name="openweather_api_key">YOUR_OPENWEATHER_API_KEY</string>
+    <string name="pref_luminousdots_scale_summary_format">%1$d (%2$.2f)</string>
+<string name="pref_luminousdots_speed_summary_format">%1$d (%2$.2f)</string>
+<string name="pref_luminousdots_active_dots_summary_format">%1$d dots</string>
 
-    <!-- Luminous Dots -->
-    <string name="wallpaper_luminousdots">Luminous Dots</string>
-    <string name="app_description">Luminous Dots live wallpaper</string>
-    <string name="luminous_scale">Scale</string>
-    <string name="luminous_amount">Amount</string>
-    <string name="luminous_color">Color</string>
-    <string name="luminous_show_glow">Show glow</string>
+    <string name="openweather_api_key">YOUR_OPENWEATHER_API_KEY</string>
 
 </resources>
