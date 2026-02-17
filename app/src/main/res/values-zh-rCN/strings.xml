@@ -32,6 +32,23 @@
     <string name="wallpaper_walkaround_desc">
         透过手机观察，安心惬意地四处走动。
     </string>
+    
+     <!-- Flsorescence (荧光) Wallpaper -->
+    <string name="wallpaper_flsorescence">荧光</string>
+    <string name="wallpaper_flsorescence_author">三星</string>
+    <string name="wallpaper_flsorescence_desc">发光点在屏幕上流畅移动，仿佛有生命一般。</string>
+    <string name="pref_flsorescence_shape">点的形状</string>
+    <string name="pref_flsorescence_shape_summary">更改每个点的形状</string>
+    <string name="pref_flsorescence_color">点的配色方案</string>
+    <string name="pref_flsorescence_color_summary">更改配色方案</string>
+    <string name="pref_flsorescence_scale">点的缩放</string>
+    <string name="pref_flsorescence_scale_summary">更改每个点的大小</string>
+    <string name="pref_flsorescence_speed">运动速度</string>
+    <string name="pref_flsorescence_speed_summary">更改移动速度</string>
+    <string name="pref_flsorescence_amount">点的数量</string>
+    <string name="pref_flsorescence_amount_summary">更改点的数量</string>
+    <string name="pref_flsorescence_pattern">运动模式</string>
+    <string name="pref_flsorescence_pattern_summary">更改运动模式</string>
 
     <!-- Wallpaper showing grass and the sky -->
     <string name="wallpaper_grass">天空草地</string>
@@ -357,5 +374,38 @@
     <string name="miui_permission_continue">继续</string>
     <string name="miui_permission_open_failed">无法打开设置页面</string>
     <string name="about_title">关于</string>
-    <string name="about_body">作者：念.\n邮箱：3471348199@qq.com\n xujiekai508@gmail.com\n原工程作者：Android 开源项目（AOSP）\n\n项目概述：\n本项目是对一款经典 Android 动态壁纸的技术迁移与长期维护工程，核心目标是在完全还原原版视觉效果的前提下，通过底层渲染架构的重构，解决旧技术栈的兼容性问题，同时提升性能、稳定性与设备适配能力，让经典壁纸在现代 Android 系统上持续可用。\n\n核心目标：\n1. 视觉保真还原：严格复刻落叶飘落、水面涟漪等视觉效果，确保色彩与节奏一致。\n2. 性能与稳定性优化：降低 CPU/GPU 负载，提高高刷新率设备的流畅度。\n3. 长期兼容性保障：适配 Android 10+ 并保留未来迁移空间。\n\n为何从 RenderScript 迁移到 OpenGL ES 2.0：\n- RenderScript 已弃用且在新 SDK/NDK 中被移除。\n- 对硬件与 ROM 依赖强，易出现渲染失效或性能下降。\n- OpenGL ES 2.0 兼容性强，便于 GPU 优化。</string>
+    <string name="about_app_info">应用信息</string>
+    <string name="about_project_intro">项目简介</string>
+    <string name="about_project_one_liner">经典动态壁纸重制</string>
+    <string name="about_project_description">经典 Android 动态壁纸，全面重制并适配新设备。RenderScript → OpenGL ES 2.0，高兼容、低功耗、GPU 加速。</string>
+    <string name="about_project_highlights">亮点</string>
+    <string name="about_project_highlights_detail">低功耗、高兼容、原汁原味、GPU 加速、开源、长期维护</string>
+    <string name="about_links">链接与联系方式</string>
+    <string name="about_official_website">官方网站</string>
+    <string name="about_official_website_url">https://github.com/zyfxv/android-live-wallpapers</string>
+    <string name="about_email">邮箱</string>
+    <string name="about_email_address">3471348199@qq.com</string>
+    <string name="about_qq">QQ群</string>
+    <string name="about_qq_number">3471348199</string>
+    <string name="about_wechat">微信群</string>
+    <string name="about_wechat_group">wallpaperdev</string>
+    <string name="about_feedback">反馈</string>
+    <string name="about_feedback_channel">https://github.com/zyfxv/android-live-wallpapers/issues</string>
+    <string name="about_check_update">检查更新</string>
+    <string name="about_check_update_url">https://github.com/zyfxv/android-live-wallpapers/releases</string>
+    <string name="about_thanks">致谢</string>
+    <string name="about_thanks_original">感谢原作者</string>
+    <string name="about_thanks_original_detail">原作者：Android 开源项目（AOSP）及所有贡献者</string>
+    <string name="about_open_source">开源声明</string>
+    <string name="about_open_source_detail">本项目基于 Apache License 2.0 开源</string>
+    <string name="about_developer">开发者</string>
+    <string name="about_author">作者</string>
+    <string name="about_author_detail">念. 及贡献者</string>
+    <string name="about_disclaimer">免责声明</string>
+    <string name="about_disclaimer_title">仅供学习与交流</string>
+    <string name="about_disclaimer_detail">本项目仅供非商业、学习交流使用，所有权归原著作权人所有。</string>
+    <string name="app_version_summary">版本：%1$s</string>
+    <string name="copied_to_clipboard">已复制到剪贴板</string>
+    <string name="no_browser_found">未找到浏览器</string>
+    <string name="no_email_found">未找到邮件应用</string>
 </resources>
