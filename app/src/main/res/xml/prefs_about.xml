@@ -35,10 +35,6 @@
     <Preference
         android:title="@string/about_bilibili"
         android:summary="https://space.bilibili.com/470023065"
-        app:singleLineTitle="false"
-        app:iconSpaceReserved="false"
-        app:widgetLayout="@layout/preference_widget_link"
-        android:enabled="true"
         android:key="about_bilibili" />
     <Preference
         android:title="@string/about_qq"
