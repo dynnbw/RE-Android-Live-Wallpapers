@@ -41,30 +41,24 @@
         android:layout="@layout/preference_modern_item" />
     <SwitchPreferenceCompat android:key="pref_grass_dandelion"
         android:title="@string/pref_grass_dandelion"
-        android:summary="@string/pref_grass_dandelion_summary" android:defaultValue="false"
+        android:summary="@string/pref_grass_dandelion_summary" android:defaultValue="true"
         android:layout="@layout/preference_modern_item" />
     <SeekBarPreference android:key="pref_grass_dandelion_count"
         android:title="@string/pref_grass_dandelion_count" android:min="1" android:max="30"
         android:defaultValue="10" app:showSeekBarValue="true"
         android:layout="@layout/preference_modern_seekbar" />
     <SeekBarPreference android:key="pref_grass_dandelion_speed"
-        android:title="@string/pref_grass_dandelion_speed" android:min="100" android:max="1000"
-        android:defaultValue="600" app:showSeekBarValue="true"
+        android:title="@string/pref_grass_dandelion_speed" android:min="100" android:max="600"
+        android:defaultValue="200" app:showSeekBarValue="true"
         android:layout="@layout/preference_modern_seekbar" />
     <SwitchPreferenceCompat android:key="pref_grass_firefly"
         android:title="@string/pref_grass_firefly"
-        android:summary="@string/pref_grass_firefly_summary" android:defaultValue="false"
+        android:summary="@string/pref_grass_firefly_summary" android:defaultValue="true"
         android:layout="@layout/preference_modern_item" />
     <SeekBarPreference android:key="pref_grass_firefly_count"
         android:title="@string/pref_grass_firefly_count" android:min="1" android:max="60"
         android:defaultValue="16" app:showSeekBarValue="true"
         android:layout="@layout/preference_modern_seekbar" />
-    <SwitchPreferenceCompat
-        android:key="pref_grass_legacy_particles"
-        android:title="@string/pref_grass_legacy_particles"
-        android:summary="@string/pref_grass_legacy_particles_summary"
-        android:defaultValue="false"
-        android:layout="@layout/preference_modern_item" />
     <Preference android:key="pref_open_wallpaper_picker"
         android:title="@string/pref_open_wallpaper_picker"
         android:layout="@layout/preference_modern_item" />
