@@ -40,6 +40,14 @@ public class AboutFragment extends PreferenceFragmentCompat {
                 return true;
             });
         }
+        // Bilibili主页
+        Preference bilibili = findPreference("about_bilibili");
+        if (bilibili != null) {
+            bilibili.setOnPreferenceClickListener(pref -> {
+                openUrl("https://space.bilibili.com/470023065");
+                return true;
+            });
+        }
         // QQ
         Preference qq = findPreference("about_qq");
         if (qq != null) {

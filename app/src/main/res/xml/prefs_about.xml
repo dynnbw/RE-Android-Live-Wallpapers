@@ -25,14 +25,6 @@
     <!-- 跳转链接与联系方式 -->
     <PreferenceCategory android:title="@string/about_links" />
     <Preference
-        android:title="@string/about_official_website"
-        android:summary="@string/about_official_website_url"
-        app:singleLineTitle="false"
-        app:iconSpaceReserved="false"
-        app:widgetLayout="@layout/preference_widget_link"
-        android:enabled="true"
-        android:key="about_official_website" />
-    <Preference
         android:title="@string/about_email"
         android:summary="@string/about_email_address"
         android:key="about_email" />
@@ -40,6 +32,14 @@
         android:title="@string/about_email"
         android:summary="xujiekai508@gmail.com"
         android:key="about_email2" />
+    <Preference
+        android:title="@string/about_bilibili"
+        android:summary="https://space.bilibili.com/470023065"
+        app:singleLineTitle="false"
+        app:iconSpaceReserved="false"
+        app:widgetLayout="@layout/preference_widget_link"
+        android:enabled="true"
+        android:key="about_bilibili" />
     <Preference
         android:title="@string/about_qq"
         android:summary="@string/about_qq_number"
