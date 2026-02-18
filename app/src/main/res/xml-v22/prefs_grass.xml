@@ -4,53 +4,82 @@
         android:title="@string/pref_live_preview"
         android:key="pref_preview"/>
     <SwitchPreferenceCompat
+        android:layout="@layout/preference_modern_item"
         android:title="@string/pref_grass_enabled"
         android:key="pref_grass_enabled"
+        android:summary="@string/pref_grass_enabled_summary"
         android:defaultValue="true"/>
     <SeekBarPreference
+        android:layout="@layout/preference_modern_seekbar"
         android:max="1000"
         android:title="@string/pref_grass_count"
         android:key="pref_grass_count"
+        android:summary="@string/pref_grass_count_summary"
         android:defaultValue="200"
         android:min="50"
         app:showSeekBarValue="true"/>
     <SeekBarPreference
+        android:layout="@layout/preference_modern_seekbar"
         android:max="1000"
         android:title="@string/pref_grass_height"
         android:key="pref_grass_height"
+        android:summary="@string/pref_grass_height_summary"
         android:defaultValue="100"
         android:min="50"
         app:showSeekBarValue="true"/>
     <SeekBarPreference
+        android:layout="@layout/preference_modern_seekbar"
         android:max="600"
         android:title="@string/pref_grass_width"
         android:key="pref_grass_width"
+        android:summary="@string/pref_grass_width_summary"
         android:defaultValue="100"
         android:min="50"
         app:showSeekBarValue="true"/>
     <ListPreference
         android:entries="@array/grass_color_entries"
+        android:layout="@layout/preference_modern_item"
         android:title="@string/pref_grass_color"
         android:key="pref_grass_color"
+        android:summary="@string/pref_grass_color_summary"
         android:defaultValue="default"
         android:entryValues="@array/grass_color_values"/>
     <SwitchPreferenceCompat
+        android:layout="@layout/preference_modern_item"
         android:title="@string/pref_grass_night_invert"
         android:key="pref_grass_night_invert"
         android:defaultValue="false"/>
     <SwitchPreferenceCompat
-        android:title="@string/pref_grass_accurate_sun"
-        android:key="pref_grass_accurate_sun"
+        android:layout="@layout/preference_modern_item"
+        android:title="@string/pref_grass_night_desaturate"
+        android:key="pref_grass_night_desaturate"
         android:defaultValue="false"/>
     <SwitchPreferenceCompat
+        android:layout="@layout/preference_modern_item"
+        android:title="@string/pref_grass_accurate_sun"
+        android:key="pref_grass_accurate_sun"
+        android:summary="@string/pref_grass_accurate_sun_summary"
+        android:defaultValue="false"/>
+    <SwitchPreferenceCompat
+        android:layout="@layout/preference_modern_item"
         android:title="@string/pref_grass_sun"
         android:key="pref_grass_sun"
+        android:summary="@string/pref_grass_sun_summary"
         android:defaultValue="true"/>
     <SwitchPreferenceCompat
+        android:layout="@layout/preference_modern_item"
+        android:title="@string/pref_grass_moon"
+        android:key="pref_grass_moon"
+        android:summary="@string/pref_grass_moon_summary"
+        android:defaultValue="true"/>
+    <SwitchPreferenceCompat
+        android:layout="@layout/preference_modern_item"
         android:title="@string/pref_grass_dandelion"
         android:key="pref_grass_dandelion"
-        android:defaultValue="true"/>
+        android:summary="@string/pref_grass_dandelion_summary"
+        android:defaultValue="false"/>
     <SeekBarPreference
+        android:layout="@layout/preference_modern_seekbar"
         android:max="30"
         android:title="@string/pref_grass_dandelion_count"
         android:key="pref_grass_dandelion_count"
@@ -58,17 +87,21 @@
         android:min="1"
         app:showSeekBarValue="true"/>
     <SeekBarPreference
-        android:max="600"
+        android:layout="@layout/preference_modern_seekbar"
+        android:max="1000"
         android:title="@string/pref_grass_dandelion_speed"
         android:key="pref_grass_dandelion_speed"
-        android:defaultValue="200"
+        android:defaultValue="600"
         android:min="100"
         app:showSeekBarValue="true"/>
     <SwitchPreferenceCompat
+        android:layout="@layout/preference_modern_item"
         android:title="@string/pref_grass_firefly"
         android:key="pref_grass_firefly"
-        android:defaultValue="true"/>
+        android:summary="@string/pref_grass_firefly_summary"
+        android:defaultValue="false"/>
     <SeekBarPreference
+        android:layout="@layout/preference_modern_seekbar"
         android:max="60"
         android:title="@string/pref_grass_firefly_count"
         android:key="pref_grass_firefly_count"
@@ -76,6 +109,7 @@
         android:min="1"
         app:showSeekBarValue="true"/>
     <Preference
+        android:layout="@layout/preference_modern_item"
         android:title="@string/pref_open_wallpaper_picker"
         android:key="pref_open_wallpaper_picker"/>
 </PreferenceScreen>

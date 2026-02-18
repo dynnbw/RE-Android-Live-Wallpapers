@@ -1,6 +1,7 @@
 package com.reandroid.wallpaper.gles;
 
 import android.content.res.Resources;
+import android.view.MotionEvent;
 import android.view.Surface;
 
 /* loaded from: classes.dex */
@@ -13,22 +14,40 @@ public abstract class GLESScene {
 
     public abstract void drawFrame(long j);
 
-    protected abstract void onCreate();
-
-    public GLESScene(int width, int height) {
-        this.mWidth = width;
-        this.mHeight = height;
+    public void onCommand(String str, int i, int i2, int i3) {
     }
 
-    public void init(Surface surface, Resources res, boolean isPreview) {
+    protected abstract void onCreate();
+
+    public void onTouchEvent(MotionEvent motionEvent) {
+    }
+
+    public void release() {
+    }
+
+    public void setOffset(float f, float f2, int i, int i2) {
+    }
+
+    public void start() {
+    }
+
+    public void stop() {
+    }
+
+    public GLESScene(int i, int i2) {
+        this.mWidth = i;
+        this.mHeight = i2;
+    }
+
+    public void init(Surface surface, Resources resources, boolean z) {
         this.mSurface = surface;
-        this.mResources = res;
-        this.mPreview = isPreview;
+        this.mResources = resources;
+        this.mPreview = z;
         onCreate();
     }
 
-    public void setResources(Resources res) {
-        this.mResources = res;
+    public void setResources(Resources resources) {
+        this.mResources = resources;
         onCreate();
     }
 
@@ -48,23 +67,8 @@ public abstract class GLESScene {
         return this.mResources;
     }
 
-    public void start() {
-    }
-
-    public void stop() {
-    }
-
-    public void release() {
-    }
-
-    public void resize(int width, int height) {
-        this.mWidth = width;
-        this.mHeight = height;
-    }
-
-    public void setOffset(float xOffset, float yOffset, int xPixels, int yPixels) {
-    }
-
-    public void onCommand(String action, int x, int y, int z) {
+    public void resize(int i, int i2) {
+        this.mWidth = i;
+        this.mHeight = i2;
     }
 }

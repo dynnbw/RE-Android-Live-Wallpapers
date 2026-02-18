@@ -12,4 +12,6 @@
     <color name="md_theme_onBackground">#1F3A3A</color>
     <color name="md_theme_surface">#F0FFFF</color>
     <color name="md_theme_onSurface">#1F3A3A</color>
+    <color name="purple_500">#6200EE</color>
+    <color name="white">#FFFFFFFF</color>
 </resources>

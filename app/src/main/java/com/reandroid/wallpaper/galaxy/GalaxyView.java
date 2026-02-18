@@ -5,18 +5,18 @@ import android.view.View;
 
 /* loaded from: classes.dex */
 class GalaxyView extends View {
-    public GalaxyView(Context context) {
-        super(context);
-        setFocusable(true);
-        setFocusableInTouchMode(true);
+    void init(Object obj, Object obj2) {
     }
 
-    void init(Object rs, GalaxyRS scene) {
+    public void pause() {
     }
 
     public void resume() {
     }
 
-    public void pause() {
+    public GalaxyView(Context context) {
+        super(context);
+        setFocusable(true);
+        setFocusableInTouchMode(true);
     }
 }

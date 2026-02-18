@@ -8,8 +8,8 @@ public class Galaxy extends Activity {
     private GalaxyView mView;
 
     @Override // android.app.Activity
-    public void onCreate(Bundle icicle) {
-        super.onCreate(icicle);
+    public void onCreate(Bundle bundle) {
+        super.onCreate(bundle);
         GalaxyView galaxyView = new GalaxyView(this);
         this.mView = galaxyView;
         setContentView(galaxyView);

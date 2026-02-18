@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.reandroid.wallpaper.settings.PreviewPreference
+        android:title="@string/pref_live_preview"
+        android:key="pref_preview"/>
+    <androidx.preference.SwitchPreferenceCompat
+        android:layout="@layout/preference_modern_item"
+        android:title="@string/pref_musicvis_mesh_mode_title"
+        android:key="musicvis_use_triangle_strip"
+        android:summary="@string/pref_musicvis_mesh_mode_summary"
+        android:defaultValue="true"/>
+    <Preference
+        android:layout="@layout/preference_modern_item"
+        android:title="@string/pref_open_wallpaper_picker"
+        android:key="pref_open_wallpaper_picker"/>
+</PreferenceScreen>

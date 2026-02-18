@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.reandroid.wallpaper.settings.PreviewPreference
+        android:title="@string/pref_live_preview"
+        android:key="pref_preview"/>
+    <androidx.preference.SwitchPreferenceCompat
+        android:layout="@layout/preference_modern_item"
+        android:title="@string/pref_walkaround_use_front"
+        android:key="walkaround_use_front"
+        android:summary="@string/pref_walkaround_use_front_summary"
+        android:defaultValue="false"/>
+    <androidx.preference.SwitchPreferenceCompat
+        android:layout="@layout/preference_modern_item"
+        android:title="@string/pref_walkaround_mirror_front"
+        android:key="walkaround_mirror_front"
+        android:summary="@string/pref_walkaround_mirror_front_summary"
+        android:defaultValue="true"/>
+    <Preference
+        android:layout="@layout/preference_modern_item"
+        android:title="@string/pref_open_wallpaper_picker"
+        android:key="pref_open_wallpaper_picker"/>
+</PreferenceScreen>

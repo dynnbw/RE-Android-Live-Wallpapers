@@ -4,93 +4,85 @@ import android.content.Context;
 import android.util.AttributeSet;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
-
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.preference.Preference;
+import androidx.preference.PreferenceManager;
 import androidx.preference.PreferenceViewHolder;
-
 import com.reandroid.wallpaper.R;
 import com.reandroid.wallpaper.gles.GLESPreviewView;
 import com.reandroid.wallpaper.gles.GLESScene;
 
+/* loaded from: classes.dex */
 public class PreviewPreference extends Preference {
-    private static final String PREF_PREVIEW_RATIO = "pref_preview_ratio";
     private static final String DEFAULT_PREVIEW_RATIO = "9:16";
-    private GLESPreviewView.SceneFactory mSceneFactory;
+    private static final String PREF_PREVIEW_RATIO = "pref_preview_ratio";
     private GLESPreviewView mPreviewView;
+    private GLESPreviewView.SceneFactory mSceneFactory;
 
-    public PreviewPreference(@NonNull Context context, @Nullable AttributeSet attrs) {
-        super(context, attrs);
+    public PreviewPreference(Context context, AttributeSet attributeSet) {
+        super(context, attributeSet);
         setLayoutResource(R.layout.pref_live_preview);
         setSelectable(true);
     }
 
-    public void setSceneFactory(GLESPreviewView.SceneFactory factory) {
-        mSceneFactory = factory;
+    public void setSceneFactory(GLESPreviewView.SceneFactory sceneFactory) {
+        this.mSceneFactory = sceneFactory;
         notifyChanged();
     }
 
-    /**
-     * 获取当前的Scene对象（用于实时更新）
-     */
     public GLESScene getScene() {
-        return mPreviewView != null ? mPreviewView.getScene() : null;
+        GLESPreviewView gLESPreviewView = this.mPreviewView;
+        if (gLESPreviewView != null) {
+            return gLESPreviewView.getScene();
+        }
+        return null;
     }
 
-    @Override
-    public void onBindViewHolder(PreferenceViewHolder holder) {
-        super.onBindViewHolder(holder);
-        FrameLayout container = (FrameLayout) holder.findViewById(R.id.preview_container);
-        if (container == null || mSceneFactory == null) return;
-        // 移除所有子View，保证每次都刷新比例
-        container.removeAllViews();
-        applyPreviewRatio(container);
-        mPreviewView = new GLESPreviewView(getContext(), mSceneFactory);
-        mPreviewView.setLayoutParams(new FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT,
-            FrameLayout.LayoutParams.MATCH_PARENT));
-        container.addView(mPreviewView);
+    @Override // androidx.preference.Preference
+    public void onBindViewHolder(PreferenceViewHolder preferenceViewHolder) {
+        super.onBindViewHolder(preferenceViewHolder);
+        FrameLayout frameLayout = (FrameLayout) preferenceViewHolder.findViewById(R.id.preview_container);
+        if (frameLayout == null || this.mSceneFactory == null) {
+            return;
+        }
+        frameLayout.removeAllViews();
+        applyPreviewRatio(frameLayout);
+        GLESPreviewView gLESPreviewView = new GLESPreviewView(getContext(), this.mSceneFactory);
+        this.mPreviewView = gLESPreviewView;
+        gLESPreviewView.setLayoutParams(new FrameLayout.LayoutParams(-1, -1));
+        frameLayout.addView(this.mPreviewView);
     }
 
-    private void applyPreviewRatio(FrameLayout container) {
-        String ratio = DEFAULT_PREVIEW_RATIO;
-        // 始终从全局 SharedPreferences 读取，避免 Fragment 层级 name 不一致
+    private void applyPreviewRatio(FrameLayout frameLayout) {
         Context context = getContext();
-        if (context != null) {
-            android.content.SharedPreferences globalPrefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context);
-            ratio = globalPrefs.getString(PREF_PREVIEW_RATIO, DEFAULT_PREVIEW_RATIO);
+        String str = DEFAULT_PREVIEW_RATIO;
+        String string = context != null ? PreferenceManager.getDefaultSharedPreferences(context).getString(PREF_PREVIEW_RATIO, DEFAULT_PREVIEW_RATIO) : DEFAULT_PREVIEW_RATIO;
+        if (isValidRatio(string)) {
+            str = string;
         }
-        if (!isValidRatio(ratio)) {
-            ratio = DEFAULT_PREVIEW_RATIO;
-        }
-
-        ViewGroup.LayoutParams layoutParams = container.getLayoutParams();
+        ViewGroup.LayoutParams layoutParams = frameLayout.getLayoutParams();
         if (layoutParams instanceof ConstraintLayout.LayoutParams) {
-            ConstraintLayout.LayoutParams params = (ConstraintLayout.LayoutParams) layoutParams;
-            params.dimensionRatio = ratio;
-            container.setLayoutParams(params);
+            ConstraintLayout.LayoutParams layoutParams2 = (ConstraintLayout.LayoutParams) layoutParams;
+            layoutParams2.dimensionRatio = str;
+            frameLayout.setLayoutParams(layoutParams2);
         }
     }
 
-    private boolean isValidRatio(String value) {
-        if (value == null) {
+    private boolean isValidRatio(String str) {
+        if (str == null) {
             return false;
         }
-        String raw = value.trim();
-        if (raw.isEmpty()) {
+        String trim = str.trim();
+        if (trim.isEmpty()) {
             return false;
         }
-        String[] parts = raw.split(":");
-        if (parts.length != 2) {
+        String[] split = trim.split(":");
+        if (split.length != 2) {
             return false;
         }
         try {
-            int w = Integer.parseInt(parts[0].trim());
-            int h = Integer.parseInt(parts[1].trim());
-            return w > 0 && h > 0;
-        } catch (NumberFormatException e) {
+            return Integer.parseInt(split[0].trim()) > 0 && Integer.parseInt(split[1].trim()) > 0;
+        } catch (NumberFormatException unused) {
             return false;
         }
     }

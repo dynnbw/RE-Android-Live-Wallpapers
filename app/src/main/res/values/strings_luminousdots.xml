@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Luminous Dots</string>
     <string name="app_description">Glowing dots move smoothly across the screen as if alive</string>
     <string name="shape_title">Dot shape</string>
     <string name="shape_summary">Change the shape of each dot</string>

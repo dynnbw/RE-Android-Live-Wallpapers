@@ -1,74 +1,64 @@
 <?xml version="1.0" encoding="utf-8"?>
-<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
     <com.reandroid.wallpaper.settings.PreviewPreference
-        android:key="pref_preview"
-        android:title="@string/pref_live_preview" />
-
-
+        android:title="@string/pref_live_preview"
+        android:key="pref_preview"/>
     <Preference
-        android:key="pref_open_wallpaper_picker"
+        android:layout="@layout/preference_modern_item"
         android:title="@string/pref_open_wallpaper_picker"
-        android:layout="@layout/preference_modern_item" />
-
+        android:key="pref_open_wallpaper_picker"/>
     <androidx.preference.SeekBarPreference
-        android:key="unitscale"
+        android:layout="@layout/preference_modern_seekbar"
+        android:max="5"
         android:title="@string/title_unit_scale"
+        android:key="unitscale"
         android:summary="@string/summary_unit_scale"
         android:defaultValue="0"
-        android:max="5"
         app:min="-5"
-        app:showSeekBarValue="true"
-        android:layout="@layout/preference_modern_seekbar" />
-
+        app:showSeekBarValue="true"/>
     <androidx.preference.SeekBarPreference
-        android:key="unitnumber"
+        android:layout="@layout/preference_modern_seekbar"
+        android:max="5"
         android:title="@string/title_unit_number"
+        android:key="unitnumber"
         android:summary="@string/summary_unit_number"
         android:defaultValue="0"
-        android:max="5"
         app:min="-5"
-        app:showSeekBarValue="true"
-        android:layout="@layout/preference_modern_seekbar" />
-
+        app:showSeekBarValue="true"/>
     <androidx.preference.SeekBarPreference
-        android:key="backgroundbrightness"
+        android:layout="@layout/preference_modern_seekbar"
+        android:max="5"
         android:title="@string/title_background_brightness"
+        android:key="backgroundbrightness"
         android:summary="@string/summary_background_brightness"
         android:defaultValue="0"
-        android:max="5"
         app:min="-5"
-        app:showSeekBarValue="true"
-        android:layout="@layout/preference_modern_seekbar" />
-
+        app:showSeekBarValue="true"/>
     <androidx.preference.SeekBarPreference
-        android:key="backgroundlighting"
+        android:layout="@layout/preference_modern_seekbar"
+        android:max="5"
         android:title="@string/title_background_lighting"
+        android:key="backgroundlighting"
         android:summary="@string/summary_background_lighting"
         android:defaultValue="0"
-        android:max="5"
         app:min="-5"
-        app:showSeekBarValue="true"
-        android:layout="@layout/preference_modern_seekbar" />
-
+        app:showSeekBarValue="true"/>
     <Preference
-        android:key="pref_deepsea_custom_background"
+        android:layout="@layout/preference_modern_item"
         android:title="@string/deepsea_custom_background_title"
-        android:summary="@string/deepsea_custom_background_summary"
-        android:layout="@layout/preference_modern_item" />
-
+        android:key="pref_deepsea_custom_background"
+        android:summary="@string/deepsea_custom_background_summary"/>
     <Preference
-        android:key="pref_deepsea_reset_background"
+        android:layout="@layout/preference_modern_item"
         android:title="@string/deepsea_reset_background_title"
-        android:summary="@string/deepsea_reset_background_summary"
-        android:layout="@layout/preference_modern_item" />
-
+        android:key="pref_deepsea_reset_background"
+        android:summary="@string/deepsea_reset_background_summary"/>
     <ListPreference
-        android:key="particlecolor"
-        android:title="@string/title_particle_color"
-        android:summary="@string/summary_particle_color"
         android:entries="@array/deepsea_particle_color_entries"
-        android:entryValues="@array/deepsea_particle_color_values"
+        android:layout="@layout/preference_modern_item"
+        android:title="@string/title_particle_color"
+        android:key="particlecolor"
+        android:summary="@string/summary_particle_color"
         android:defaultValue="8"
-        android:layout="@layout/preference_modern_item" />
+        android:entryValues="@array/deepsea_particle_color_values"/>
 </PreferenceScreen>

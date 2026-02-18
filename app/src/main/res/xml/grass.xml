@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <wallpaper xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/wallpaper_grass_desc"
+    android:settingsActivity="com.reandroid.wallpaper.settings.GrassSettingsActivity"
     android:thumbnail="@drawable/grass_thumb"
     android:author="@string/wallpaper_grass_author"/>

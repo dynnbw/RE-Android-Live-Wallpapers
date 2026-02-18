@@ -270,4 +270,10 @@
         <item>3</item>
         <item>4</item>
     </string-array>
+    <string-array name="flsorescence_shape_entries" translatable="false">
+        <item>圆点</item>
+        <item>发光圆点</item>
+        <item>圆角</item>
+        <item>发光圆角</item>
+    </string-array>
 </resources>

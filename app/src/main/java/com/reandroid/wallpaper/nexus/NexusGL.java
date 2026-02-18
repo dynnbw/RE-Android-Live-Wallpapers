@@ -1,14 +1,35 @@
+/*
+ * Copyright (C) 2009 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package com.reandroid.wallpaper.nexus;
 
 import android.app.WallpaperManager;
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.net.Uri;
 import android.opengl.GLES20;
 import android.opengl.GLUtils;
 import android.opengl.Matrix;
 import android.os.SystemClock;
 import android.util.Log;
+
+import androidx.preference.PreferenceManager;
 
 import com.reandroid.wallpaper.R;
 import com.reandroid.wallpaper.gles.GLESScene;
@@ -27,28 +48,29 @@ public class NexusGL extends GLESScene {
     // 日志标签
     private static final String TAG = "NexusGL";
 
-    // 最大常规脉冲数量
-    private static final int MAX_PULSES = 20;
-    // 最大额外脉冲数量（点击触发）
-    private static final int MAX_EXTRAS = 40;
-    // 脉冲纹理尺寸
-    private static final int PULSE_SIZE = 14;
-    // 脉冲纹理半尺寸
-    private static final int HALF_PULSE_SIZE = 7;
-    // 光晕纹理尺寸
-    private static final int GLOW_SIZE = 64;
-    // 光晕纹理半尺寸
-    private static final int HALF_GLOW_SIZE = 32;
-    // 脉冲移动基础速度
-    private static final float SPEED = 0.2f;
-    // 速度系数最小值（随机范围）
-    private static final float SPEED_DELTA_MIN = 0.7f;
-    // 速度系数最大值（随机范围）
-    private static final float SPEED_DELTA_MAX = 1.7f;
-    // 脉冲拖尾长度
-    private static final int TRAIL_SIZE = 40;
-    // 脉冲初始延迟最大值（毫秒）
-    private static final int MAX_DELAY = 2000;
+    // 默认值常量
+    private static final int DEFAULT_MAX_PULSES = 20;
+    private static final int DEFAULT_MAX_EXTRAS = 40;
+    private static final int DEFAULT_PULSE_SIZE = 14;
+    private static final int DEFAULT_GLOW_SIZE = 64;
+    private static final float DEFAULT_SPEED = 0.2f;
+    private static final float DEFAULT_SPEED_DELTA_MIN = 0.7f;
+    private static final float DEFAULT_SPEED_DELTA_MAX = 1.7f;
+    private static final int DEFAULT_TRAIL_SIZE = 40;
+    private static final int DEFAULT_MAX_DELAY = 2000;
+
+    // 可配置参数（从SharedPreferences加载）
+    private int MAX_PULSES = DEFAULT_MAX_PULSES;
+    private int MAX_EXTRAS = DEFAULT_MAX_EXTRAS;
+    private int PULSE_SIZE = DEFAULT_PULSE_SIZE;
+    private int HALF_PULSE_SIZE = DEFAULT_PULSE_SIZE / 2;
+    private int GLOW_SIZE = DEFAULT_GLOW_SIZE;
+    private int HALF_GLOW_SIZE = DEFAULT_GLOW_SIZE / 2;
+    private float SPEED = DEFAULT_SPEED;
+    private float SPEED_DELTA_MIN = DEFAULT_SPEED_DELTA_MIN;
+    private float SPEED_DELTA_MAX = DEFAULT_SPEED_DELTA_MAX;
+    private int TRAIL_SIZE = DEFAULT_TRAIL_SIZE;
+    private int MAX_DELAY = DEFAULT_MAX_DELAY;
 
     // 常规脉冲类型
     private static final int PULSE_NORMAL = 0;
@@ -101,6 +123,11 @@ public class NexusGL extends GLESScene {
     // 光晕纹理ID
     private int mTexGlow;
 
+    // 背景设置缓存
+    private String mLastBackgroundUri;
+    private String mLastBackgroundPreset;
+    private float mBackgroundAspect = 1.0f;
+
     // 顶点数据缓冲区
     private FloatBuffer mVertexBuffer;
     // 纹理坐标缓冲区
@@ -142,9 +169,9 @@ public class NexusGL extends GLESScene {
     }
 
     // 常规脉冲数组
-    private final Pulse[] mPulses = new Pulse[MAX_PULSES];
+    private Pulse[] mPulses;
     // 额外脉冲数组（点击触发）
-    private final Pulse[] mExtras = new Pulse[MAX_EXTRAS];
+    private Pulse[] mExtras;
 
     /**
      * 构造方法
@@ -247,6 +274,9 @@ public class NexusGL extends GLESScene {
             return;
         }
 
+        // 背景设置变化时重新加载纹理
+        checkAndReloadBackground();
+
         // 判断是否横屏（宽>高则旋转渲染）
         mRotate = mWidth > mHeight;
         // 设置视口大小
@@ -284,6 +314,8 @@ public class NexusGL extends GLESScene {
         // 启用混合（实现透明/光晕效果）
         GLES20.glEnable(GLES20.GL_BLEND);
 
+        // 加载可配置参数
+        loadParameters();
         // 创建着色器程序
         createProgram();
         // 加载纹理资源
@@ -313,10 +345,97 @@ public class NexusGL extends GLESScene {
      * 从资源文件读取，默认0
      */
     private void loadMode() {
+        Context ctx = com.reandroid.wallpaper.gles.GLESWallpaper.getAppContext();
+        if (ctx != null) {
+            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(ctx);
+            try {
+                String modeStr = prefs.getString("nexus_mode", "0");
+                mMode = Integer.parseInt(modeStr);
+                return;
+            } catch (Exception e) {
+                // 继续尝试从资源文件读取
+            }
+        }
         try {
             mMode = mResources.getInteger(R.integer.nexus_mode);
         } catch (Resources.NotFoundException exc) {
             mMode = 0;
+        }
+    }
+
+    /**
+     * 从SharedPreferences加载可配置参数
+     */
+    private void loadParameters() {
+        Context ctx = com.reandroid.wallpaper.gles.GLESWallpaper.getAppContext();
+        SharedPreferences prefs = ctx != null 
+            ? PreferenceManager.getDefaultSharedPreferences(ctx) 
+            : null;
+        
+        try {
+            MAX_PULSES = prefs != null ? prefs.getInt("nexus_max_pulses", DEFAULT_MAX_PULSES) : DEFAULT_MAX_PULSES;
+        } catch (Exception e) {
+            MAX_PULSES = DEFAULT_MAX_PULSES;
+        }
+        
+        try {
+            MAX_EXTRAS = prefs != null ? prefs.getInt("nexus_max_extras", DEFAULT_MAX_EXTRAS) : DEFAULT_MAX_EXTRAS;
+        } catch (Exception e) {
+            MAX_EXTRAS = DEFAULT_MAX_EXTRAS;
+        }
+        
+        try {
+            PULSE_SIZE = prefs != null ? prefs.getInt("nexus_pulse_size", DEFAULT_PULSE_SIZE) : DEFAULT_PULSE_SIZE;
+            HALF_PULSE_SIZE = PULSE_SIZE / 2;
+        } catch (Exception e) {
+            PULSE_SIZE = DEFAULT_PULSE_SIZE;
+            HALF_PULSE_SIZE = DEFAULT_PULSE_SIZE / 2;
+        }
+        
+        try {
+            GLOW_SIZE = prefs != null ? prefs.getInt("nexus_glow_size", DEFAULT_GLOW_SIZE) : DEFAULT_GLOW_SIZE;
+            HALF_GLOW_SIZE = GLOW_SIZE / 2;
+        } catch (Exception e) {
+            GLOW_SIZE = DEFAULT_GLOW_SIZE;
+            HALF_GLOW_SIZE = DEFAULT_GLOW_SIZE / 2;
+        }
+        
+        try {
+            // 从整数值转换为浮点数 (0-100 -> 0.0-1.0)
+            int speedInt = prefs != null ? prefs.getInt("nexus_speed", 20) : 20;
+            SPEED = speedInt / 100.0f;
+        } catch (Exception e) {
+            SPEED = DEFAULT_SPEED;
+        }
+        
+        try {
+            // 从整数值转换为浮点数 (0-200 -> 0.0-2.0)
+            int speedMinInt = prefs != null ? prefs.getInt("nexus_speed_delta_min", 70) : 70;
+            SPEED_DELTA_MIN = speedMinInt / 100.0f;
+        } catch (Exception e) {
+            SPEED_DELTA_MIN = DEFAULT_SPEED_DELTA_MIN;
+        }
+        
+        try {
+            // 从整数值转换为浮点数 (0-300 -> 0.0-3.0)
+            int speedMaxInt = prefs != null ? prefs.getInt("nexus_speed_delta_max", 170) : 170;
+            SPEED_DELTA_MAX = speedMaxInt / 100.0f;
+        } catch (Exception e) {
+            SPEED_DELTA_MAX = DEFAULT_SPEED_DELTA_MAX;
+        }
+        
+        try {
+            TRAIL_SIZE = prefs != null ? prefs.getInt("nexus_trail_size", DEFAULT_TRAIL_SIZE) : DEFAULT_TRAIL_SIZE;
+        } catch (Exception e) {
+            TRAIL_SIZE = DEFAULT_TRAIL_SIZE;
+        }
+
+        // 初始化数组
+        if (mPulses == null || mPulses.length != MAX_PULSES) {
+            mPulses = new Pulse[MAX_PULSES];
+        }
+        if (mExtras == null || mExtras.length != MAX_EXTRAS) {
+            mExtras = new Pulse[MAX_EXTRAS];
         }
     }
 
@@ -407,11 +526,132 @@ public class NexusGL extends GLESScene {
         options.inScaled = false;
 
         // 加载背景纹理
-        mTexBackground = loadTexture(R.drawable.pyramid_background, options);
+        mTexBackground = loadBackgroundTexture(options);
         // 加载脉冲纹理
         mTexPulse = loadTexture(R.drawable.pulse, options);
         // 加载光晕纹理
         mTexGlow = loadTexture(R.drawable.glow, options);
+    }
+
+    private int loadBackgroundTexture(BitmapFactory.Options options) {
+        Context ctx = com.reandroid.wallpaper.gles.GLESWallpaper.getAppContext();
+        if (ctx == null) {
+            return loadBackgroundResourceTexture(R.drawable.pyramid_background, options);
+        }
+
+        String customUri = ctx.getSharedPreferences("wallpaper_prefs", 0)
+                .getString("nexus_custom_background_uri", null);
+        if (customUri != null) {
+            int tex = loadCustomBackgroundTexture(ctx, customUri);
+            if (tex != 0) {
+                mLastBackgroundUri = customUri;
+                return tex;
+            }
+        }
+
+        String preset = PreferenceManager.getDefaultSharedPreferences(ctx)
+                .getString("nexus_background_preset", "pyramid_background");
+        mLastBackgroundPreset = preset;
+        return loadBackgroundResourceTexture(resolvePresetDrawable(preset), options);
+    }
+
+    private void checkAndReloadBackground() {
+        Context ctx = com.reandroid.wallpaper.gles.GLESWallpaper.getAppContext();
+        if (ctx == null || mResources == null) return;
+
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(ctx);
+        String preset = prefs.getString("nexus_background_preset", "pyramid_background");
+        String customUri = ctx.getSharedPreferences("wallpaper_prefs", 0)
+                .getString("nexus_custom_background_uri", null);
+
+        boolean useCustom = customUri != null;
+        boolean changed;
+        if (useCustom) {
+            changed = mLastBackgroundUri == null || !customUri.equals(mLastBackgroundUri);
+        } else {
+            changed = mLastBackgroundUri != null || mLastBackgroundPreset == null
+                    || !preset.equals(mLastBackgroundPreset);
+        }
+
+        if (!changed) return;
+
+        if (mTexBackground != 0) {
+            int[] tex = new int[] { mTexBackground };
+            GLES20.glDeleteTextures(1, tex, 0);
+            mTexBackground = 0;
+        }
+
+        BitmapFactory.Options options = new BitmapFactory.Options();
+        options.inScaled = false;
+
+        if (useCustom) {
+            mTexBackground = loadCustomBackgroundTexture(ctx, customUri);
+        }
+        if (mTexBackground == 0) {
+            mTexBackground = loadBackgroundResourceTexture(resolvePresetDrawable(preset), options);
+        }
+
+        mLastBackgroundUri = customUri;
+        mLastBackgroundPreset = preset;
+    }
+
+    private int resolvePresetDrawable(String preset) {
+        if ("pyramid_background1".equals(preset)) return R.drawable.pyramid_background1;
+        if ("pyramid_background2".equals(preset)) return R.drawable.pyramid_background2;
+        if ("pyramid_background3".equals(preset)) return R.drawable.pyramid_background3;
+        if ("pyramid_background4".equals(preset)) return R.drawable.pyramid_background4;
+        return R.drawable.pyramid_background;
+    }
+
+    private int loadCustomBackgroundTexture(Context ctx, String uriString) {
+        try {
+            Uri uri = Uri.parse(uriString);
+            if (uri == null) return 0;
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            options.inScaled = false;
+            java.io.InputStream stream = ctx.getContentResolver().openInputStream(uri);
+            if (stream == null) return 0;
+            Bitmap bmp = BitmapFactory.decodeStream(stream, null, options);
+            stream.close();
+            if (bmp == null) return 0;
+
+            if (bmp.getWidth() > 0 && bmp.getHeight() > 0) {
+                mBackgroundAspect = bmp.getWidth() / (float) bmp.getHeight();
+            }
+
+            int[] tex = new int[1];
+            GLES20.glGenTextures(1, tex, 0);
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, tex[0]);
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR);
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR);
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE);
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE);
+            GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bmp, 0);
+            bmp.recycle();
+            return tex[0];
+        } catch (Exception e) {
+            Log.e(TAG, "自定义背景加载失败", e);
+            return 0;
+        }
+    }
+
+    private int loadBackgroundResourceTexture(int resourceId, BitmapFactory.Options options) {
+        Bitmap bitmap = BitmapFactory.decodeResource(mResources, resourceId, options);
+        if (bitmap == null) return 0;
+        if (bitmap.getWidth() > 0 && bitmap.getHeight() > 0) {
+            mBackgroundAspect = bitmap.getWidth() / (float) bitmap.getHeight();
+        }
+
+        int[] textureHandle = new int[1];
+        GLES20.glGenTextures(1, textureHandle, 0);
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, textureHandle[0]);
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR);
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR);
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE);
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE);
+        GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bitmap, 0);
+        bitmap.recycle();
+        return textureHandle[0];
     }
 
     /**
@@ -499,7 +739,7 @@ public class NexusGL extends GLESScene {
         // 设置初始延迟时间
         pulse.startTime = (int) SystemClock.uptimeMillis() + (int) rsRand(MAX_DELAY);
         // 随机颜色索引
-        pulse.color = (int) rsRand(4);
+        pulse.color = (int) rsRand(7);
         pulse.pulseType = pulseType;
         // 常规脉冲默认激活，额外脉冲默认未激活
         pulse.active = pulseType == PULSE_EXTRA ? 0 : 1;
@@ -531,8 +771,38 @@ public class NexusGL extends GLESScene {
         // 计算背景绘制范围（横屏/竖屏适配）
         float right = mRotate ? mHeight * 2f : mWidth * 2f;
         float bottom = mRotate ? mWidth : mHeight;
+        float[] bgUv = buildBackgroundUv(right, bottom);
         // 绘制背景矩形
-        drawTexturedRect(mTexBackground, 0f, 0f, right, bottom, mUv0, mMVPMatrix);
+        drawTexturedRect(mTexBackground, 0f, 0f, right, bottom, bgUv, mMVPMatrix);
+    }
+
+    private float[] buildBackgroundUv(float drawWidth, float drawHeight) {
+        float viewAspect = drawHeight > 0f ? drawWidth / drawHeight : 1f;
+        float bgAspect = mBackgroundAspect > 0f ? mBackgroundAspect : 1f;
+
+        float u0 = 0f;
+        float v0 = 0f;
+        float u1 = 1f;
+        float v1 = 1f;
+
+        if (viewAspect > bgAspect) {
+            float scale = bgAspect / viewAspect;
+            float pad = (1f - scale) * 0.5f;
+            v0 = pad;
+            v1 = 1f - pad;
+        } else if (viewAspect < bgAspect) {
+            float scale = viewAspect / bgAspect;
+            float pad = (1f - scale) * 0.5f;
+            u0 = pad;
+            u1 = 1f - pad;
+        }
+
+        return new float[] {
+                u0, v0,
+                u1, v0,
+                u0, v1,
+                u1, v1
+        };
     }
 
     /**
@@ -655,24 +925,51 @@ public class NexusGL extends GLESScene {
      * @param c 颜色索引（0-3）
      */
     private void setColorForPulse(int c) {
-        // 模式1强制红色
         if (mMode == 1) {
             setColor(0.9f, 0.1f, 0.1f, 0.8f);
             return;
         }
+        if (mMode == 2) {
+            setColor(0.1f, 0.9f, 0.1f, 0.8f);
+            return;
+        }
+         if (mMode == 3) {
+            setColor(0.1f, 0.1f, 0.9f, 0.8f);
+            return;
+        }
+         if (mMode == 4) {
+            setColor(0.9f, 0.9f, 0.9f, 0.8f);
+            return;
+        }
+         if (mMode == 5) {
+            setColor(0.3f, 0.9f, 0.9f, 0.8f);
+            return;
+        }
+         if (mMode == 6) {
+            setColor(0.9f, 0.3f, 0.9f, 0.8f);
+            return;
+        }
+         if (mMode == 7) {
+            setColor(0.95f, 0.7f, 0.75f, 0.8f);
+            return;
+        }
         // 根据颜色索引设置RGBA
         if (c == 0) {
-            // 红色
             setColor(1.0f, 0.0f, 0.0f, 0.8f);
         } else if (c == 1) {
-            // 绿色
             setColor(0.0f, 0.8f, 0.0f, 0.8f);
         } else if (c == 2) {
-            // 蓝色
             setColor(0.0f, 0.4f, 0.9f, 0.8f);
-        } else {
-            // 黄色
+        } else if (c == 3) {
             setColor(1.0f, 0.8f, 0.0f, 0.8f);
+        }else if (c == 4) {
+            setColor(0.9f, 0.3f, 0.9f, 0.8f);
+        }else if (c == 5) {
+            setColor(0.9f, 0.9f, 0.9f, 0.8f);
+        }else if (c == 6) {
+            setColor(0.3f, 0.9f, 0.9f, 0.8f);
+        }else {
+            setColor(0.95f, 0.7f, 0.75f, 0.8f);
         }
     }
 
@@ -791,7 +1088,7 @@ public class NexusGL extends GLESScene {
                 // 设置颜色
                 p.color = color;
                 color++;
-                if (color >= 4) {
+                if (color >= 7) {
                     color = 0;
                 }
                 // 设置开始时间为当前时间

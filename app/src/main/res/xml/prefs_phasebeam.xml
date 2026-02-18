@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.reandroid.wallpaper.settings.PreviewPreference
+        android:title="@string/pref_live_preview"
+        android:key="pref_preview"/>
+    <Preference
+        android:layout="@layout/preference_modern_item"
+        android:title="@string/pref_open_wallpaper_picker"
+        android:key="pref_open_wallpaper_picker"/>
+    <androidx.preference.SwitchPreferenceCompat
+        android:layout="@layout/preference_modern_item"
+        android:title="@string/phasebeam_enable_recolor"
+        android:key="phasebeam_recolor_enabled"
+        android:summary="@string/phasebeam_enable_recolor_summary"/>
+    <androidx.preference.SeekBarPreference
+        android:layout="@layout/preference_modern_seekbar"
+        android:max="1000"
+        android:title="@string/phasebeam_color_label"
+        android:key="phasebeam_hue"
+        android:defaultValue="0"
+        app:min="0"
+        app:seekBarIncrement="10"
+        app:showSeekBarValue="false"/>
+    <androidx.preference.SeekBarPreference
+        android:layout="@layout/preference_modern_seekbar"
+        android:max="1000"
+        android:title="@string/phasebeam_saturation_label"
+        android:key="phasebeam_saturation"
+        android:defaultValue="1000"
+        app:min="0"
+        app:seekBarIncrement="10"
+        app:showSeekBarValue="false"/>
+    <androidx.preference.SeekBarPreference
+        android:layout="@layout/preference_modern_seekbar"
+        android:max="1000"
+        android:title="@string/phasebeam_brightness_label"
+        android:key="phasebeam_brightness"
+        android:defaultValue="500"
+        app:min="0"
+        app:seekBarIncrement="10"
+        app:showSeekBarValue="false"/>
+</PreferenceScreen>

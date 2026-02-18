@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <com.reandroid.wallpaper.settings.PreviewPreference
+        android:title="@string/pref_live_preview"
+        android:key="pref_preview"/>
+    <Preference
+        android:layout="@layout/preference_modern_item"
+        android:title="@string/pref_open_wallpaper_picker"
+        android:key="pref_open_wallpaper_picker"/>
+    <Preference
+        android:layout="@layout/preference_modern_item"
+        android:title="自定义背景图片"
+        android:key="pref_custom_background"
+        android:summary="点击选择自定义背景图片"/>
+    <Preference
+        android:layout="@layout/preference_modern_item"
+        android:title="恢复默认背景"
+        android:key="pref_reset_background"
+        android:summary="清除自定义背景，使用默认背景"/>
+</PreferenceScreen>

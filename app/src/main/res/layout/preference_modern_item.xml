@@ -1,86 +1,74 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:paddingStart="16dp"
-    android:paddingEnd="16dp"
-    android:paddingTop="8dp"
-    android:paddingBottom="8dp">
-
+    android:paddingEnd="16dp">
     <androidx.cardview.widget.CardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:clipToOutline="true"
-        android:foreground="@drawable/ripple_card_bounded"
+        android:foreground="?attr/selectableItemBackground"
         app:cardBackgroundColor="?android:attr/colorBackground"
         app:cardCornerRadius="14dp"
         app:cardElevation="4dp"
-        app:cardUseCompatPadding="false">
-
+        app:cardUseCompatPadding="true">
         <LinearLayout
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingTop="14dp"
+            android:paddingBottom="14dp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
             android:minHeight="64dp"
-            android:orientation="horizontal"
             android:paddingStart="16dp"
-            android:paddingTop="14dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="14dp">
-
+            android:paddingEnd="16dp">
             <FrameLayout
                 android:id="@android:id/icon_frame"
+                android:visibility="gone"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="12dp"
-                android:visibility="gone">
-
+                android:layout_marginEnd="12dp">
                 <ImageView
                     android:id="@android:id/icon"
+                    android:visibility="gone"
                     android:layout_width="24dp"
                     android:layout_height="24dp"
-                    android:contentDescription="@null"
-                    android:visibility="gone" />
+                    android:contentDescription="@null"/>
             </FrameLayout>
-
             <LinearLayout
+                android:orientation="vertical"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
+                android:layout_weight="1">
                 <TextView
+                    android:textAppearance="?android:attr/textAppearanceMedium"
+                    android:textColor="?android:attr/textColorPrimary"
+                    android:ellipsize="end"
                     android:id="@android:id/title"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="2"
-                    android:textAppearance="?android:attr/textAppearanceMedium"
-                    android:textColor="?android:attr/textColorPrimary" />
-
+                    android:maxLines="2"/>
                 <TextView
+                    android:textAppearance="?android:attr/textAppearanceSmall"
+                    android:textColor="?android:attr/textColorSecondary"
+                    android:ellipsize="end"
                     android:id="@android:id/summary"
+                    android:visibility="gone"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:ellipsize="end"
-                    android:maxLines="3"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorSecondary"
-                    android:visibility="gone" />
+                    android:maxLines="3"/>
             </LinearLayout>
-
             <LinearLayout
+                android:gravity="center"
+                android:orientation="horizontal"
                 android:id="@android:id/widget_frame"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:gravity="center"
                 android:minHeight="24dp"
-                android:orientation="horizontal" />
+                android:layout_marginStart="12dp"/>
         </LinearLayout>
-
     </androidx.cardview.widget.CardView>
-
 </FrameLayout>

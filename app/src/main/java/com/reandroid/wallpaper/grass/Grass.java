@@ -8,8 +8,8 @@ public class Grass extends Activity {
     private GrassView mView;
 
     @Override // android.app.Activity
-    public void onCreate(Bundle icicle) {
-        super.onCreate(icicle);
+    public void onCreate(Bundle bundle) {
+        super.onCreate(bundle);
         GrassView grassView = new GrassView(this);
         this.mView = grassView;
         setContentView(grassView);

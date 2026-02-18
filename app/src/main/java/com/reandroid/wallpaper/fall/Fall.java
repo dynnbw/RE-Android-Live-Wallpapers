@@ -8,8 +8,8 @@ public class Fall extends Activity {
     private FallView mView;
 
     @Override // android.app.Activity
-    public void onCreate(Bundle icicle) {
-        super.onCreate(icicle);
+    public void onCreate(Bundle bundle) {
+        super.onCreate(bundle);
         FallView fallView = new FallView(this);
         this.mView = fallView;
         setContentView(fallView);

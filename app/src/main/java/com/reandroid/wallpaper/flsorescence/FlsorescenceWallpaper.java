@@ -1,15 +1,12 @@
 package com.reandroid.wallpaper.flsorescence;
 
-import com.reandroid.wallpaper.gles.GLESWallpaper;
 import com.reandroid.wallpaper.gles.GLESScene;
+import com.reandroid.wallpaper.gles.GLESWallpaper;
 
-/**
- * 荧光动态壁纸 - 从三星Luminous Dots完全移植
- * 100%还原视觉效果，展示荧光点在屏幕上平滑移动
- */
+/* loaded from: classes.dex */
 public class FlsorescenceWallpaper extends GLESWallpaper {
-    @Override
-    protected GLESScene createScene(int width, int height) {
-        return new FlsorescenceGL(width, height);
+    @Override // com.reandroid.wallpaper.gles.GLESWallpaper
+    protected GLESScene createScene(int i, int i2) {
+        return new FlsorescenceGL(i, i2);
     }
 }

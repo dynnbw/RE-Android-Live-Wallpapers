@@ -1,7 +1,6 @@
 package com.reandroid.wallpaper.noisefield;
 
 import android.content.Context;
-import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.opengl.GLES20;
@@ -9,564 +8,489 @@ import android.opengl.GLUtils;
 import android.opengl.Matrix;
 import android.util.Log;
 import android.view.MotionEvent;
-import android.app.WallpaperManager;
-
 import com.reandroid.wallpaper.R;
 import com.reandroid.wallpaper.gles.GLESScene;
 import com.reandroid.wallpaper.gles.RawResourceLoader;
-
+import java.lang.reflect.Array;
+import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import java.util.Random;
 
-/**
- * NoiseField (泡泡) - RenderScript 完整移植到 OpenGL ES 2.0
- */
+/* loaded from: classes.dex */
 public class NoiseFieldGL extends GLESScene {
-    private static final String TAG = "NoiseFieldGL";
-
-
+    private static final int B = 256;
+    private static final float BASE_FRAME_MS = 35.0f;
+    private static final int BM = 255;
     private static final int DOT_COUNT = 83;
-    private static final int B = 0x100;
-    private static final int BM = 0xff;
-    private static final int N = 0x1000;
-
-    private final Context mContext;
-    private final Random mRandom = new Random();
-
-    private int mBgProgram;
-    private int mDotProgram;
-
-    private int mBgPositionLoc;
-    private int mBgColorLoc;
-
-    private int mDotPositionLoc;
-    private int mDotSpeedLoc;
-    private int mDotAlphaLoc;
-    private int mDotMvpLoc;
-    private int mDotScaleLoc;
-    private int mDotTexLoc;
-
-    private int mDotTexture;
-
-    private float mScaleSize = 1.0f;
-    private final float[] mMvp = new float[16];
-    private boolean mInitialized;
-
-    private float[] mBgPositions;
-    private float[] mBgColors;
-    private int mBgVertexCount;
-    private FloatBuffer mBgPosBuffer;
+    private static final int N = 4096;
+    private static final String TAG = "NoiseFieldGL";
+    private final float[][] g2;
     private FloatBuffer mBgColorBuffer;
-
-    private final float[] mDotPositions = new float[DOT_COUNT * 3];
-    private final float[] mDotSpeeds = new float[DOT_COUNT];
-    private final float[] mDotAlpha = new float[DOT_COUNT];
-    private final float[] mDotAlphaStart = new float[DOT_COUNT];
-    private final float[] mDotWander = new float[DOT_COUNT];
-    private final int[] mDotLife = new int[DOT_COUNT];
-    private final int[] mDotDeath = new int[DOT_COUNT];
-
-    private FloatBuffer mDotPosBuffer;
-    private FloatBuffer mDotSpeedBuffer;
+    private int mBgColorLoc;
+    private float[] mBgColors;
+    private FloatBuffer mBgPosBuffer;
+    private int mBgPositionLoc;
+    private float[] mBgPositions;
+    private int mBgProgram;
+    private int mBgVertexCount;
+    private final Context mContext;
+    private final float[] mDotAlpha;
     private FloatBuffer mDotAlphaBuffer;
+    private int mDotAlphaLoc;
+    private final float[] mDotAlphaStart;
+    private final int[] mDotDeath;
+    private final int[] mDotLife;
+    private int mDotMvpLoc;
+    private FloatBuffer mDotPosBuffer;
+    private int mDotPositionLoc;
+    private final float[] mDotPositions;
+    private int mDotProgram;
+    private int mDotScaleLoc;
+    private FloatBuffer mDotSpeedBuffer;
+    private int mDotSpeedLoc;
+    private final float[] mDotSpeeds;
+    private int mDotTexLoc;
+    private int mDotTexture;
+    private final float[] mDotWander;
+    private boolean mInitialized;
+    private long mLastFrameTimeMs;
+    private final float[] mMvp;
+    private final Random mRandom;
+    private float mScaleSize;
+    private boolean mTouchDown;
+    private float mTouchFrameScale;
+    private float mTouchInfluence;
+    private float mTouchX;
+    private float mTouchY;
+    private final int[] p;
 
-    private final int[] p = new int[B + B + 2];
-    private final float[][] g2 = new float[B + B + 2][2];
-
-    private boolean mTouchDown = false;
-    private float mTouchInfluence = 0f;
-    private float mTouchX = 0f;
-    private float mTouchY = 0f;
-    private long mLastFrameTimeMs = 0L;
-    private float mTouchFrameScale = 1f;
-    private static final float BASE_FRAME_MS = 35f;
-
-    public NoiseFieldGL(int width, int height, Context context) {
-        super(width, height);
-        mContext = context;
+    private float mix(float f, float f2, float f3) {
+        return f + (f3 * (f2 - f));
     }
 
-    @Override
+    private float noiseSCurve(float f) {
+        return f * f * (3.0f - (f * 2.0f));
+    }
+
+    public NoiseFieldGL(int i, int i2, Context context) {
+        super(i, i2);
+        this.mRandom = new Random();
+        this.mScaleSize = 1.0f;
+        this.mMvp = new float[16];
+        this.mDotPositions = new float[249];
+        this.mDotSpeeds = new float[DOT_COUNT];
+        this.mDotAlpha = new float[DOT_COUNT];
+        this.mDotAlphaStart = new float[DOT_COUNT];
+        this.mDotWander = new float[DOT_COUNT];
+        this.mDotLife = new int[DOT_COUNT];
+        this.mDotDeath = new int[DOT_COUNT];
+        this.p = new int[514];
+        this.g2 = (float[][]) Array.newInstance((Class<?>) Float.TYPE, 514, 2);
+        this.mTouchDown = false;
+        this.mTouchInfluence = 0.0f;
+        this.mTouchX = 0.0f;
+        this.mTouchY = 0.0f;
+        this.mLastFrameTimeMs = 0L;
+        this.mTouchFrameScale = 1.0f;
+        this.mContext = context;
+    }
+
+    @Override // com.reandroid.wallpaper.gles.GLESScene
     protected void onCreate() {
-        if (mResources == null) return;
-        mScaleSize = mResources.getDisplayMetrics().densityDpi / 240.0f;
+        if (this.mResources == null) {
+            return;
+        }
+        this.mScaleSize = this.mResources.getDisplayMetrics().densityDpi / 240.0f;
     }
 
-    @Override
+    @Override // com.reandroid.wallpaper.gles.GLESScene
     public void start() {
         initNoise();
     }
 
-    @Override
-    public void onTouchEvent(MotionEvent ev) {
-        int act = ev.getActionMasked();
-        if (act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_POINTER_UP || act == MotionEvent.ACTION_CANCEL) {
-            if (mTouchDown) {
-                mTouchDown = false;
+    @Override // com.reandroid.wallpaper.gles.GLESScene
+    public void onTouchEvent(MotionEvent motionEvent) {
+        int actionMasked = motionEvent.getActionMasked();
+        if (actionMasked == 1 || actionMasked == 6 || actionMasked == 3) {
+            if (this.mTouchDown) {
+                this.mTouchDown = false;
             }
-            return;
-        } else if (act == MotionEvent.ACTION_DOWN
-                || act == MotionEvent.ACTION_MOVE
-                || act == MotionEvent.ACTION_POINTER_DOWN) {
-            if (!mTouchDown) {
-                mTouchDown = true;
+        } else if (actionMasked == 0 || actionMasked == 2 || actionMasked == 5) {
+            if (!this.mTouchDown) {
+                this.mTouchDown = true;
             }
-            if (ev.getPointerCount() > 0) {
-                touch(ev.getX(0), ev.getY(0));
+            if (motionEvent.getPointerCount() > 0) {
+                touch(motionEvent.getX(0), motionEvent.getY(0));
             }
         }
     }
 
-    @Override
+    @Override // com.reandroid.wallpaper.gles.GLESScene
     public void release() {
-        int[] tex = new int[] { mDotTexture };
-        GLES20.glDeleteTextures(tex.length, tex, 0);
-        mDotTexture = 0;
-
-        if (mBgProgram != 0) {
-            GLES20.glDeleteProgram(mBgProgram);
-            mBgProgram = 0;
+        GLES20.glDeleteTextures(1, new int[]{this.mDotTexture}, 0);
+        this.mDotTexture = 0;
+        int i = this.mBgProgram;
+        if (i != 0) {
+            GLES20.glDeleteProgram(i);
+            this.mBgProgram = 0;
         }
-        if (mDotProgram != 0) {
-            GLES20.glDeleteProgram(mDotProgram);
-            mDotProgram = 0;
+        int i2 = this.mDotProgram;
+        if (i2 != 0) {
+            GLES20.glDeleteProgram(i2);
+            this.mDotProgram = 0;
         }
-        mInitialized = false;
+        this.mInitialized = false;
     }
 
-    @Override
-    public void onCommand(String action, int x, int y, int z) {
-        if (WallpaperManager.COMMAND_TAP.equals(action)
-                || WallpaperManager.COMMAND_SECONDARY_TAP.equals(action)) {
-            touch(x, y);
-            mTouchDown = false;
-            mTouchInfluence = 1.0f;
+    @Override // com.reandroid.wallpaper.gles.GLESScene
+    public void onCommand(String str, int i, int i2, int i3) {
+        if ("android.wallpaper.tap".equals(str) || "android.wallpaper.secondaryTap".equals(str)) {
+            touch(i, i2);
+            this.mTouchDown = false;
+            this.mTouchInfluence = 1.0f;
         }
     }
 
-    @Override
-    public void resize(int width, int height) {
-        super.resize(width, height);
+    @Override // com.reandroid.wallpaper.gles.GLESScene
+    public void resize(int i, int i2) {
+        super.resize(i, i2);
         updateMvp();
     }
 
-    @Override
-    public void drawFrame(long timeMs) {
+    @Override // com.reandroid.wallpaper.gles.GLESScene
+    public void drawFrame(long j) {
         initGLIfNeeded();
-        if (!mInitialized) return;
-
-        updateFrameScale(timeMs);
-
-        GLES20.glViewport(0, 0, mWidth, mHeight);
-        GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);
-
-        drawDots();
-        drawBackground();
-
-        updateParticles();
+        if (this.mInitialized) {
+            updateFrameScale(j);
+            GLES20.glViewport(0, 0, this.mWidth, this.mHeight);
+            GLES20.glClear(16384);
+            drawDots();
+            drawBackground();
+            updateParticles();
+        }
     }
 
-    private void updateFrameScale(long timeMs) {
-        if (mLastFrameTimeMs == 0L) {
-            mLastFrameTimeMs = timeMs;
-            mTouchFrameScale = 1f;
+    private void updateFrameScale(long j) {
+        long j2 = this.mLastFrameTimeMs;
+        if (j2 == 0) {
+            this.mLastFrameTimeMs = j;
+            this.mTouchFrameScale = 1.0f;
             return;
         }
-        long delta = timeMs - mLastFrameTimeMs;
-        if (delta < 1) delta = 1;
-        float scale = delta / BASE_FRAME_MS;
-        if (scale < 0.25f) scale = 0.25f;
-        if (scale > 3.0f) scale = 3.0f;
-        mTouchFrameScale = scale;
-        mLastFrameTimeMs = timeMs;
+        long j3 = j - j2;
+        if (j3 < 1) {
+            j3 = 1;
+        }
+        float f = j3 / BASE_FRAME_MS;
+        if (f < 0.25f) {
+            f = 0.25f;
+        }
+        if (f > 3.0f) {
+            f = 3.0f;
+        }
+        this.mTouchFrameScale = f;
+        this.mLastFrameTimeMs = j;
     }
 
     private void initGLIfNeeded() {
-        if (mInitialized || mResources == null) return;
-
-        GLES20.glClearColor(0f, 0f, 0f, 1f);
-        GLES20.glDisable(GLES20.GL_DEPTH_TEST);
-        GLES20.glEnable(GLES20.GL_BLEND);
-        GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE);
-
-        String bgVs = RawResourceLoader.readRawText(mResources, R.raw.noisefield_bg_vs);
-        String bgFs = RawResourceLoader.readRawText(mResources, R.raw.noisefield_bg_fs);
-        String dotVs = RawResourceLoader.readRawText(mResources, R.raw.noisefield_dot_vs);
-        String dotFs = RawResourceLoader.readRawText(mResources, R.raw.noisefield_dot_fs);
-        mBgProgram = createProgram(bgVs, bgFs);
-        mDotProgram = createProgram(dotVs, dotFs);
-        if (mBgProgram == 0 || mDotProgram == 0) {
+        if (this.mInitialized || this.mResources == null) {
+            return;
+        }
+        GLES20.glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+        GLES20.glDisable(2929);
+        GLES20.glEnable(3042);
+        GLES20.glBlendFunc(770, 1);
+        String readRawText = RawResourceLoader.readRawText(this.mResources, R.raw.noisefield_bg_vs);
+        String readRawText2 = RawResourceLoader.readRawText(this.mResources, R.raw.noisefield_bg_fs);
+        String readRawText3 = RawResourceLoader.readRawText(this.mResources, R.raw.noisefield_dot_vs);
+        String readRawText4 = RawResourceLoader.readRawText(this.mResources, R.raw.noisefield_dot_fs);
+        this.mBgProgram = createProgram(readRawText, readRawText2);
+        int createProgram = createProgram(readRawText3, readRawText4);
+        this.mDotProgram = createProgram;
+        int i = this.mBgProgram;
+        if (i == 0 || createProgram == 0) {
             Log.e(TAG, "Shader program creation failed");
             return;
         }
-
-        mBgPositionLoc = GLES20.glGetAttribLocation(mBgProgram, "ATTRIB_position");
-        mBgColorLoc = GLES20.glGetAttribLocation(mBgProgram, "ATTRIB_color");
-
-        mDotPositionLoc = GLES20.glGetAttribLocation(mDotProgram, "ATTRIB_position");
-        mDotSpeedLoc = GLES20.glGetAttribLocation(mDotProgram, "ATTRIB_speed");
-        mDotAlphaLoc = GLES20.glGetAttribLocation(mDotProgram, "ATTRIB_alpha");
-        mDotMvpLoc = GLES20.glGetUniformLocation(mDotProgram, "UNI_MVP");
-        mDotScaleLoc = GLES20.glGetUniformLocation(mDotProgram, "UNI_scaleSize");
-        mDotTexLoc = GLES20.glGetUniformLocation(mDotProgram, "UNI_Tex0");
-
+        this.mBgPositionLoc = GLES20.glGetAttribLocation(i, "ATTRIB_position");
+        this.mBgColorLoc = GLES20.glGetAttribLocation(this.mBgProgram, "ATTRIB_color");
+        this.mDotPositionLoc = GLES20.glGetAttribLocation(this.mDotProgram, "ATTRIB_position");
+        this.mDotSpeedLoc = GLES20.glGetAttribLocation(this.mDotProgram, "ATTRIB_speed");
+        this.mDotAlphaLoc = GLES20.glGetAttribLocation(this.mDotProgram, "ATTRIB_alpha");
+        this.mDotMvpLoc = GLES20.glGetUniformLocation(this.mDotProgram, "UNI_MVP");
+        this.mDotScaleLoc = GLES20.glGetUniformLocation(this.mDotProgram, "UNI_scaleSize");
+        this.mDotTexLoc = GLES20.glGetUniformLocation(this.mDotProgram, "UNI_Tex0");
         createBackgroundMesh();
         positionParticles();
         updateParticleBuffers();
         updateMvp();
-        mDotTexture = loadTexture(R.drawable.noisefield_dot);
-
-        mInitialized = true;
+        this.mDotTexture = loadTexture(R.drawable.noisefield_dot);
+        this.mInitialized = true;
     }
 
     private void createBackgroundMesh() {
-        float[] mesh = RawResourceLoader.readRawFloatArray(mResources, R.raw.noisefield_bg_mesh);
-        int count = mesh.length / 5;
-        mBgVertexCount = count;
-        mBgPositions = new float[count * 3];
-        mBgColors = new float[count * 4];
-        for (int i = 0; i < count; i++) {
-            int src = i * 5;
-            int v = i * 3;
-            int c = i * 4;
-            mBgPositions[v] = mesh[src];
-            mBgPositions[v + 1] = mesh[src + 1];
-            mBgPositions[v + 2] = 0.0f;
-            mBgColors[c] = mesh[src + 2];
-            mBgColors[c + 1] = mesh[src + 3];
-            mBgColors[c + 2] = mesh[src + 4];
-            mBgColors[c + 3] = 1.0f;
+        float[] readRawFloatArray = RawResourceLoader.readRawFloatArray(this.mResources, R.raw.noisefield_bg_mesh);
+        int length = readRawFloatArray.length / 5;
+        this.mBgVertexCount = length;
+        this.mBgPositions = new float[length * 3];
+        this.mBgColors = new float[length * 4];
+        for (int i = 0; i < length; i++) {
+            int i2 = i * 5;
+            int i3 = i * 3;
+            int i4 = i * 4;
+            float[] fArr = this.mBgPositions;
+            fArr[i3] = readRawFloatArray[i2];
+            fArr[i3 + 1] = readRawFloatArray[i2 + 1];
+            fArr[i3 + 2] = 0.0f;
+            float[] fArr2 = this.mBgColors;
+            fArr2[i4] = readRawFloatArray[i2 + 2];
+            fArr2[i4 + 1] = readRawFloatArray[i2 + 3];
+            fArr2[i4 + 2] = readRawFloatArray[i2 + 4];
+            fArr2[i4 + 3] = 1.0f;
         }
-        mBgPosBuffer = toFloatBuffer(mBgPositions);
-        mBgColorBuffer = toFloatBuffer(mBgColors);
+        this.mBgPosBuffer = toFloatBuffer(this.mBgPositions);
+        this.mBgColorBuffer = toFloatBuffer(this.mBgColors);
     }
 
     private void drawBackground() {
-        GLES20.glUseProgram(mBgProgram);
-
-        GLES20.glEnableVertexAttribArray(mBgPositionLoc);
-        GLES20.glEnableVertexAttribArray(mBgColorLoc);
-
-        GLES20.glVertexAttribPointer(mBgPositionLoc, 3, GLES20.GL_FLOAT, false, 0, mBgPosBuffer);
-        GLES20.glVertexAttribPointer(mBgColorLoc, 4, GLES20.GL_FLOAT, false, 0, mBgColorBuffer);
-
-        GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, mBgVertexCount);
-
-        GLES20.glDisableVertexAttribArray(mBgPositionLoc);
-        GLES20.glDisableVertexAttribArray(mBgColorLoc);
+        GLES20.glUseProgram(this.mBgProgram);
+        GLES20.glEnableVertexAttribArray(this.mBgPositionLoc);
+        GLES20.glEnableVertexAttribArray(this.mBgColorLoc);
+        GLES20.glVertexAttribPointer(this.mBgPositionLoc, 3, 5126, false, 0, (Buffer) this.mBgPosBuffer);
+        GLES20.glVertexAttribPointer(this.mBgColorLoc, 4, 5126, false, 0, (Buffer) this.mBgColorBuffer);
+        GLES20.glDrawArrays(4, 0, this.mBgVertexCount);
+        GLES20.glDisableVertexAttribArray(this.mBgPositionLoc);
+        GLES20.glDisableVertexAttribArray(this.mBgColorLoc);
     }
 
     private void drawDots() {
-        GLES20.glUseProgram(mDotProgram);
-        GLES20.glUniformMatrix4fv(mDotMvpLoc, 1, false, mMvp, 0);
-        GLES20.glUniform1f(mDotScaleLoc, mScaleSize);
-        GLES20.glUniform1i(mDotTexLoc, 0);
-
-        GLES20.glActiveTexture(GLES20.GL_TEXTURE0);
-        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, mDotTexture);
-
-        GLES20.glEnableVertexAttribArray(mDotPositionLoc);
-        GLES20.glEnableVertexAttribArray(mDotSpeedLoc);
-        GLES20.glEnableVertexAttribArray(mDotAlphaLoc);
-
-        GLES20.glVertexAttribPointer(mDotPositionLoc, 3, GLES20.GL_FLOAT, false, 0, mDotPosBuffer);
-        GLES20.glVertexAttribPointer(mDotSpeedLoc, 1, GLES20.GL_FLOAT, false, 0, mDotSpeedBuffer);
-        GLES20.glVertexAttribPointer(mDotAlphaLoc, 1, GLES20.GL_FLOAT, false, 0, mDotAlphaBuffer);
-
-        GLES20.glDrawArrays(GLES20.GL_POINTS, 0, DOT_COUNT);
-
-        GLES20.glDisableVertexAttribArray(mDotPositionLoc);
-        GLES20.glDisableVertexAttribArray(mDotSpeedLoc);
-        GLES20.glDisableVertexAttribArray(mDotAlphaLoc);
+        GLES20.glUseProgram(this.mDotProgram);
+        GLES20.glUniformMatrix4fv(this.mDotMvpLoc, 1, false, this.mMvp, 0);
+        GLES20.glUniform1f(this.mDotScaleLoc, this.mScaleSize);
+        GLES20.glUniform1i(this.mDotTexLoc, 0);
+        GLES20.glActiveTexture(33984);
+        GLES20.glBindTexture(3553, this.mDotTexture);
+        GLES20.glEnableVertexAttribArray(this.mDotPositionLoc);
+        GLES20.glEnableVertexAttribArray(this.mDotSpeedLoc);
+        GLES20.glEnableVertexAttribArray(this.mDotAlphaLoc);
+        GLES20.glVertexAttribPointer(this.mDotPositionLoc, 3, 5126, false, 0, (Buffer) this.mDotPosBuffer);
+        GLES20.glVertexAttribPointer(this.mDotSpeedLoc, 1, 5126, false, 0, (Buffer) this.mDotSpeedBuffer);
+        GLES20.glVertexAttribPointer(this.mDotAlphaLoc, 1, 5126, false, 0, (Buffer) this.mDotAlphaBuffer);
+        GLES20.glDrawArrays(0, 0, DOT_COUNT);
+        GLES20.glDisableVertexAttribArray(this.mDotPositionLoc);
+        GLES20.glDisableVertexAttribArray(this.mDotSpeedLoc);
+        GLES20.glDisableVertexAttribArray(this.mDotAlphaLoc);
     }
 
     private void updateMvp() {
-        float[] proj = new float[16];
-        float[] tmp = new float[16];
-
-        if (mWidth > mHeight) {
-            float aspect = (float) mWidth / (float) mHeight;
-            Matrix.frustumM(proj, 0, -aspect, aspect, -1f, 1f, 1f, 100f);
+        float[] fArr = new float[16];
+        float[] fArr2 = new float[16];
+        if (this.mWidth > this.mHeight) {
+            float f = this.mWidth / this.mHeight;
+            Matrix.frustumM(fArr, 0, -f, f, -1.0f, 1.0f, 1.0f, 100.0f);
         } else {
-            float aspect = (float) mHeight / (float) mWidth;
-            Matrix.frustumM(proj, 0, -0.5f, 1f, -aspect, aspect, 1f, 100f);
+            float f2 = this.mHeight / this.mWidth;
+            Matrix.frustumM(fArr, 0, -0.5f, 1.0f, -f2, f2, 1.0f, 100.0f);
         }
-
-        Matrix.setRotateM(tmp, 0, 180f, 0f, 1f, 0f);
-        Matrix.multiplyMM(mMvp, 0, proj, 0, tmp, 0);
-
-        Matrix.setIdentityM(tmp, 0);
-        Matrix.scaleM(tmp, 0, -1f, 1f, 1f);
-        Matrix.multiplyMM(proj, 0, mMvp, 0, tmp, 0);
-
-        Matrix.setIdentityM(tmp, 0);
-        Matrix.translateM(tmp, 0, 0f, 0f, 1f);
-        Matrix.multiplyMM(mMvp, 0, proj, 0, tmp, 0);
+        Matrix.setRotateM(fArr2, 0, 180.0f, 0.0f, 1.0f, 0.0f);
+        Matrix.multiplyMM(this.mMvp, 0, fArr, 0, fArr2, 0);
+        Matrix.setIdentityM(fArr2, 0);
+        Matrix.scaleM(fArr2, 0, -1.0f, 1.0f, 1.0f);
+        Matrix.multiplyMM(fArr, 0, this.mMvp, 0, fArr2, 0);
+        Matrix.setIdentityM(fArr2, 0);
+        Matrix.translateM(fArr2, 0, 0.0f, 0.0f, 1.0f);
+        Matrix.multiplyMM(this.mMvp, 0, fArr, 0, fArr2, 0);
     }
 
     private void positionParticles() {
         for (int i = 0; i < DOT_COUNT; i++) {
-            int idx = i * 3;
-            mDotPositions[idx] = rand(-1.0f, 1.0f);
-            mDotPositions[idx + 1] = rand(-1.0f, 1.0f);
-            mDotPositions[idx + 2] = 0.0f;
-            mDotSpeeds[i] = rand(0.0002f, 0.02f);
-            mDotWander[i] = rand(0.50f, 1.5f);
-            mDotDeath[i] = 0;
-            mDotLife[i] = randInt(300, 800);
-            mDotAlphaStart[i] = rand(0.01f, 1.0f);
-            mDotAlpha[i] = mDotAlphaStart[i];
+            int i2 = i * 3;
+            this.mDotPositions[i2] = rand(-1.0f, 1.0f);
+            this.mDotPositions[i2 + 1] = rand(-1.0f, 1.0f);
+            this.mDotPositions[i2 + 2] = 0.0f;
+            this.mDotSpeeds[i] = rand(2.0E-4f, 0.02f);
+            this.mDotWander[i] = rand(0.5f, 1.5f);
+            this.mDotDeath[i] = 0;
+            this.mDotLife[i] = randInt(300, 800);
+            this.mDotAlphaStart[i] = rand(0.01f, 1.0f);
+            this.mDotAlpha[i] = this.mDotAlphaStart[i];
         }
     }
 
+    /* JADX WARN: Code restructure failed: missing block: B:13:0x0038, code lost:
+    
+        if (r6 <= 1.7f) goto L16;
+     */
+    /*
+        Code decompiled incorrectly, please refer to instructions dump.
+        To view partially-correct add '--show-bad-code' argument
+    */
     private void updateParticles() {
-        for (int i = 0; i < DOT_COUNT; i++) {
-            int idx = i * 3;
-
-            if (mDotLife[i] < 0 || mDotPositions[idx] < -1.2f || mDotPositions[idx] > 1.2f
-                    || mDotPositions[idx + 1] < -1.7f || mDotPositions[idx + 1] > 1.7f) {
-                mDotPositions[idx] = rand(-1.0f, 1.0f);
-                mDotPositions[idx + 1] = rand(-1.0f, 1.0f);
-                mDotSpeeds[i] = rand(0.0002f, 0.02f);
-                mDotWander[i] = rand(0.50f, 1.5f);
-                mDotDeath[i] = 0;
-                mDotLife[i] = randInt(300, 800);
-                mDotAlphaStart[i] = rand(0.01f, 1.0f);
-                mDotAlpha[i] = mDotAlphaStart[i];
-            }
-
-            float touchDist = (float) Math.sqrt(Math.pow(mTouchX - mDotPositions[idx], 2)
-                    + Math.pow(mTouchY - mDotPositions[idx + 1], 2));
-
-            float noiseval = noisef2(mDotPositions[idx], mDotPositions[idx + 1]);
-            if (mTouchDown || mTouchInfluence > 0.0f) {
-                if (mTouchDown) {
-                    mTouchInfluence = 1.0f;
-                }
-                float rads = (float) Math.atan2(mTouchX - mDotPositions[idx] + noiseval,
-                        mTouchY - mDotPositions[idx + 1] + noiseval);
-                float speed;
-                if (touchDist != 0) {
-                    speed = ((0.25f + (noiseval * mDotSpeeds[i] + 0.01f)) / touchDist * 0.3f);
-                    speed = speed * mTouchInfluence;
-                } else {
-                    speed = 0.3f;
-                }
-                mDotPositions[idx] += Math.cos(rads) * speed * 0.2f * mTouchFrameScale;
-                mDotPositions[idx + 1] += Math.sin(rads) * speed * 0.2f * mTouchFrameScale;
-            }
-
-            float angle = 360f * noiseval * mDotWander[i];
-            float speed = noiseval * mDotSpeeds[i] + 0.01f;
-            float rads = (float) (angle * Math.PI / 180.0);
-
-            mDotPositions[idx] += Math.cos(rads) * speed * 0.33f * mTouchFrameScale;
-            mDotPositions[idx + 1] += Math.sin(rads) * speed * 0.33f * mTouchFrameScale;
-
-            mDotLife[i]--;
-            mDotDeath[i]++;
-
-            float dist = (float) Math.sqrt(mDotPositions[idx] * mDotPositions[idx]
-                    + mDotPositions[idx + 1] * mDotPositions[idx + 1]);
-            if (dist < 0.95f) {
-                dist = 0;
-                mDotAlphaStart[i] *= (1 - dist);
-            } else {
-                dist = dist - 0.95f;
-                if (mDotAlphaStart[i] < 1.0f) {
-                    mDotAlphaStart[i] += 0.01f;
-                    mDotAlphaStart[i] *= (1 - dist);
-                }
-            }
-
-            if (mDotDeath[i] < 101) {
-                mDotAlpha[i] = (mDotAlphaStart[i]) * (mDotDeath[i]) / 100.0f;
-            } else if (mDotLife[i] < 101) {
-                mDotAlpha[i] = mDotAlpha[i] * mDotLife[i] / 100.0f;
-            } else {
-                mDotAlpha[i] = mDotAlphaStart[i];
-            }
-        }
-
-        if (mTouchInfluence > 0) {
-            mTouchInfluence -= 0.01f * mTouchFrameScale;
-            if (mTouchInfluence < 0f) mTouchInfluence = 0f;
-        }
-
-        updateParticleBuffers();
+        /*
+            Method dump skipped, instructions count: 566
+            To view this dump add '--comments-level debug' option
+        */
+        throw new UnsupportedOperationException("Method not decompiled: com.reandroid.wallpaper.noisefield.NoiseFieldGL.updateParticles():void");
     }
 
     private void updateParticleBuffers() {
-        mDotPosBuffer = toFloatBuffer(mDotPositions);
-        mDotSpeedBuffer = toFloatBuffer(mDotSpeeds);
-        mDotAlphaBuffer = toFloatBuffer(mDotAlpha);
+        this.mDotPosBuffer = toFloatBuffer(this.mDotPositions);
+        this.mDotSpeedBuffer = toFloatBuffer(this.mDotSpeeds);
+        this.mDotAlphaBuffer = toFloatBuffer(this.mDotAlpha);
     }
 
-    private void touch(float x, float y) {
-        boolean landscape = mWidth > mHeight;
-        float wRatio;
-        float hRatio;
-        if (!landscape) {
-            wRatio = 1.0f;
-            hRatio = (float) mHeight / (float) mWidth;
+    private void touch(float f, float f2) {
+        float f3;
+        float f4;
+        if (!(this.mWidth > this.mHeight)) {
+            f4 = this.mHeight / this.mWidth;
+            f3 = 1.0f;
         } else {
-            hRatio = 1.0f;
-            wRatio = (float) mWidth / (float) mHeight;
+            f3 = this.mWidth / this.mHeight;
+            f4 = 1.0f;
         }
-
-        mTouchInfluence = 1.0f;
-        mTouchX = x / mWidth * wRatio * 2f - wRatio;
-        mTouchY = -(y / mHeight * hRatio * 2f - hRatio);
+        this.mTouchInfluence = 1.0f;
+        this.mTouchX = (((f / this.mWidth) * f3) * 2.0f) - f3;
+        this.mTouchY = -((((f2 / this.mHeight) * f4) * 2.0f) - f4);
     }
 
     private void initNoise() {
-        for (int i = 0; i < B; i++) {
-            p[i] = i;
-            g2[i][0] = rand(-1f, 1f);
-            g2[i][1] = rand(-1f, 1f);
-            normalize2(g2[i]);
+        for (int i = 0; i < 256; i++) {
+            this.p[i] = i;
+            this.g2[i][0] = rand(-1.0f, 1.0f);
+            this.g2[i][1] = rand(-1.0f, 1.0f);
+            normalize2(this.g2[i]);
         }
-
-        for (int i = B - 1; i >= 0; i--) {
-            int k = p[i];
-            int j = mRandom.nextInt(B);
-            p[i] = p[j];
-            p[j] = k;
+        for (int i2 = 255; i2 >= 0; i2--) {
+            int i3 = this.p[i2];
+            int nextInt = this.mRandom.nextInt(256);
+            int[] iArr = this.p;
+            iArr[i2] = iArr[nextInt];
+            iArr[nextInt] = i3;
         }
-
-        for (int i = 0; i < B + 2; i++) {
-            p[B + i] = p[i];
-            g2[B + i][0] = g2[i][0];
-            g2[B + i][1] = g2[i][1];
+        for (int i4 = 0; i4 < 258; i4++) {
+            int[] iArr2 = this.p;
+            int i5 = i4 + 256;
+            iArr2[i5] = iArr2[i4];
+            float[][] fArr = this.g2;
+            float[] fArr2 = fArr[i5];
+            float[] fArr3 = fArr[i4];
+            fArr2[0] = fArr3[0];
+            fArr2[1] = fArr3[1];
         }
     }
 
-    private float noisef2(float x, float y) {
-        int bx0, bx1, by0, by1, b00, b10, b01, b11;
-        float rx0, rx1, ry0, ry1, sx, sy, a, b, t, u, v;
-        float[] q;
-
-        t = x + N;
-        bx0 = ((int) t) & BM;
-        bx1 = (bx0 + 1) & BM;
-        rx0 = t - (int) t;
-        rx1 = rx0 - 1.0f;
-
-        t = y + N;
-        by0 = ((int) t) & BM;
-        by1 = (by0 + 1) & BM;
-        ry0 = t - (int) t;
-        ry1 = ry0 - 1.0f;
-
-        int i = p[bx0];
-        int j = p[bx1];
-
-        b00 = p[i + by0];
-        b10 = p[j + by0];
-        b01 = p[i + by1];
-        b11 = p[j + by1];
-
-        sx = noiseSCurve(rx0);
-        sy = noiseSCurve(ry0);
-
-        q = g2[b00];
-        u = rx0 * q[0] + ry0 * q[1];
-        q = g2[b10];
-        v = rx1 * q[0] + ry0 * q[1];
-        a = mix(u, v, sx);
-
-        q = g2[b01];
-        u = rx0 * q[0] + ry1 * q[1];
-        q = g2[b11];
-        v = rx1 * q[0] + ry1 * q[1];
-        b = mix(u, v, sx);
-
-        return 1.5f * mix(a, b, sy);
+    private float noisef2(float f, float f2) {
+        float f3 = f + 4096.0f;
+        int i = (int) f3;
+        int i2 = i & 255;
+        int i3 = (i2 + 1) & 255;
+        float f4 = f3 - i;
+        float f5 = f4 - 1.0f;
+        float f6 = f2 + 4096.0f;
+        int i4 = (int) f6;
+        int i5 = i4 & 255;
+        int i6 = (i5 + 1) & 255;
+        float f7 = f6 - i4;
+        float f8 = f7 - 1.0f;
+        int[] iArr = this.p;
+        int i7 = iArr[i2];
+        int i8 = iArr[i3];
+        int i9 = iArr[i7 + i5];
+        int i10 = iArr[i5 + i8];
+        int i11 = iArr[i7 + i6];
+        int i12 = iArr[i8 + i6];
+        float noiseSCurve = noiseSCurve(f4);
+        float noiseSCurve2 = noiseSCurve(f7);
+        float[][] fArr = this.g2;
+        float[] fArr2 = fArr[i9];
+        float f9 = (fArr2[0] * f4) + (fArr2[1] * f7);
+        float[] fArr3 = fArr[i10];
+        float mix = mix(f9, (fArr3[0] * f5) + (f7 * fArr3[1]), noiseSCurve);
+        float[][] fArr4 = this.g2;
+        float[] fArr5 = fArr4[i11];
+        float f10 = (f4 * fArr5[0]) + (fArr5[1] * f8);
+        float[] fArr6 = fArr4[i12];
+        return mix(mix, mix(f10, (f5 * fArr6[0]) + (f8 * fArr6[1]), noiseSCurve), noiseSCurve2) * 1.5f;
     }
 
-    private float noiseSCurve(float t) {
-        return t * t * (3.0f - 2.0f * t);
+    private void normalize2(float[] fArr) {
+        float f = fArr[0];
+        float f2 = fArr[1];
+        float sqrt = (float) Math.sqrt((f * f) + (f2 * f2));
+        fArr[0] = fArr[0] / sqrt;
+        fArr[1] = fArr[1] / sqrt;
     }
 
-    private void normalize2(float[] v) {
-        float s = (float) Math.sqrt(v[0] * v[0] + v[1] * v[1]);
-        v[0] = v[0] / s;
-        v[1] = v[1] / s;
-    }
-
-    private float mix(float a, float b, float t) {
-        return a + t * (b - a);
-    }
-
-    private int loadTexture(int resId) {
-        Bitmap bitmap = BitmapFactory.decodeResource(mResources, resId);
-        if (bitmap == null) {
-            Log.e(TAG, "Failed to decode texture: " + resId);
+    private int loadTexture(int i) {
+        Bitmap decodeResource = BitmapFactory.decodeResource(this.mResources, i);
+        if (decodeResource == null) {
+            Log.e(TAG, "Failed to decode texture: " + i);
             return 0;
         }
-        int[] tex = new int[1];
-        GLES20.glGenTextures(1, tex, 0);
-        int textureId = tex[0];
-        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, textureId);
-        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR);
-        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR);
-        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE);
-        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE);
-        GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bitmap, 0);
-        bitmap.recycle();
-        return textureId;
+        int[] iArr = new int[1];
+        GLES20.glGenTextures(1, iArr, 0);
+        int i2 = iArr[0];
+        GLES20.glBindTexture(3553, i2);
+        GLES20.glTexParameteri(3553, 10241, 9729);
+        GLES20.glTexParameteri(3553, 10240, 9729);
+        GLES20.glTexParameteri(3553, 10242, 33071);
+        GLES20.glTexParameteri(3553, 10243, 33071);
+        GLUtils.texImage2D(3553, 0, decodeResource, 0);
+        decodeResource.recycle();
+        return i2;
     }
 
-    private float rand(float min, float max) {
-        return min + mRandom.nextFloat() * (max - min);
+    private float rand(float f, float f2) {
+        return f + (this.mRandom.nextFloat() * (f2 - f));
     }
 
-    private int randInt(int min, int max) {
-        return min + mRandom.nextInt(max - min + 1);
+    private int randInt(int i, int i2) {
+        return i + this.mRandom.nextInt((i2 - i) + 1);
     }
 
-    private FloatBuffer toFloatBuffer(float[] data) {
-        ByteBuffer bb = ByteBuffer.allocateDirect(data.length * 4);
-        bb.order(ByteOrder.nativeOrder());
-        FloatBuffer fb = bb.asFloatBuffer();
-        fb.put(data);
-        fb.position(0);
-        return fb;
+    private FloatBuffer toFloatBuffer(float[] fArr) {
+        ByteBuffer allocateDirect = ByteBuffer.allocateDirect(fArr.length * 4);
+        allocateDirect.order(ByteOrder.nativeOrder());
+        FloatBuffer asFloatBuffer = allocateDirect.asFloatBuffer();
+        asFloatBuffer.put(fArr);
+        asFloatBuffer.position(0);
+        return asFloatBuffer;
     }
 
-    private int createProgram(String vertexSource, String fragmentSource) {
-        int vertexShader = loadShader(GLES20.GL_VERTEX_SHADER, vertexSource);
-        int fragmentShader = loadShader(GLES20.GL_FRAGMENT_SHADER, fragmentSource);
-        if (vertexShader == 0 || fragmentShader == 0) return 0;
-
-        int program = GLES20.glCreateProgram();
-        GLES20.glAttachShader(program, vertexShader);
-        GLES20.glAttachShader(program, fragmentShader);
-        GLES20.glLinkProgram(program);
-
-        int[] linkStatus = new int[1];
-        GLES20.glGetProgramiv(program, GLES20.GL_LINK_STATUS, linkStatus, 0);
-        if (linkStatus[0] == 0) {
-            Log.e(TAG, "Program link failed: " + GLES20.glGetProgramInfoLog(program));
-            GLES20.glDeleteProgram(program);
+    private int createProgram(String str, String str2) {
+        int loadShader = loadShader(35633, str);
+        int loadShader2 = loadShader(35632, str2);
+        if (loadShader == 0 || loadShader2 == 0) {
             return 0;
         }
-        return program;
+        int glCreateProgram = GLES20.glCreateProgram();
+        GLES20.glAttachShader(glCreateProgram, loadShader);
+        GLES20.glAttachShader(glCreateProgram, loadShader2);
+        GLES20.glLinkProgram(glCreateProgram);
+        int[] iArr = new int[1];
+        GLES20.glGetProgramiv(glCreateProgram, 35714, iArr, 0);
+        if (iArr[0] != 0) {
+            return glCreateProgram;
+        }
+        Log.e(TAG, "Program link failed: " + GLES20.glGetProgramInfoLog(glCreateProgram));
+        GLES20.glDeleteProgram(glCreateProgram);
+        return 0;
     }
 
-    private int loadShader(int type, String source) {
-        int shader = GLES20.glCreateShader(type);
-        GLES20.glShaderSource(shader, source);
-        GLES20.glCompileShader(shader);
-        int[] compiled = new int[1];
-        GLES20.glGetShaderiv(shader, GLES20.GL_COMPILE_STATUS, compiled, 0);
-        if (compiled[0] == 0) {
-            Log.e(TAG, "Shader compile failed: " + GLES20.glGetShaderInfoLog(shader));
-            GLES20.glDeleteShader(shader);
-            return 0;
+    private int loadShader(int i, String str) {
+        int glCreateShader = GLES20.glCreateShader(i);
+        GLES20.glShaderSource(glCreateShader, str);
+        GLES20.glCompileShader(glCreateShader);
+        int[] iArr = new int[1];
+        GLES20.glGetShaderiv(glCreateShader, 35713, iArr, 0);
+        if (iArr[0] != 0) {
+            return glCreateShader;
         }
-        return shader;
+        Log.e(TAG, "Shader compile failed: " + GLES20.glGetShaderInfoLog(glCreateShader));
+        GLES20.glDeleteShader(glCreateShader);
+        return 0;
     }
 }

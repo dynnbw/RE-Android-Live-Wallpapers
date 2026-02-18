@@ -19,8 +19,8 @@ public class GrassView extends GLSurfaceView implements GLSurfaceView.Renderer {
         init();
     }
 
-    public GrassView(Context context, AttributeSet attrs) {
-        super(context, attrs);
+    public GrassView(Context context, AttributeSet attributeSet) {
+        super(context, attributeSet);
         init();
     }
 
@@ -39,12 +39,12 @@ public class GrassView extends GLSurfaceView implements GLSurfaceView.Renderer {
         onPause();
     }
 
-    public void setGrassResources(GLESScene grassGL) {
-        this.mGrassGL = grassGL;
+    public void setGrassResources(GLESScene gLESScene) {
+        this.mGrassGL = gLESScene;
     }
 
     @Override // android.opengl.GLSurfaceView.Renderer
-    public void onSurfaceCreated(GL10 gl, EGLConfig config) {
+    public void onSurfaceCreated(GL10 gl10, EGLConfig eGLConfig) {
         GLESScene gLESScene = this.mGrassGL;
         if (gLESScene != null) {
             gLESScene.setResources(getResources());
@@ -54,26 +54,26 @@ public class GrassView extends GLSurfaceView implements GLSurfaceView.Renderer {
     }
 
     @Override // android.opengl.GLSurfaceView.Renderer
-    public void onSurfaceChanged(GL10 gl, int width, int height) {
+    public void onSurfaceChanged(GL10 gl10, int i, int i2) {
         GLESScene gLESScene = this.mGrassGL;
         if (gLESScene != null) {
-            gLESScene.resize(width, height);
+            gLESScene.resize(i, i2);
         }
     }
 
     @Override // android.opengl.GLSurfaceView.Renderer
-    public void onDrawFrame(GL10 gl) {
-        long now = System.currentTimeMillis();
+    public void onDrawFrame(GL10 gl10) {
+        long currentTimeMillis = System.currentTimeMillis();
         GLESScene gLESScene = this.mGrassGL;
         if (gLESScene != null) {
-            gLESScene.drawFrame(now);
+            gLESScene.drawFrame(currentTimeMillis);
         }
-        this.mLastFrameTime = now;
+        this.mLastFrameTime = currentTimeMillis;
     }
 
     @Override // android.view.View
-    public boolean onTouchEvent(MotionEvent event) {
-        return super.onTouchEvent(event);
+    public boolean onTouchEvent(MotionEvent motionEvent) {
+        return super.onTouchEvent(motionEvent);
     }
 
     @Override // android.opengl.GLSurfaceView

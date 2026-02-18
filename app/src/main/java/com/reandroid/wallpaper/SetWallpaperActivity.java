@@ -10,107 +10,68 @@ import com.reandroid.wallpaper.fireworks.FireworksWallpaper;
 import com.reandroid.wallpaper.galaxy.GalaxyWallpaper;
 import com.reandroid.wallpaper.grass.GrassWallpaper;
 import com.reandroid.wallpaper.nexus.NexusWallpaper;
+import com.reandroid.wallpaper.polarclock.PolarClockWallpaper;
 import com.reandroid.wallpaper.wildworld.WildWorldWallpaper;
 
 /* loaded from: classes.dex */
 public class SetWallpaperActivity extends Activity {
     private static final String TAG = "SetWallpaperActivity";
+    private static final boolean DEBUG = Log.isLoggable(TAG, 3);
 
-    /* JADX WARN: Can't fix incorrect switch cases order, some code will duplicate */
     @Override // android.app.Activity
-    protected void onCreate(Bundle savedInstanceState) {
-        char c;
-        Class<?> wallpaperClass;
-        super.onCreate(savedInstanceState);
-        System.out.println("===== SetWallpaperActivity.onCreate() called =====");
-        Log.d(TAG, "===== SetWallpaperActivity.onCreate() called =====");
-        String wallpaper = getIntent().getStringExtra("wallpaper");
-        if (wallpaper == null) {
-            wallpaper = "fall";
+    protected void onCreate(Bundle bundle) {
+        Class cls;
+        super.onCreate(bundle);
+        logD("onCreate开始");
+        String stringExtra = getIntent().getStringExtra("wallpaper");
+        if (stringExtra == null) {
+            stringExtra = "fall";
         }
-        System.out.println("Setting wallpaper: " + wallpaper);
-        Log.d(TAG, "Setting wallpaper: " + wallpaper);
-        String lowerCase = wallpaper.toLowerCase();
-        switch (lowerCase.hashCode()) {
-            case -1984841208:
-                if (lowerCase.equals("wildworld")) {
-                    c = 3;
-                    break;
-                }
-                c = 65535;
+        logD("设置壁纸类型: " + stringExtra);
+        String lowerCase = stringExtra.toLowerCase();
+        lowerCase.hashCode();
+        switch (lowerCase) {
+            case "wildworld":
+                cls = WildWorldWallpaper.class;
                 break;
-            case -1253268720:
-                if (lowerCase.equals("galaxy")) {
-                    c = 1;
-                    break;
-                }
-                c = 65535;
+            case "galaxy":
+                cls = GalaxyWallpaper.class;
                 break;
-            case -264202484:
-                if (lowerCase.equals("fireworks")) {
-                    c = 4;
-                    break;
-                }
-                c = 65535;
+            case "fireworks":
+                cls = FireworksWallpaper.class;
                 break;
-            case 98615734:
-                if (lowerCase.equals("grass")) {
-                    c = 0;
-                    break;
-                }
-                c = 65535;
+            case "clock":
+                cls = PolarClockWallpaper.class;
                 break;
-            case 104715263:
-                if (lowerCase.equals("nexus")) {
-                    c = 2;
-                    break;
-                }
-                c = 65535;
+            case "grass":
+                cls = GrassWallpaper.class;
+                break;
+            case "nexus":
+                cls = NexusWallpaper.class;
                 break;
             default:
-                c = 65535;
-                break;
-        }
-        switch (c) {
-            case 0:
-                wallpaperClass = GrassWallpaper.class;
-                break;
-            case 1:
-                wallpaperClass = GalaxyWallpaper.class;
-                break;
-            case 2:
-                wallpaperClass = NexusWallpaper.class;
-                break;
-            case 3:
-                wallpaperClass = WildWorldWallpaper.class;
-                break;
-            case 4:
-                wallpaperClass = FireworksWallpaper.class;
-                break;
-            default:
-                wallpaperClass = FallWallpaper.class;
+                cls = FallWallpaper.class;
                 break;
         }
         try {
-            System.out.println("Attempting to set wallpaper component: " + wallpaperClass.getName());
-            Log.d(TAG, "Attempting to set wallpaper component: " + wallpaperClass.getName());
-            ComponentName component = new ComponentName(this, wallpaperClass);
-            System.out.println("Component created: " + component);
-            Log.d(TAG, "Component created: " + component);
+            logD("准备设置壁纸: " + cls.getName());
+            ComponentName componentName = new ComponentName(this, (Class<?>) cls);
+            logD("组件: " + componentName);
             Intent intent = new Intent("android.service.wallpaper.CHANGE_LIVE_WALLPAPER");
-            intent.putExtra("android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT", component);
-            System.out.println("Sending CHANGE_LIVE_WALLPAPER intent");
-            Log.d(TAG, "Sending CHANGE_LIVE_WALLPAPER intent");
+            intent.putExtra("android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT", componentName);
+            logD("发送CHANGE_LIVE_WALLPAPER");
             startActivity(intent);
-            System.out.println("Wallpaper setting completed successfully");
-            Log.d(TAG, "Wallpaper setting completed successfully");
+            logD("壁纸设置完成");
         } catch (Exception e) {
-            System.out.println("ERROR setting wallpaper: " + e.getMessage());
             Log.e(TAG, "ERROR setting wallpaper: " + e.getMessage(), e);
-            e.printStackTrace();
         }
-        System.out.println("SetWallpaperActivity.onCreate() finished, calling finish()");
-        Log.d(TAG, "SetWallpaperActivity.onCreate() finished, calling finish()");
+        logD("onCreate结束");
         finish();
+    }
+
+    private static void logD(String str) {
+        if (DEBUG) {
+            Log.d(TAG, str);
+        }
     }
 }

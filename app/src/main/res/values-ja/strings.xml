@@ -1,4 +1,3 @@
-    <string name="about_bilibili">Bilibiliホーム</string>
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- 
 /*
@@ -20,6 +19,7 @@
 
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="about_bilibili">Bilibiliホーム</string>
     <string name="wallpapers" msgid="7890805662847963863">"Androidライブ壁紙"</string>
     <string name="wallpaper_walkaround" msgid="5548084303782181478">"シースルー"</string>
     <string name="wallpaper_walkaround_author" msgid="7292960549371044078">"Google"</string>

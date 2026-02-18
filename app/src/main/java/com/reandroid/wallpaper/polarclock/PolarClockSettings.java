@@ -1,27 +1,28 @@
 package com.reandroid.wallpaper.polarclock;
 
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import androidx.appcompat.app.AppCompatActivity;
+import com.reandroid.wallpaper.R;
+import com.reandroid.wallpaper.settings.PolarClockSettingsFragment;
 
 /* loaded from: classes.dex */
-public class PolarClockSettings extends AppCompatActivity implements SharedPreferences.OnSharedPreferenceChangeListener {
+public class PolarClockSettings extends AppCompatActivity {
     @Override // androidx.fragment.app.FragmentActivity, androidx.activity.ComponentActivity, androidx.core.app.ComponentActivity, android.app.Activity
-    protected void onCreate(Bundle icicle) {
-        super.onCreate(icicle);
+    protected void onCreate(Bundle bundle) {
+        super.onCreate(bundle);
+        setContentView(R.layout.activity_settings);
+        if (bundle == null) {
+            getSupportFragmentManager().beginTransaction().replace(R.id.settings_container, new PolarClockSettingsFragment()).commit();
+        }
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+            getSupportActionBar().setTitle(R.string.clock_settings);
+        }
     }
 
-    @Override // androidx.fragment.app.FragmentActivity, android.app.Activity
-    protected void onResume() {
-        super.onResume();
-    }
-
-    @Override // androidx.appcompat.app.AppCompatActivity, androidx.fragment.app.FragmentActivity, android.app.Activity
-    protected void onDestroy() {
-        super.onDestroy();
-    }
-
-    @Override // android.content.SharedPreferences.OnSharedPreferenceChangeListener
-    public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
+    @Override // androidx.appcompat.app.AppCompatActivity
+    public boolean onSupportNavigateUp() {
+        onBackPressed();
+        return true;
     }
 }
