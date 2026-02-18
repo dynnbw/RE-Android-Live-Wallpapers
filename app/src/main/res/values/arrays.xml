@@ -237,12 +237,7 @@
     <!-- Luminous Dots Color Options -->
     
     
-    <!-- Luminous Dots Pattern Options -->
-        <item>Dot</item>
-        <item>Glow Dot</item>
-        <item>Round</item>
-        <item>Glow Round</item>
-    </string-array>
+    <!-- LuminousDots相关内容已移除，保留Flsorescence相关配置 -->
     <string-array name="flsorescence_shape_values" translatable="false">
         <item>0</item>
         <item>1</item>
