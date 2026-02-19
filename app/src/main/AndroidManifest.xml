@@ -1,3 +1,8 @@
+        <activity
+            android:label="@string/wallpaper_flsorescence"
+            android:name="com.reandroid.wallpaper.settings.FlsorescenceSettingsActivity"
+            android:theme="@style/Theme.WallpaperSettings"
+            android:exported="true" />
 <?xml version="1.0" encoding="utf-8"?>
 <!--
 /*
