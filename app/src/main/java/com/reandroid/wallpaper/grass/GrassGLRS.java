@@ -183,8 +183,8 @@ public class GrassGLRS extends GLESScene {
     private int mFireflyCount = DEFAULT_FIREFLY_COUNT; //萤火虫数量
     private float mDandelionSpeedScale = 1.0f; //蒲公英速度缩放
     private long mLastAnimTimeMs = 0L; // 上次动画更新时间
-    private boolean mDandelionEnabled = true; //是否启用蒲公英
-    private boolean mFireflyEnabled = true; //是否启用萤火虫
+    private boolean mDandelionEnabled = false; //是否启用蒲公英（默认关闭）
+    private boolean mFireflyEnabled = false; //是否启用萤火虫（默认关闭）
 
     private static class Blade {
         float angle;
@@ -1069,16 +1069,15 @@ public class GrassGLRS extends GLESScene {
 
     private void drawNight() {
         if (mNightInvert) {
-            drawBackgroundQuad(mTexNight, 0.0f, -32.0f, 0.0f, 0.0f,
-                0.0f, mHeight, 0.0f, 1.0f,
-                mWidth, mHeight, 2.0f, 1.0f,
-                mWidth, -32.0f, 2.0f, 0.0f);
+            drawBackgroundQuad(mTexNight, 0.0f, -32.0f, 0.0f, 1.0f,
+                    0.0f, mHeight, 0.0f, 0.0f,
+                    mWidth, mHeight, 2.0f, 0.0f,
+                    mWidth, -32.0f, 2.0f, 1.0f);
         } else {
-            // 修正：v坐标顺序与drawRect一致，确保夜空方向与其他天空一致
             drawBackgroundQuad(mTexNight, 0.0f, -32.0f, 0.0f, 0.0f,
-                0.0f, mHeight, 0.0f, 1.0f,
-                mWidth, mHeight, 2.0f, 1.0f,
-                mWidth, -32.0f, 2.0f, 0.0f);
+                    0.0f, mHeight, 0.0f, 1.0f,
+                    mWidth, mHeight, 2.0f, 1.0f,
+                    mWidth, -32.0f, 2.0f, 0.0f);
         }
     }
 
