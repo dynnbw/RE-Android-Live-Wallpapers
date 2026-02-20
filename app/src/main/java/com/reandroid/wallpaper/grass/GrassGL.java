@@ -38,6 +38,12 @@ public class GrassGL extends GLESScene {
     private boolean mLegacyParticles = false;
     private static final int LEGACY_MAX_NORMAL = 10;
     private static final int LEGACY_MAX_EXTRAS = 50;
+
+    // 修复构造函数声明
+    public GrassGL(int width, int height) {
+        super(width, height);
+        // ...existing code...
+    }
     private static final float LEGACY_SPEED = 0.1f / 100f; // 原版粒子速度（像素/毫秒）
     private static final float LEGACY_SPEED_VARIANCE = 0.3f / 1000f; // 速度随机波动范围（±30%）
     private static final int LEGACY_MAX_DELAY = 5000; // 0-5秒生成延迟
