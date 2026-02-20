@@ -38,22 +38,16 @@ public class GrassGL extends GLESScene {
     private boolean mLegacyParticles = false;
     private static final int LEGACY_MAX_NORMAL = 10;
     private static final int LEGACY_MAX_EXTRAS = 50;
-
-    // 修复构造函数声明
-    public GrassGL(int width, int height) {
-        super(width, height);
-        // ...existing code...
-    }
-    private static final float LEGACY_SPEED = 0.1f / 100f; // 原版粒子速度（像素/毫秒）
-    private static final float LEGACY_SPEED_VARIANCE = 0.3f / 1000f; // 速度随机波动范围（±30%）
-    private static final int LEGACY_MAX_DELAY = 5000; // 0-5秒生成延迟
-    private static final int LEGACY_MAX_STAY = 5000; // 0-5秒停留时间
-    private static final int LEGACY_MAX_FLARE = 1000; // 1秒
-    private static final int LEGACY_MAX_INTERVAL = 5000; // 5秒
-    private static final float LEGACY_INTERVAL_VARIANCE = 0.3f; // 间隔随机波动范围（±30%）
-    private static final int LEGACY_MAX_BLOW_INTERVAL = 180000; // 3分钟
-    private static final int LEGACY_TYPE_DANDELION = 0; // 蒲公英
-    private static final int LEGACY_TYPE_FIREFLY = 1; // 萤火虫
+    private static final float LEGACY_SPEED = 0.1f;
+    private static final float LEGACY_SPEED_VARIANCE = 0.3f;
+    private static final int LEGACY_MAX_DELAY = 5000;
+    private static final int LEGACY_MAX_STAY = 5000;
+    private static final int LEGACY_MAX_FLARE = 1000;
+    private static final int LEGACY_MAX_INTERVAL = 5000;
+    private static final float LEGACY_INTERVAL_VARIANCE = 0.3f;
+    private static final int LEGACY_MAX_BLOW_INTERVAL = 180000;
+    private static final int LEGACY_TYPE_DANDELION = 0;
+    private static final int LEGACY_TYPE_FIREFLY = 1;
     private int legacyType = LEGACY_TYPE_DANDELION;
     private int legacyDirection = 0;
     private int legacyBlowTime = 0;
@@ -74,12 +68,12 @@ public class GrassGL extends GLESScene {
         long flareEndTime;
         float originX, originY;
         float dx, dy;
-
+    }
     private static final String TAG = "GrassGL";
 
     private static final float TINT_STRENGTH = 0.6f; // 草地颜色调节强度
 
-    private static final int DEFAULT_BLADE_COUNT = 200; // 默认草叶数量
+    private static final int DEFAULT_BLADE_COUNT = 200; //默认草叶数量
     private static final float TESSELATION = 0.5f; // 草叶细分程度
     private static final float HALF_TESSELATION = 0.25f; // 草叶细分程度一半
     private static final float MAX_BEND = 0.09f; // 草叶最大弯曲程度
@@ -88,7 +82,7 @@ public class GrassGL extends GLESScene {
 
     private static final int B = 0x100;
     private static final int BM = 0xff;
-    private static final int N = 0x1000;
+    private static final int N = 0x1000; 
 
     private final int[] p = new int[B + B + 2];
     private final float[][] g2 = new float[B + B + 2][2];
@@ -167,8 +161,6 @@ public class GrassGL extends GLESScene {
     private int mTexAA;
     private int mTexDandelion;
     private int mTexFirefly;
-    private int mTexFirefly1;
-    private int mTexFirefly2;
     private int mTexMoonBase;
     private int mTexMoonMask;
 
@@ -193,7 +185,7 @@ public class GrassGL extends GLESScene {
     private boolean mNightInvert = false; // 夜晚天空是否反转
     private boolean mNightDesaturateGrass = false; // 夜晚草地去色
     private boolean mUseAccurateSun = false; // 是否使用精确日出日落时间
-    private boolean mSunEnabled = false; // 是否显示太阳
+    private boolean mSunEnabled = false;  // 是否显示太阳
     private boolean mMoonEnabled = false; // 是否显示月亮
     private float mGrassHeightScale = 1.0f; // 草地高度缩放
     private float mGrassWidthScale = 1.0f; // 草地宽度缩放
@@ -206,7 +198,7 @@ public class GrassGL extends GLESScene {
     private float mGrassTintV = 1.0f; // 草地颜色调节 HSB 分量
     private int mSettingsHash = 0; // 用于检测设置更改
 
-    private final float[] mAccurateWeights = new float[] { 1.0f, 0.0f, 0.0f, 0.0f }; // 夜晚、日出、日落、白天权重
+    private final float[] mAccurateWeights = new float[] {1.0f, 0.0f, 0.0f, 0.0f}; // 夜晚、日出、日落、白天权重
     private long mLastWeightUpdateMs = 0L; // 上次权重更新时间
     private double mLastSunAltitude = 0.0; // 上次太阳高度角
     private double mLastSunriseHour = -1.0; // 精确日出日落时间
@@ -215,19 +207,19 @@ public class GrassGL extends GLESScene {
     private double mLastSunsetOfficialHour = -1.0; // 官方日出日落时间
     private long mLastLocationUpdateMs = 0L; // 上次位置更新时间
 
-    private static final int DEFAULT_DANDELION_COUNT = 10; // 蒲公英数量
-    private static final int DEFAULT_FIREFLY_COUNT = 16; // 萤火虫数量
-    private static final float DANDELION_SIZE_SCALE = 2.2f; // 蒲公英大小
-    private static final float FIREFLY_SIZE_SCALE = 6.0f; // 萤火虫大小
-    private static final float DANDELION_SPEED_SCALE = 1.6f; // 蒲公英速度
-    private Dandelion[] mDandelions; // 蒲公英
-    private Firefly[] mFireflies; // 萤火虫
-    private int mDandelionCount = DEFAULT_DANDELION_COUNT; // 蒲公英数量
-    private int mFireflyCount = DEFAULT_FIREFLY_COUNT; // 萤火虫数量
-    private float mDandelionSpeedScale = 1.0f; // 蒲公英速度缩放
+    private static final int DEFAULT_DANDELION_COUNT = 10; //蒲公英数量
+    private static final int DEFAULT_FIREFLY_COUNT = 16; //萤火虫数量
+    private static final float DANDELION_SIZE_SCALE = 2.2f; //蒲公英大小
+    private static final float FIREFLY_SIZE_SCALE = 6.0f; //萤火虫大小
+    private static final float DANDELION_SPEED_SCALE = 1.6f; //蒲公英速度
+    private Dandelion[] mDandelions; //蒲公英
+    private Firefly[] mFireflies; //萤火虫
+    private int mDandelionCount = DEFAULT_DANDELION_COUNT; //蒲公英数量
+    private int mFireflyCount = DEFAULT_FIREFLY_COUNT; //萤火虫数量
+    private float mDandelionSpeedScale = 1.0f; //蒲公英速度缩放
     private long mLastAnimTimeMs = 0L; // 上次动画更新时间
-    private boolean mDandelionEnabled = false; // 是否启用蒲公英（默认关闭）
-    private boolean mFireflyEnabled = false; // 是否启用萤火虫（默认关闭）
+    private boolean mDandelionEnabled = false; //是否启用蒲公英（默认关闭）
+    private boolean mFireflyEnabled = false; //是否启用萤火虫（默认关闭）
 
     private static class Blade {
         float angle;
@@ -277,8 +269,7 @@ public class GrassGL extends GLESScene {
 
     @Override
     protected void onCreate() {
-        if (mInitialized)
-            return;
+        if (mInitialized) return;
         mInitialized = true;
 
         initNoise();
@@ -300,9 +291,9 @@ public class GrassGL extends GLESScene {
     public void release() {
         // 释放纹理资源
         int[] tex = new int[] {
-                mTexNight, mTexSunrise, mTexSunset, mTexSky,
-                mTexSun, mTexAA, mTexDandelion, mTexFirefly,
-                mTexMoonBase, mTexMoonMask
+            mTexNight, mTexSunrise, mTexSunset, mTexSky,
+            mTexSun, mTexAA, mTexDandelion, mTexFirefly,
+            mTexMoonBase, mTexMoonMask
         };
         GLES20.glDeleteTextures(tex.length, tex, 0);
         mTexNight = 0;
@@ -353,8 +344,7 @@ public class GrassGL extends GLESScene {
     }
 
     private void initGL() {
-        if (mGLInitialized)
-            return;
+        if (mGLInitialized) return;
         mGLInitialized = true;
 
         GLES20.glDisable(GLES20.GL_DEPTH_TEST);
@@ -444,8 +434,7 @@ public class GrassGL extends GLESScene {
     private int createProgram(String vertexSource, String fragmentSource) {
         int vs = loadShader(GLES20.GL_VERTEX_SHADER, vertexSource);
         int fs = loadShader(GLES20.GL_FRAGMENT_SHADER, fragmentSource);
-        if (vs == 0 || fs == 0)
-            return 0;
+        if (vs == 0 || fs == 0) return 0;
 
         int program = GLES20.glCreateProgram();
         GLES20.glAttachShader(program, vs);
@@ -485,8 +474,6 @@ public class GrassGL extends GLESScene {
         mTexAA = createAlphaTexture();
         mTexDandelion = loadTexture(R.drawable.dandelion, false, false);
         mTexFirefly = loadTexture(R.drawable.firefly, false, false);
-        mTexFirefly1 = loadTexture(R.drawable.firefly1, false, false);
-        mTexFirefly2 = loadTexture(R.drawable.firefly2, false, false);
     }
 
     private void loadMoonTextures() {
@@ -540,13 +527,10 @@ public class GrassGL extends GLESScene {
         int[] tex = new int[1];
         GLES20.glGenTextures(1, tex, 0);
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, tex[0]);
-        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER,
-            mipmap ? GLES20.GL_LINEAR_MIPMAP_LINEAR : GLES20.GL_LINEAR);
-        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR);
-        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S,
-            repeat ? GLES20.GL_REPEAT : GLES20.GL_CLAMP_TO_EDGE);
-        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T,
-            repeat ? GLES20.GL_REPEAT : GLES20.GL_CLAMP_TO_EDGE);
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, mipmap ? GLES20.GL_NEAREST_MIPMAP_NEAREST : GLES20.GL_NEAREST);
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_NEAREST);
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, repeat ? GLES20.GL_REPEAT : GLES20.GL_CLAMP_TO_EDGE);
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, repeat ? GLES20.GL_REPEAT : GLES20.GL_CLAMP_TO_EDGE);
         GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bitmap, 0);
         if (mipmap) {
             GLES20.glGenerateMipmap(GLES20.GL_TEXTURE_2D);
@@ -564,24 +548,21 @@ public class GrassGL extends GLESScene {
         GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_REPEAT);
         GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_REPEAT);
 
-        byte[] mip0 = new byte[] { 0, (byte) 255, (byte) 255, 0 };
-        byte[] mip1 = new byte[] { 64, 64 };
-        byte[] mip2 = new byte[] { 0 };
+        byte[] mip0 = new byte[] {0, (byte)255, (byte)255, 0};
+        byte[] mip1 = new byte[] {64, 64};
+        byte[] mip2 = new byte[] {0};
 
         ByteBuffer b0 = ByteBuffer.allocateDirect(mip0.length).order(ByteOrder.nativeOrder());
         b0.put(mip0).position(0);
-        GLES20.glTexImage2D(GLES20.GL_TEXTURE_2D, 0, GLES20.GL_ALPHA, 4, 1, 0, GLES20.GL_ALPHA, GLES20.GL_UNSIGNED_BYTE,
-                b0);
+        GLES20.glTexImage2D(GLES20.GL_TEXTURE_2D, 0, GLES20.GL_ALPHA, 4, 1, 0, GLES20.GL_ALPHA, GLES20.GL_UNSIGNED_BYTE, b0);
 
         ByteBuffer b1 = ByteBuffer.allocateDirect(mip1.length).order(ByteOrder.nativeOrder());
         b1.put(mip1).position(0);
-        GLES20.glTexImage2D(GLES20.GL_TEXTURE_2D, 1, GLES20.GL_ALPHA, 2, 1, 0, GLES20.GL_ALPHA, GLES20.GL_UNSIGNED_BYTE,
-                b1);
+        GLES20.glTexImage2D(GLES20.GL_TEXTURE_2D, 1, GLES20.GL_ALPHA, 2, 1, 0, GLES20.GL_ALPHA, GLES20.GL_UNSIGNED_BYTE, b1);
 
         ByteBuffer b2 = ByteBuffer.allocateDirect(mip2.length).order(ByteOrder.nativeOrder());
         b2.put(mip2).position(0);
-        GLES20.glTexImage2D(GLES20.GL_TEXTURE_2D, 2, GLES20.GL_ALPHA, 1, 1, 0, GLES20.GL_ALPHA, GLES20.GL_UNSIGNED_BYTE,
-                b2);
+        GLES20.glTexImage2D(GLES20.GL_TEXTURE_2D, 2, GLES20.GL_ALPHA, 1, 1, 0, GLES20.GL_ALPHA, GLES20.GL_UNSIGNED_BYTE, b2);
 
         return tex[0];
     }
@@ -681,16 +662,15 @@ public class GrassGL extends GLESScene {
 
     private void updateSettingsFromPrefs() {
         // 读取原版粒子开关
-        boolean legacy = com.reandroid.wallpaper.settings.WallpaperSettings.getBoolean("pref_grass_legacy_particles",
-                false);
+        boolean legacy = com.reandroid.wallpaper.settings.WallpaperSettings.getBoolean("pref_grass_legacy_particles", false);
         if (legacy != mLegacyParticles) {
             mLegacyParticles = legacy;
             if (mLegacyParticles) {
                 initLegacyParticles();
             }
         }
-        com.reandroid.wallpaper.settings.WallpaperSettings.GrassTint tint = com.reandroid.wallpaper.settings.WallpaperSettings
-                .getGrassTint();
+        com.reandroid.wallpaper.settings.WallpaperSettings.GrassTint tint =
+            com.reandroid.wallpaper.settings.WallpaperSettings.getGrassTint();
 
         int newBladeCount = com.reandroid.wallpaper.settings.WallpaperSettings
                 .getGrassBladeCount(DEFAULT_BLADE_COUNT);
@@ -699,27 +679,27 @@ public class GrassGL extends GLESScene {
         boolean newNightInvert = com.reandroid.wallpaper.settings.WallpaperSettings
                 .isNightInvert(false);
         boolean newNightDesaturate = com.reandroid.wallpaper.settings.WallpaperSettings
-                .isGrassNightDesaturateEnabled(false);
+            .isGrassNightDesaturateEnabled(false);
         boolean newAccurateSun = com.reandroid.wallpaper.settings.WallpaperSettings
-                .isAccurateSunEnabled(false);
+            .isAccurateSunEnabled(false);
         boolean newSunEnabled = com.reandroid.wallpaper.settings.WallpaperSettings
-                .isSunEnabled(true);
+            .isSunEnabled(true);
         boolean newMoonEnabled = com.reandroid.wallpaper.settings.WallpaperSettings
-                .isMoonEnabled(true);
+            .isMoonEnabled(true);
         float newHeightScale = com.reandroid.wallpaper.settings.WallpaperSettings
                 .getGrassHeightScale(1.0f);
         float newWidthScale = com.reandroid.wallpaper.settings.WallpaperSettings
-                .getGrassWidthScale(1.0f);
+            .getGrassWidthScale(1.0f);
         boolean newDandelionEnabled = com.reandroid.wallpaper.settings.WallpaperSettings
-                .isDandelionEnabled(false);
+            .isDandelionEnabled(false);
         boolean newFireflyEnabled = com.reandroid.wallpaper.settings.WallpaperSettings
-                .isFireflyEnabled(false);
+            .isFireflyEnabled(false);
         int newDandelionCount = com.reandroid.wallpaper.settings.WallpaperSettings
-                .getDandelionCount(DEFAULT_DANDELION_COUNT);
+            .getDandelionCount(DEFAULT_DANDELION_COUNT);
         int newFireflyCount = com.reandroid.wallpaper.settings.WallpaperSettings
-                .getFireflyCount(DEFAULT_FIREFLY_COUNT);
+            .getFireflyCount(DEFAULT_FIREFLY_COUNT);
         float newDandelionSpeedScale = com.reandroid.wallpaper.settings.WallpaperSettings
-                .getDandelionSpeedScale(2.0f);
+            .getDandelionSpeedScale(2.0f);
 
         int hash = 17;
         hash = 31 * hash + newBladeCount;
@@ -780,75 +760,73 @@ public class GrassGL extends GLESScene {
                 initFireflies();
             }
         }
-    }
+        // 复原MTK原版粒子初始化
+        private void initLegacyParticles() {
+            legacyNow = SystemClock.uptimeMillis();
+            legacyType = LEGACY_TYPE_DANDELION;
+            legacyDirection = 0;
+            legacyBlowTime = (int) (legacyNow + Math.random() * LEGACY_MAX_BLOW_INTERVAL);
+            for (int i = 0; i < LEGACY_MAX_NORMAL; i++) {
+                legacyNormal[i] = createLegacyParticle(LEGACY_TYPE_DANDELION);
+            }
+            for (int i = 0; i < LEGACY_MAX_EXTRAS; i++) {
+                legacyExtras[i] = createLegacyParticle(LEGACY_TYPE_DANDELION);
+                legacyExtras[i].active = false;
+            }
+        }
 
-    // 复原MTK原版粒子初始化
-    private void initLegacyParticles() {
-        legacyNow = SystemClock.uptimeMillis();
-        legacyType = LEGACY_TYPE_DANDELION;
-        legacyDirection = 0;
-        legacyBlowTime = (int) (legacyNow + Math.random() * LEGACY_MAX_BLOW_INTERVAL);
-        for (int i = 0; i < LEGACY_MAX_NORMAL; i++) {
-            legacyNormal[i] = createLegacyParticle(LEGACY_TYPE_DANDELION);
-        }
-        for (int i = 0; i < LEGACY_MAX_EXTRAS; i++) {
-            legacyExtras[i] = createLegacyParticle(LEGACY_TYPE_DANDELION);
-            legacyExtras[i].active = false;
-        }
-    }
-
-    private LegacyParticle createLegacyParticle(int type) {
-        LegacyParticle p = new LegacyParticle();
-        p.type = type;
-        p.startTime = legacyNow + (long) (Math.random() * LEGACY_MAX_DELAY);
-        p.silentEndTime = legacyNow
-                + (long) ((1.0 + (Math.random() * 2 - 1) * LEGACY_INTERVAL_VARIANCE) * LEGACY_MAX_INTERVAL);
-        p.flareEndTime = legacyNow;
-        p.stayEndTime = legacyNow;
-        p.texture = (type == LEGACY_TYPE_DANDELION) ? 0 : 1;
-        p.bladeNum = -1;
-        p.sizeNum = -1;
-        p.active = true;
-        if (type == LEGACY_TYPE_DANDELION) {
-            flyLegacyDandelion(p, true);
-            p.angle = (float) (Math.random() * 60.0 - 30.0);
-        } else {
-            flyLegacyFirefly(p, true);
-        }
-        return p;
-    }
-
-    private void flyLegacyFirefly(LegacyParticle p, boolean isInit) {
-        if (Math.random() > 0.5) {
-            p.dx = (float) (-(1.0 - LEGACY_SPEED_VARIANCE + Math.random() * 2 * LEGACY_SPEED_VARIANCE));
-        } else {
-            p.dx = (float) ((1.0 - LEGACY_SPEED_VARIANCE + Math.random() * 2 * LEGACY_SPEED_VARIANCE));
-        }
-        p.dy = (float) (-(1.0 - LEGACY_SPEED_VARIANCE + Math.random() * 2 * LEGACY_SPEED_VARIANCE));
-        if (isInit) {
-            p.originX = (float) (Math.random() * mWidth * 2);
-            p.originY = mHeight;
-        }
-    }
-
-    private void flyLegacyDandelion(LegacyParticle p, boolean isInit) {
-        if (Math.random() > 0.5) {
-            p.dy = (float) (-(1.0 - LEGACY_SPEED_VARIANCE + Math.random() * 2 * LEGACY_SPEED_VARIANCE));
-        } else {
-            p.dy = (float) ((1.0 - LEGACY_SPEED_VARIANCE + Math.random() * 2 * LEGACY_SPEED_VARIANCE));
-        }
-        if (legacyDirection == 0) {
-            p.dx = (float) (1.0 - LEGACY_SPEED_VARIANCE + Math.random() * 2 * LEGACY_SPEED_VARIANCE);
-        } else {
-            p.dx = (float) (-(1.0 - LEGACY_SPEED_VARIANCE + Math.random() * 2 * LEGACY_SPEED_VARIANCE));
-        }
-        if (isInit) {
-            if (legacyDirection == 0) {
-                p.originX = -80.0f; // 屏幕外左侧
-                p.originY = (float) (Math.random() * mHeight);
+        private LegacyParticle createLegacyParticle(int type) {
+            LegacyParticle p = new LegacyParticle();
+            p.type = type;
+            p.startTime = legacyNow + (long) (Math.random() * LEGACY_MAX_DELAY);
+            p.silentEndTime = legacyNow + (long) ((1.0 + (Math.random() * 2 - 1) * LEGACY_INTERVAL_VARIANCE) * LEGACY_MAX_INTERVAL);
+            p.flareEndTime = legacyNow;
+            p.stayEndTime = legacyNow;
+            p.texture = (type == LEGACY_TYPE_DANDELION) ? 0 : 1;
+            p.bladeNum = -1;
+            p.sizeNum = -1;
+            p.active = (type == LEGACY_TYPE_DANDELION);
+            if (type == LEGACY_TYPE_DANDELION) {
+                flyLegacyDandelion(p, true);
+                p.angle = (float) (Math.random() * 60.0 - 30.0);
             } else {
-                p.originX = mWidth * 2 + 80.0f; // 屏幕外右侧
-                p.originY = (float) (Math.random() * mHeight);
+                flyLegacyFirefly(p, true);
+            }
+            return p;
+        }
+
+        private void flyLegacyFirefly(LegacyParticle p, boolean isInit) {
+            if (Math.random() > 0.5) {
+                p.dx = (float) (-(1.0 - LEGACY_SPEED_VARIANCE + Math.random() * 2 * LEGACY_SPEED_VARIANCE));
+            } else {
+                p.dx = (float) ((1.0 - LEGACY_SPEED_VARIANCE + Math.random() * 2 * LEGACY_SPEED_VARIANCE));
+            }
+            p.dy = (float) (-(1.0 - LEGACY_SPEED_VARIANCE + Math.random() * 2 * LEGACY_SPEED_VARIANCE));
+            if (isInit) {
+                p.originX = (float) (Math.random() * mWidth * 2);
+                p.originY = mHeight;
+            }
+        }
+
+        private void flyLegacyDandelion(LegacyParticle p, boolean isInit) {
+            if (Math.random() > 0.5) {
+                p.dy = (float) (-(1.0 - LEGACY_SPEED_VARIANCE + Math.random() * 2 * LEGACY_SPEED_VARIANCE));
+            } else {
+                p.dy = (float) ((1.0 - LEGACY_SPEED_VARIANCE + Math.random() * 2 * LEGACY_SPEED_VARIANCE));
+            }
+            if (legacyDirection == 0) {
+                p.dx = (float) (1.0 - LEGACY_SPEED_VARIANCE + Math.random() * 2 * LEGACY_SPEED_VARIANCE);
+            } else {
+                p.dx = (float) (-(1.0 - LEGACY_SPEED_VARIANCE + Math.random() * 2 * LEGACY_SPEED_VARIANCE));
+            }
+            if (isInit) {
+                if (legacyDirection == 0) {
+                    p.originX = 0.0f;
+                    p.originY = (float) (Math.random() * mHeight);
+                } else {
+                    p.originX = mWidth * 2;
+                    p.originY = (float) (Math.random() * mHeight);
+                }
             }
         }
     }
@@ -1000,8 +978,7 @@ public class GrassGL extends GLESScene {
             return;
         }
         if (!mGLInitialized) {
-            if (mResources == null)
-                return;
+            if (mResources == null) return;
             initGL();
         }
 
@@ -1069,6 +1046,63 @@ public class GrassGL extends GLESScene {
             drawLegacyParticles(animNowMs, isNight);
             return;
         }
+            // 复原MTK原版粒子渲染与运动
+            private void drawLegacyParticles(long animNowMs, boolean isNight) {
+                legacyNow = animNowMs;
+                // 风向切换
+                if (legacyBlowTime < legacyNow) {
+                    legacyDirection = (legacyDirection == 0) ? 1 : 0;
+                    legacyBlowTime = (int) (legacyNow + Math.random() * LEGACY_MAX_BLOW_INTERVAL);
+                }
+                // 蒲公英/萤火虫切换
+                legacyType = isNight ? LEGACY_TYPE_FIREFLY : LEGACY_TYPE_DANDELION;
+                // 更新粒子
+                for (int i = 0; i < LEGACY_MAX_NORMAL; i++) {
+                    LegacyParticle p = legacyNormal[i];
+                    if (p == null) continue;
+                    if (p.type != legacyType) {
+                        p.type = legacyType;
+                        p.active = true;
+                        p.startTime = legacyNow;
+                        if (legacyType == LEGACY_TYPE_DANDELION) {
+                            flyLegacyDandelion(p, true);
+                            p.angle = (float) (Math.random() * 60.0 - 30.0);
+                        } else {
+                            flyLegacyFirefly(p, true);
+                        }
+                    }
+                    if (!p.active) continue;
+                    long delta = legacyNow - p.startTime;
+                    if (legacyType == LEGACY_TYPE_DANDELION) {
+                        if (p.originX < 0 || p.originX > mWidth * 2 || p.originY < 0 || p.originY > mHeight) {
+                            legacyNormal[i] = createLegacyParticle(LEGACY_TYPE_DANDELION);
+                            continue;
+                        }
+                        if (delta > LEGACY_MAX_STAY) {
+                            flyLegacyDandelion(p, false);
+                            p.startTime = legacyNow;
+                        }
+                        p.originX += p.dx * LEGACY_SPEED * delta;
+                        p.originY += p.dy * LEGACY_SPEED * delta;
+                        drawSprite(mTexDandelion, p.originX, p.originY, 64.0f, 0.9f, true, p.angle);
+                    } else {
+                        if (p.originX < 0 || p.originX > mWidth * 2 || p.originY < 0) {
+                            legacyNormal[i] = createLegacyParticle(LEGACY_TYPE_FIREFLY);
+                            continue;
+                        }
+                        if (delta > LEGACY_MAX_STAY) {
+                            flyLegacyFirefly(p, false);
+                            p.startTime = legacyNow;
+                        }
+                        p.originX += p.dx * LEGACY_SPEED * delta;
+                        p.originY += p.dy * LEGACY_SPEED * delta;
+                        float flicker = 0.5f + 0.5f * (float) Math.sin((animNowMs + i * 1234) * 0.002);
+                        float alpha = 0.2f + 0.8f * flicker;
+                        float size = 48.0f * (0.8f + 0.4f * flicker);
+                        drawSprite((flicker > 0.7f) ? mTexFirefly : mTexFirefly, p.originX, p.originY, size, alpha, false, 0.0f);
+                    }
+                }
+            }
         if (mSpriteBuffer == null) {
             mSpriteBuffer = ByteBuffer.allocateDirect(4 * 4 * 4)
                     .order(ByteOrder.nativeOrder()).asFloatBuffer();
@@ -1097,14 +1131,10 @@ public class GrassGL extends GLESScene {
             for (Firefly f : mFireflies) {
                 f.x += f.vx * dt;
                 f.y += f.vy * dt;
-                if (f.x < 0)
-                    f.x = mWidth;
-                if (f.x > mWidth)
-                    f.x = 0;
-                if (f.y < 0)
-                    f.y = mHeight;
-                if (f.y > mHeight)
-                    f.y = 0;
+                if (f.x < 0) f.x = mWidth;
+                if (f.x > mWidth) f.x = 0;
+                if (f.y < 0) f.y = mHeight;
+                if (f.y > mHeight) f.y = 0;
 
                 float flicker = 0.5f + 0.5f * (float) Math.sin(f.phase + time * f.flickerSpeed);
                 float alpha = 0.2f + 0.8f * flicker;
@@ -1114,132 +1144,8 @@ public class GrassGL extends GLESScene {
         }
     }
 
-    // 复原MTK原版粒子渲染与运动
-    private void drawLegacyParticles(long animNowMs, boolean isNight) {
-            // 粒子绘制前切换到正确GL状态
-            GLES20.glUseProgram(mBackgroundProgram);
-            GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA);
-            GLES20.glUniformMatrix4fv(mBgMatrixHandle, 1, false, mProjectionMatrix, 0);
-        if (mSpriteBuffer == null) {
-            mSpriteBuffer = ByteBuffer.allocateDirect(4 * 4 * 4)
-                .order(ByteOrder.nativeOrder()).asFloatBuffer();
-        }
-        legacyNow = animNowMs;
-        // 风向切换
-        if (legacyBlowTime < legacyNow) {
-            legacyDirection = (legacyDirection == 0) ? 1 : 0;
-            legacyBlowTime = (int) (legacyNow + Math.random() * LEGACY_MAX_BLOW_INTERVAL);
-        }
-        // 蒲公英/萤火虫切换
-        int newType = isNight ? LEGACY_TYPE_FIREFLY : LEGACY_TYPE_DANDELION;
-        if (legacyType != newType) {
-            legacyType = newType;
-            for (int i = 0; i < LEGACY_MAX_NORMAL; i++) {
-                legacyNormal[i] = createLegacyParticle(legacyType);
-                legacyNormal[i].active = true;
-            }
-            for (int i = 0; i < LEGACY_MAX_EXTRAS; i++) {
-                legacyExtras[i] = createLegacyParticle(legacyType);
-                legacyExtras[i].active = true;
-            }
-        }
-        // 更新粒子
-        for (int i = 0; i < LEGACY_MAX_NORMAL; i++) {
-            LegacyParticle p = legacyNormal[i];
-            if (p == null)
-                continue;
-            if (!p.active)
-                continue;
-            long delta = legacyNow - p.startTime;
-            boolean outOfBounds = false;
-            if (legacyType == LEGACY_TYPE_DANDELION) {
-                outOfBounds = (p.originX < 0 || p.originX > mWidth * 2 || p.originY < 0 || p.originY > mHeight);
-            } else {
-                outOfBounds = (p.originX < 0 || p.originX > mWidth * 2 || p.originY < 0);
-            }
-            if (outOfBounds) {
-                legacyNormal[i] = createLegacyParticle(legacyType);
-                legacyNormal[i].active = true;
-                continue;
-            }
-            if (delta > LEGACY_MAX_STAY) {
-                if (legacyType == LEGACY_TYPE_DANDELION) {
-                    flyLegacyDandelion(p, false);
-                } else {
-                    flyLegacyFirefly(p, false);
-                }
-                p.startTime = legacyNow;
-            }
-            p.originX += p.dx * LEGACY_SPEED * delta;
-            p.originY += p.dy * LEGACY_SPEED * delta;
-            if (legacyType == LEGACY_TYPE_FIREFLY) {
-                if (legacyNow > p.silentEndTime) {
-                    p.flareEndTime = legacyNow + LEGACY_MAX_FLARE;
-                    p.silentEndTime = legacyNow + (long)((1.0 + (Math.random() * 2 - 1) * LEGACY_INTERVAL_VARIANCE) * LEGACY_MAX_INTERVAL);
-                }
-                int tex = mTexFirefly1;
-                if (legacyNow < p.flareEndTime) {
-                    tex = mTexFirefly2;
-                }
-                float flicker = 0.5f + 0.5f * (float) Math.sin((animNowMs + i * 1234) * 0.002);
-                float alpha = 0.2f + 0.8f * flicker;
-                float size = 72.0f * (0.8f + 0.4f * flicker); // 增大萤火虫尺寸
-                drawSprite(tex, p.originX, p.originY, size, alpha, false, 0.0f);
-            } else {
-                drawSprite(mTexDandelion, p.originX, p.originY, 96.0f, 0.9f, true, p.angle); // 增大蒲公英尺寸
-            }
-        }
-        }
-        // 同时遍历extras，保证夜晚萤火虫数量
-        for (int i = 0; i < LEGACY_MAX_EXTRAS; i++) {
-            LegacyParticle p = legacyExtras[i];
-            if (p == null)
-                continue;
-            if (!p.active)
-                continue;
-            long delta = legacyNow - p.startTime;
-            boolean outOfBounds = false;
-            if (legacyType == LEGACY_TYPE_DANDELION) {
-                outOfBounds = (p.originX < 0 || p.originX > mWidth * 2 || p.originY < 0 || p.originY > mHeight);
-            } else {
-                outOfBounds = (p.originX < 0 || p.originX > mWidth * 2 || p.originY < 0);
-            }
-            if (outOfBounds) {
-                legacyExtras[i] = createLegacyParticle(legacyType);
-                legacyExtras[i].active = true;
-                continue;
-            }
-            if (delta > LEGACY_MAX_STAY) {
-                if (legacyType == LEGACY_TYPE_DANDELION) {
-                    flyLegacyDandelion(p, false);
-                } else {
-                    flyLegacyFirefly(p, false);
-                }
-                p.startTime = legacyNow;
-            }
-            p.originX += p.dx * LEGACY_SPEED * delta;
-            p.originY += p.dy * LEGACY_SPEED * delta;
-            if (legacyType == LEGACY_TYPE_FIREFLY) {
-                if (legacyNow > p.silentEndTime) {
-                    p.flareEndTime = legacyNow + LEGACY_MAX_FLARE;
-                    p.silentEndTime = legacyNow + (long)((1.0 + (Math.random() * 2 - 1) * LEGACY_INTERVAL_VARIANCE) * LEGACY_MAX_INTERVAL);
-                }
-                int tex = mTexFirefly1;
-                if (legacyNow < p.flareEndTime) {
-                    tex = mTexFirefly2;
-                }
-                float flicker = 0.5f + 0.5f * (float) Math.sin((animNowMs + (i+100) * 1234) * 0.002);
-                float alpha = 0.2f + 0.8f * flicker;
-                float size = 48.0f * (0.8f + 0.4f * flicker);
-                drawSprite(tex, p.originX, p.originY, size, alpha, false, 0.0f);
-            } else {
-                drawSprite(mTexDandelion, p.originX, p.originY, 64.0f, 0.9f, true, p.angle);
-            }
-        }
-    }
-
     private void drawSprite(int texture, float cx, float cy, float size, float alpha, boolean flipV,
-            float rotationDeg) {
+                            float rotationDeg) {
         float half = size * 0.5f;
         float rad = (float) Math.toRadians(rotationDeg);
         float cos = (float) Math.cos(rad);
@@ -1258,10 +1164,10 @@ public class GrassGL extends GLESScene {
         float v1 = flipV ? 1.0f : 0.0f;
 
         float[] verts = new float[] {
-                x0, y0, 0.0f, v0,
-                x1, y1, 0.0f, v1,
-                x2, y2, 1.0f, v1,
-                x3, y3, 1.0f, v0
+            x0, y0, 0.0f, v0,
+            x1, y1, 0.0f, v1,
+            x2, y2, 1.0f, v1,
+            x3, y3, 1.0f, v0
         };
 
         mSpriteBuffer.clear();
@@ -1473,7 +1379,7 @@ public class GrassGL extends GLESScene {
 
         double altitude = calc.computeSunAltitude(now);
         boolean rising = calc.isSunRising(now);
-
+        
         // 总是更新太阳高度角，即使跳过权重更新
         mLastSunAltitude = altitude;
 
@@ -1583,31 +1489,26 @@ public class GrassGL extends GLESScene {
             duration = (1440.0f - start) + end;
             elapsed = now >= start ? (now - start) : (1440.0f - start + now);
         }
-        if (duration <= 0.0f)
-            return 0.0f;
+        if (duration <= 0.0f) return 0.0f;
         return clamp(elapsed / duration, 0.0f, 1.0f);
     }
 
     private void updateLocationFromSystem(long nowMs) {
-        if (!mUseAccurateSun)
-            return;
+        if (!mUseAccurateSun) return;
         if (mLastLocationUpdateMs != 0L && (nowMs - mLastLocationUpdateMs) < 300000L) {
             return;
         }
         Context ctx = GLESWallpaper.getAppContext();
-        if (ctx == null)
-            return;
+        if (ctx == null) return;
 
-        boolean hasFine = ContextCompat.checkSelfPermission(ctx,
-                android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
-        boolean hasCoarse = ContextCompat.checkSelfPermission(ctx,
-                android.Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
-        if (!hasFine && !hasCoarse)
-            return;
+        boolean hasFine = ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.ACCESS_FINE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED;
+        boolean hasCoarse = ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.ACCESS_COARSE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED;
+        if (!hasFine && !hasCoarse) return;
 
         LocationManager lm = (LocationManager) ctx.getSystemService(Context.LOCATION_SERVICE);
-        if (lm == null)
-            return;
+        if (lm == null) return;
 
         Location best = null;
         try {
@@ -1628,10 +1529,8 @@ public class GrassGL extends GLESScene {
     }
 
     private Location pickBestLocation(Location a, Location b) {
-        if (a == null)
-            return b;
-        if (b == null)
-            return a;
+        if (a == null) return b;
+        if (b == null) return a;
         return a.getTime() >= b.getTime() ? a : b;
     }
 
@@ -1687,8 +1586,7 @@ public class GrassGL extends GLESScene {
     }
 
     private void drawSun() {
-        if (mSunCalculator == null)
-            return;
+        if (mSunCalculator == null) return;
         if (mSpriteBuffer == null) {
             mSpriteBuffer = ByteBuffer.allocateDirect(4 * 4 * 4)
                     .order(ByteOrder.nativeOrder()).asFloatBuffer();
@@ -1700,27 +1598,27 @@ public class GrassGL extends GLESScene {
         double sunset = mLastSunsetOfficialHour;
         if (sunrise >= 0.0 && sunrise < 24.0 && sunset > 0.0 && sunset <= 24.0 && sunset > sunrise) {
             float nowHours = now.get(Calendar.HOUR_OF_DAY)
-                    + now.get(Calendar.MINUTE) / 60.0f// 当前时间分钟数
-                    + now.get(Calendar.SECOND) / 3600.0f;// 当前时间小时数
-            float ratio = clamp((nowHours - (float) sunrise) / (float) (sunset - sunrise), -0.1f, 1.1f);// 太阳X位置
+                    + now.get(Calendar.MINUTE) / 60.0f//当前时间分钟数
+                    + now.get(Calendar.SECOND) / 3600.0f;//当前时间小时数
+            float ratio = clamp((nowHours - (float) sunrise) / (float) (sunset - sunrise), -0.1f, 1.1f);//太阳X位置
             float ratioX = ratio * 1.4f - 0.1f;
             sunX = mWidth * clamp(ratioX, -0.1f, 1.1f);
         } else {
             double hourAngleDeg = mSunCalculator.computeHourAngle(now);
-            float ratioX = clamp((float) ((hourAngleDeg + 180.0) / 360.0), -0.1f, 1.1f);// 太阳X位置
+            float ratioX = clamp((float) ((hourAngleDeg + 180.0) / 360.0), -0.1f, 1.1f);//太阳X位置
             float ratioExtended = ratioX * 1.4f - 0.1f;
             sunX = mWidth * clamp(ratioExtended, -0.1f, 1.1f);
         }
-        float clampedAlt = clamp((float) mLastSunAltitude, 0.0f, 90.0f);// 太阳高度角
-        float sunY = mHeight * (1.0f - clampedAlt / 90.0f);// 太阳Y位置
+        float clampedAlt = clamp((float) mLastSunAltitude, 0.0f, 90.0f);//太阳高度角
+        float sunY = mHeight * (1.0f - clampedAlt / 90.0f);//太阳Y位置
 
-        float size = mWidth * 0.32f; // 太阳大小
-        float alpha = clamp((float) ((mLastSunAltitude + 6.0) / 12.0), 0.0f, 1.0f);// 太阳透明度
+        float size = mWidth * 0.32f; //太阳大小
+        float alpha = clamp((float) ((mLastSunAltitude + 6.0) / 12.0), 0.0f, 1.0f);//太阳透明度
 
         GLES20.glUseProgram(mBackgroundProgram);
         GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA);
-        GLES20.glUniformMatrix4fv(mBgMatrixHandle, 1, false, mProjectionMatrix, 0);// 设置矩阵
-        drawSprite(mTexSun, sunX, sunY, size, alpha, false, 0.0f);// 绘制太阳
+        GLES20.glUniformMatrix4fv(mBgMatrixHandle, 1, false, mProjectionMatrix, 0);//设置矩阵
+        drawSprite(mTexSun, sunX, sunY, size, alpha, false, 0.0f);//绘制太阳
     }
 
     private void drawMoon() {
@@ -1735,10 +1633,8 @@ public class GrassGL extends GLESScene {
         double lon = mLocation.getLongitude();
         MoonCalculator.MoonData data = MoonCalculator.compute(now, lat, lon);
 
-        if (data == null)
-            return;
-        if (data.moonAltitudeDeg <= -2.0)
-            return;
+        if (data == null) return;
+        if (data.moonAltitudeDeg <= -2.0) return;
 
         double sunAlt = mUseAccurateSun ? mLastSunAltitude : data.sunAltitudeDeg;
         boolean isDaytime = sunAlt > 0.0;
@@ -1825,8 +1721,7 @@ public class GrassGL extends GLESScene {
     }
 
     private double computeDaytimeContrast(MoonCalculator.MoonData data, double sunAltDeg) {
-        if (sunAltDeg <= 0.0)
-            return 1.0;
+        if (sunAltDeg <= 0.0) return 1.0;
         double deltaLambdaRad = Math.toRadians(data.phaseAngleUtcDeg);
         double moonMag = 0.23 + 12.5 * (1.0 - Math.cos(deltaLambdaRad)) / 2.0
                 - 0.02 * data.moonAltitudeDeg;
@@ -1909,8 +1804,7 @@ public class GrassGL extends GLESScene {
         if (!mGrassEnabled) {
             return;
         }
-        if (mGrassVertexBuffer == null || mGrassIndexBuffer == null)
-            return;
+        if (mGrassVertexBuffer == null || mGrassIndexBuffer == null) return;
 
         mGrassVertexBuffer.clear();
         float now = SystemClock.uptimeMillis() * 0.00004f;
@@ -1944,7 +1838,7 @@ public class GrassGL extends GLESScene {
     }
 
     private void appendBladeVertices(Blade blade, float brightness, float xOffset, float now,
-            float nightDesat, FloatBuffer out) {
+                                     float nightDesat, FloatBuffer out) {
         float scale = blade.scale * mGrassWidthScale;
         float angle = blade.angle;
         float xpos = blade.xPos + xOffset;
@@ -2040,36 +1934,12 @@ public class GrassGL extends GLESScene {
         float tv = b * (1.0f - s * (1.0f - f));
 
         switch (ihf) {
-            case 0:
-                red = b;
-                green = tv;
-                blue = pv;
-                break;
-            case 1:
-                red = qv;
-                green = b;
-                blue = pv;
-                break;
-            case 2:
-                red = pv;
-                green = b;
-                blue = tv;
-                break;
-            case 3:
-                red = pv;
-                green = qv;
-                blue = b;
-                break;
-            case 4:
-                red = tv;
-                green = pv;
-                blue = b;
-                break;
-            case 5:
-                red = b;
-                green = pv;
-                blue = qv;
-                break;
+            case 0: red = b; green = tv; blue = pv; break;
+            case 1: red = qv; green = b; blue = pv; break;
+            case 2: red = pv; green = b; blue = tv; break;
+            case 3: red = pv; green = qv; blue = b; break;
+            case 4: red = tv; green = pv; blue = b; break;
+            case 5: red = b; green = pv; blue = qv; break;
         }
 
         return Color.argb(255, (int) (red * 255), (int) (green * 255), (int) (blue * 255));
@@ -2091,12 +1961,11 @@ public class GrassGL extends GLESScene {
             h = ((r - g) / delta) + 4.0f;
         }
         h /= 6.0f;
-        if (h < 0.0f)
-            h += 1.0f;
+        if (h < 0.0f) h += 1.0f;
 
         float s = max == 0.0f ? 0.0f : (delta / max);
         float v = max;
 
-        return new float[] { h, s, v };
+        return new float[] {h, s, v};
     }
 }
