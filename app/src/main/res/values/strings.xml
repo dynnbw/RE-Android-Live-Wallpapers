@@ -1,3 +1,5 @@
+    <string name="pref_grass_legacy_particles">原版蒲公英、萤火虫</string>
+    <string name="pref_grass_legacy_particles_summary">切换为MTK原版蒲公英和萤火虫的视觉效果</string>
 <?xml version="1.0" encoding="utf-8"?>
 <!--
 /*
@@ -18,7 +20,6 @@
 -->
 
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="about_bilibili">Bilibili主页</string>
     <!-- Application name -->
     <string name="wallpapers">REAndroid Live Wallpapers</string>
     <string name="app_name">REAndroid Live Wallpapers</string>
@@ -402,6 +403,7 @@
     <string name="about_email_address">3471348199@qq.com</string>
     <string name="about_qq">QQ Group</string>
     <string name="about_qq_number">3471348199</string>
+    <string name="about_bilibili">Bilibili</string>
     <string name="about_feedback">Feedback</string>
     <string name="about_feedback_contact">For feedback, please use the above contact information.</string>
     <string name="about_thanks">Acknowledgements</string>
@@ -418,12 +420,4 @@
     <string name="copied_to_clipboard">Copied to clipboard</string>
     <string name="no_browser_found">No browser found</string>
     <string name="no_email_found">No email app found</string>
-    <string name="wallpaper_luminousdots">发光点</string>
-    <string name="wallpaper_name">Simple Live Wallpaper</string>
-    <string name="luminous_scale">Scale</string>
-    <string name="luminous_amount">Amount</string>
-    <string name="luminous_color">Color</string>
-    <string name="luminous_show_glow">Show glow</string>
-    <string name="luminous_speed">Speed</string>
-    <string name="luminous_touch_feedback">Touch feedback</string>
 </resources>
