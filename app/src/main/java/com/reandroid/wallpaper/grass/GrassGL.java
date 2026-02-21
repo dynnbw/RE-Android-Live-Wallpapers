@@ -1,4 +1,3 @@
-}
 package com.reandroid.wallpaper.grass;
 
 import android.content.res.Resources;
@@ -1108,6 +1107,10 @@ public class GrassGL extends GLESScene {
 
     // 复原MTK原版粒子渲染与运动
     private void drawLegacyParticles(long animNowMs, boolean isNight) {
+        if (mSpriteBuffer == null) {
+            mSpriteBuffer = ByteBuffer.allocateDirect(4 * 4 * 4)
+                .order(ByteOrder.nativeOrder()).asFloatBuffer();
+        }
         legacyNow = animNowMs;
         // 风向切换
         if (legacyBlowTime < legacyNow) {
