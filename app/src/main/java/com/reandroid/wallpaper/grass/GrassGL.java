@@ -162,6 +162,8 @@ public class GrassGL extends GLESScene {
     private int mTexAA;
     private int mTexDandelion;
     private int mTexFirefly;
+    private int mTexFirefly1;
+    private int mTexFirefly2;
     private int mTexMoonBase;
     private int mTexMoonMask;
 
