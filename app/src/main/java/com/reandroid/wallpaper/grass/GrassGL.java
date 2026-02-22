@@ -478,6 +478,8 @@ public class GrassGL extends GLESScene {
         mTexAA = createAlphaTexture();
         mTexDandelion = loadTexture(R.drawable.dandelion, false, false);
         mTexFirefly = loadTexture(R.drawable.firefly, false, false);
+        mTexFirefly1 = loadTexture(R.drawable.firefly1, false, false);
+        mTexFirefly2 = loadTexture(R.drawable.firefly2, false, false);
     }
 
     private void loadMoonTextures() {
@@ -1161,11 +1163,15 @@ public class GrassGL extends GLESScene {
                 }
                 p.originX += p.dx * LEGACY_SPEED * delta;
                 p.originY += p.dy * LEGACY_SPEED * delta;
+                // MTK flare/silent动画切换
+                int tex = mTexFirefly1;
+                if (p.flareEndTime > legacyNow) {
+                    tex = mTexFirefly2;
+                }
                 float flicker = 0.5f + 0.5f * (float) Math.sin((animNowMs + i * 1234) * 0.002);
                 float alpha = 0.2f + 0.8f * flicker;
                 float size = 48.0f * (0.8f + 0.4f * flicker);
-                drawSprite((flicker > 0.7f) ? mTexFirefly : mTexFirefly, p.originX, p.originY, size, alpha, false,
-                        0.0f);
+                drawSprite(tex, p.originX, p.originY, size, alpha, false, 0.0f);
             }
         }
     }
