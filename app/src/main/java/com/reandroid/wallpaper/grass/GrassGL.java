@@ -1145,30 +1145,30 @@ public class GrassGL extends GLESScene {
             if (!p.active)
                 continue;
             long delta = legacyNow - p.startTime;
+            // 边界判定严格复原MTK
+            boolean outOfBounds = false;
             if (legacyType == LEGACY_TYPE_DANDELION) {
-                if (p.originX < 0 || p.originX > mWidth * 2 || p.originY < 0 || p.originY > mHeight) {
-                    legacyNormal[i] = createLegacyParticle(LEGACY_TYPE_DANDELION);
-                    continue;
-                }
-                if (delta > LEGACY_MAX_STAY) {
-                    flyLegacyDandelion(p, false);
-                    p.startTime = legacyNow;
-                }
-                p.originX += p.dx * LEGACY_SPEED * delta;
-                p.originY += p.dy * LEGACY_SPEED * delta;
-                drawSprite(mTexDandelion, p.originX, p.originY, 64.0f, 0.9f, true, p.angle);
+                outOfBounds = (p.originX < 0 || p.originX > mWidth * 2 || p.originY < 0 || p.originY > mHeight);
             } else {
-                if (p.originX < 0 || p.originX > mWidth * 2 || p.originY < 0) {
-                    legacyNormal[i] = createLegacyParticle(LEGACY_TYPE_FIREFLY);
-                    continue;
-                }
-                if (delta > LEGACY_MAX_STAY) {
+                outOfBounds = (p.originX < 0 || p.originX > mWidth * 2 || p.originY < 0);
+            }
+            if (outOfBounds) {
+                legacyNormal[i] = createLegacyParticle(legacyType);
+                continue;
+            }
+            // 粒子停留/运动逻辑严格复原MTK
+            if (delta > LEGACY_MAX_STAY) {
+                if (legacyType == LEGACY_TYPE_DANDELION) {
+                    flyLegacyDandelion(p, false);
+                } else {
                     flyLegacyFirefly(p, false);
-                    p.startTime = legacyNow;
                 }
-                p.originX += p.dx * LEGACY_SPEED * delta;
-                p.originY += p.dy * LEGACY_SPEED * delta;
-                // flare/silent动画切换，严格复原MTK
+                p.startTime = legacyNow;
+            }
+            p.originX += p.dx * LEGACY_SPEED * delta;
+            p.originY += p.dy * LEGACY_SPEED * delta;
+            // flare/silent切换严格复原MTK
+            if (legacyType == LEGACY_TYPE_FIREFLY) {
                 if (legacyNow > p.silentEndTime) {
                     p.flareEndTime = legacyNow + LEGACY_MAX_FLARE;
                     p.silentEndTime = legacyNow + (long)((1.0 + (Math.random() * 2 - 1) * LEGACY_INTERVAL_VARIANCE) * LEGACY_MAX_INTERVAL);
@@ -1181,6 +1181,8 @@ public class GrassGL extends GLESScene {
                 float alpha = 0.2f + 0.8f * flicker;
                 float size = 48.0f * (0.8f + 0.4f * flicker);
                 drawSprite(tex, p.originX, p.originY, size, alpha, false, 0.0f);
+            } else {
+                drawSprite(mTexDandelion, p.originX, p.originY, 64.0f, 0.9f, true, p.angle);
             }
         }
     }
