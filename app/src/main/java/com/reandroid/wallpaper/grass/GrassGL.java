@@ -1122,23 +1122,22 @@ public class GrassGL extends GLESScene {
             legacyBlowTime = (int) (legacyNow + Math.random() * LEGACY_MAX_BLOW_INTERVAL);
         }
         // 蒲公英/萤火虫切换
-        legacyType = isNight ? LEGACY_TYPE_FIREFLY : LEGACY_TYPE_DANDELION;
+        int newType = isNight ? LEGACY_TYPE_FIREFLY : LEGACY_TYPE_DANDELION;
+        if (legacyType != newType) {
+            legacyType = newType;
+            for (int i = 0; i < LEGACY_MAX_NORMAL; i++) {
+                legacyNormal[i] = createLegacyParticle(legacyType);
+            }
+            for (int i = 0; i < LEGACY_MAX_EXTRAS; i++) {
+                legacyExtras[i] = createLegacyParticle(legacyType);
+                legacyExtras[i].active = false;
+            }
+        }
         // 更新粒子
         for (int i = 0; i < LEGACY_MAX_NORMAL; i++) {
             LegacyParticle p = legacyNormal[i];
             if (p == null)
                 continue;
-            if (p.type != legacyType) {
-                p.type = legacyType;
-                p.active = true;
-                p.startTime = legacyNow;
-                if (legacyType == LEGACY_TYPE_DANDELION) {
-                    flyLegacyDandelion(p, true);
-                    p.angle = (float) (Math.random() * 60.0 - 30.0);
-                } else {
-                    flyLegacyFirefly(p, true);
-                }
-            }
             if (!p.active)
                 continue;
             long delta = legacyNow - p.startTime;
