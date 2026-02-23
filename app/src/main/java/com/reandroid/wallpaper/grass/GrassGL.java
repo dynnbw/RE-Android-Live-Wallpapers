@@ -536,12 +536,12 @@ public class GrassGL extends GLESScene {
         GLES20.glGenTextures(1, tex, 0);
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, tex[0]);
         GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER,
-                mipmap ? GLES20.GL_NEAREST_MIPMAP_NEAREST : GLES20.GL_NEAREST);
-        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_NEAREST);
+            mipmap ? GLES20.GL_LINEAR_MIPMAP_LINEAR : GLES20.GL_LINEAR);
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR);
         GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S,
-                repeat ? GLES20.GL_REPEAT : GLES20.GL_CLAMP_TO_EDGE);
+            repeat ? GLES20.GL_REPEAT : GLES20.GL_CLAMP_TO_EDGE);
         GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T,
-                repeat ? GLES20.GL_REPEAT : GLES20.GL_CLAMP_TO_EDGE);
+            repeat ? GLES20.GL_REPEAT : GLES20.GL_CLAMP_TO_EDGE);
         GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bitmap, 0);
         if (mipmap) {
             GLES20.glGenerateMipmap(GLES20.GL_TEXTURE_2D);
@@ -1111,6 +1111,10 @@ public class GrassGL extends GLESScene {
 
     // 复原MTK原版粒子渲染与运动
     private void drawLegacyParticles(long animNowMs, boolean isNight) {
+            // 粒子绘制前切换到正确GL状态
+            GLES20.glUseProgram(mBackgroundProgram);
+            GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA);
+            GLES20.glUniformMatrix4fv(mBgMatrixHandle, 1, false, mProjectionMatrix, 0);
         if (mSpriteBuffer == null) {
             mSpriteBuffer = ByteBuffer.allocateDirect(4 * 4 * 4)
                 .order(ByteOrder.nativeOrder()).asFloatBuffer();
@@ -1164,9 +1168,13 @@ public class GrassGL extends GLESScene {
                 }
                 p.originX += p.dx * LEGACY_SPEED * delta;
                 p.originY += p.dy * LEGACY_SPEED * delta;
-                // MTK flare/silent动画切换
+                // flare/silent动画切换，严格复原MTK
+                if (legacyNow > p.silentEndTime) {
+                    p.flareEndTime = legacyNow + LEGACY_MAX_FLARE;
+                    p.silentEndTime = legacyNow + (long)((1.0 + (Math.random() * 2 - 1) * LEGACY_INTERVAL_VARIANCE) * LEGACY_MAX_INTERVAL);
+                }
                 int tex = mTexFirefly1;
-                if (p.flareEndTime > legacyNow) {
+                if (legacyNow < p.flareEndTime) {
                     tex = mTexFirefly2;
                 }
                 float flicker = 0.5f + 0.5f * (float) Math.sin((animNowMs + i * 1234) * 0.002);
