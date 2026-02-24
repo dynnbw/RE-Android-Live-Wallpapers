@@ -38,16 +38,16 @@ public class GrassGL extends GLESScene {
     private boolean mLegacyParticles = false;
     private static final int LEGACY_MAX_NORMAL = 10;
     private static final int LEGACY_MAX_EXTRAS = 50;
-    private static final float LEGACY_SPEED = 0.1f;
-    private static final float LEGACY_SPEED_VARIANCE = 0.3f;
-    private static final int LEGACY_MAX_DELAY = 5000;
-    private static final int LEGACY_MAX_STAY = 5000;
-    private static final int LEGACY_MAX_FLARE = 1000;
-    private static final int LEGACY_MAX_INTERVAL = 5000;
-    private static final float LEGACY_INTERVAL_VARIANCE = 0.3f;
-    private static final int LEGACY_MAX_BLOW_INTERVAL = 180000;
-    private static final int LEGACY_TYPE_DANDELION = 0;
-    private static final int LEGACY_TYPE_FIREFLY = 1;
+    private static final float LEGACY_SPEED = 0.1f / 100f; // 原版粒子速度（像素/毫秒）
+    private static final float LEGACY_SPEED_VARIANCE = 0.3f / 1000f; // 速度随机波动范围（±30%）
+    private static final int LEGACY_MAX_DELAY = 5000; // 0-5秒生成延迟
+    private static final int LEGACY_MAX_STAY = 5000; // 0-5秒停留时间
+    private static final int LEGACY_MAX_FLARE = 1000; // 1秒
+    private static final int LEGACY_MAX_INTERVAL = 5000; // 5秒
+    private static final float LEGACY_INTERVAL_VARIANCE = 0.3f; // 间隔随机波动范围（±30%）
+    private static final int LEGACY_MAX_BLOW_INTERVAL = 180000; // 3分钟
+    private static final int LEGACY_TYPE_DANDELION = 0; // 蒲公英
+    private static final int LEGACY_TYPE_FIREFLY = 1; // 萤火虫
     private int legacyType = LEGACY_TYPE_DANDELION;
     private int legacyDirection = 0;
     private int legacyBlowTime = 0;
@@ -803,7 +803,7 @@ public class GrassGL extends GLESScene {
         p.texture = (type == LEGACY_TYPE_DANDELION) ? 0 : 1;
         p.bladeNum = -1;
         p.sizeNum = -1;
-        p.active = (type == LEGACY_TYPE_DANDELION);
+        p.active = true;
         if (type == LEGACY_TYPE_DANDELION) {
             flyLegacyDandelion(p, true);
             p.angle = (float) (Math.random() * 60.0 - 30.0);
@@ -1131,10 +1131,11 @@ public class GrassGL extends GLESScene {
             legacyType = newType;
             for (int i = 0; i < LEGACY_MAX_NORMAL; i++) {
                 legacyNormal[i] = createLegacyParticle(legacyType);
+                legacyNormal[i].active = true;
             }
             for (int i = 0; i < LEGACY_MAX_EXTRAS; i++) {
                 legacyExtras[i] = createLegacyParticle(legacyType);
-                legacyExtras[i].active = false;
+                legacyExtras[i].active = true;
             }
         }
         // 更新粒子
@@ -1145,7 +1146,6 @@ public class GrassGL extends GLESScene {
             if (!p.active)
                 continue;
             long delta = legacyNow - p.startTime;
-            // 边界判定严格复原MTK
             boolean outOfBounds = false;
             if (legacyType == LEGACY_TYPE_DANDELION) {
                 outOfBounds = (p.originX < 0 || p.originX > mWidth * 2 || p.originY < 0 || p.originY > mHeight);
@@ -1154,9 +1154,9 @@ public class GrassGL extends GLESScene {
             }
             if (outOfBounds) {
                 legacyNormal[i] = createLegacyParticle(legacyType);
+                legacyNormal[i].active = true;
                 continue;
             }
-            // 粒子停留/运动逻辑严格复原MTK
             if (delta > LEGACY_MAX_STAY) {
                 if (legacyType == LEGACY_TYPE_DANDELION) {
                     flyLegacyDandelion(p, false);
@@ -1167,7 +1167,6 @@ public class GrassGL extends GLESScene {
             }
             p.originX += p.dx * LEGACY_SPEED * delta;
             p.originY += p.dy * LEGACY_SPEED * delta;
-            // flare/silent切换严格复原MTK
             if (legacyType == LEGACY_TYPE_FIREFLY) {
                 if (legacyNow > p.silentEndTime) {
                     p.flareEndTime = legacyNow + LEGACY_MAX_FLARE;
@@ -1178,6 +1177,52 @@ public class GrassGL extends GLESScene {
                     tex = mTexFirefly2;
                 }
                 float flicker = 0.5f + 0.5f * (float) Math.sin((animNowMs + i * 1234) * 0.002);
+                float alpha = 0.2f + 0.8f * flicker;
+                float size = 48.0f * (0.8f + 0.4f * flicker);
+                drawSprite(tex, p.originX, p.originY, size, alpha, false, 0.0f);
+            } else {
+                drawSprite(mTexDandelion, p.originX, p.originY, 64.0f, 0.9f, true, p.angle);
+            }
+        }
+        // 同时遍历extras，保证夜晚萤火虫数量
+        for (int i = 0; i < LEGACY_MAX_EXTRAS; i++) {
+            LegacyParticle p = legacyExtras[i];
+            if (p == null)
+                continue;
+            if (!p.active)
+                continue;
+            long delta = legacyNow - p.startTime;
+            boolean outOfBounds = false;
+            if (legacyType == LEGACY_TYPE_DANDELION) {
+                outOfBounds = (p.originX < 0 || p.originX > mWidth * 2 || p.originY < 0 || p.originY > mHeight);
+            } else {
+                outOfBounds = (p.originX < 0 || p.originX > mWidth * 2 || p.originY < 0);
+            }
+            if (outOfBounds) {
+                legacyExtras[i] = createLegacyParticle(legacyType);
+                legacyExtras[i].active = true;
+                continue;
+            }
+            if (delta > LEGACY_MAX_STAY) {
+                if (legacyType == LEGACY_TYPE_DANDELION) {
+                    flyLegacyDandelion(p, false);
+                } else {
+                    flyLegacyFirefly(p, false);
+                }
+                p.startTime = legacyNow;
+            }
+            p.originX += p.dx * LEGACY_SPEED * delta;
+            p.originY += p.dy * LEGACY_SPEED * delta;
+            if (legacyType == LEGACY_TYPE_FIREFLY) {
+                if (legacyNow > p.silentEndTime) {
+                    p.flareEndTime = legacyNow + LEGACY_MAX_FLARE;
+                    p.silentEndTime = legacyNow + (long)((1.0 + (Math.random() * 2 - 1) * LEGACY_INTERVAL_VARIANCE) * LEGACY_MAX_INTERVAL);
+                }
+                int tex = mTexFirefly1;
+                if (legacyNow < p.flareEndTime) {
+                    tex = mTexFirefly2;
+                }
+                float flicker = 0.5f + 0.5f * (float) Math.sin((animNowMs + (i+100) * 1234) * 0.002);
                 float alpha = 0.2f + 0.8f * flicker;
                 float size = 48.0f * (0.8f + 0.4f * flicker);
                 drawSprite(tex, p.originX, p.originY, size, alpha, false, 0.0f);
