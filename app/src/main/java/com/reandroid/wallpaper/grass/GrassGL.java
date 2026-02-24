@@ -839,10 +839,10 @@ public class GrassGL extends GLESScene {
         }
         if (isInit) {
             if (legacyDirection == 0) {
-                p.originX = 0.0f;
+                p.originX = -80.0f; // 屏幕外左侧
                 p.originY = (float) (Math.random() * mHeight);
             } else {
-                p.originX = mWidth * 2;
+                p.originX = mWidth * 2 + 80.0f; // 屏幕外右侧
                 p.originY = (float) (Math.random() * mHeight);
             }
         }
@@ -1178,11 +1178,12 @@ public class GrassGL extends GLESScene {
                 }
                 float flicker = 0.5f + 0.5f * (float) Math.sin((animNowMs + i * 1234) * 0.002);
                 float alpha = 0.2f + 0.8f * flicker;
-                float size = 48.0f * (0.8f + 0.4f * flicker);
+                float size = 72.0f * (0.8f + 0.4f * flicker); // 增大萤火虫尺寸
                 drawSprite(tex, p.originX, p.originY, size, alpha, false, 0.0f);
             } else {
-                drawSprite(mTexDandelion, p.originX, p.originY, 64.0f, 0.9f, true, p.angle);
+                drawSprite(mTexDandelion, p.originX, p.originY, 96.0f, 0.9f, true, p.angle); // 增大蒲公英尺寸
             }
+        }
         }
         // 同时遍历extras，保证夜晚萤火虫数量
         for (int i = 0; i < LEGACY_MAX_EXTRAS; i++) {
