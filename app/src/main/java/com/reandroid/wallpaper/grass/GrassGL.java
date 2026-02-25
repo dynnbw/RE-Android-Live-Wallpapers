@@ -809,7 +809,7 @@ public class GrassGL extends GLESScene {
         }
         for (int i = 0; i < LEGACY_MAX_EXTRAS; i++) {
             legacyExtras[i] = createLegacyParticle(LEGACY_TYPE_DANDELION);
-            legacyExtras[i].active = false;
+            legacyExtras[i].active = true; // 修复：白天extras应全部激活
         }
     }
 
