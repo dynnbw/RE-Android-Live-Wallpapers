@@ -36,6 +36,13 @@ import android.content.pm.PackageManager;
 public class GrassGL extends GLESScene {
     // 复原MTK原版粒子模式
     private boolean mLegacyParticles = false;
+
+    // 添加默认构造函数，调用父类默认构造
+    public GrassGL() {
+        super();
+        mLocation.setLatitude(37.7749f);
+        mLocation.setLongitude(-122.4194f);
+    }
     private static final int LEGACY_MAX_NORMAL = 10;
     private static final int LEGACY_MAX_EXTRAS = 50;
     private static final float LEGACY_SPEED = 0.1f / 100f; // 原版粒子速度（像素/毫秒）
@@ -68,7 +75,6 @@ public class GrassGL extends GLESScene {
         long flareEndTime;
         float originX, originY;
         float dx, dy;
-    }
 
     private static final String TAG = "GrassGL";
 
@@ -640,13 +646,13 @@ public class GrassGL extends GLESScene {
 
         u = rx0 * g2[b00][0] + ry0 * g2[b00][1];
         v = rx1 * g2[b10][0] + ry0 * g2[b10][1];
-        a = mix(u, v, sx);
+        a = this.mix(u, v, sx);
 
         u = rx0 * g2[b01][0] + ry1 * g2[b01][1];
         v = rx1 * g2[b11][0] + ry1 * g2[b11][1];
-        b = mix(u, v, sx);
+        b = this.mix(u, v, sx);
 
-        return 1.5f * mix(a, b, sy);
+        return 1.5f * this.mix(a, b, sy);
     }
 
     private float noiseSCurve(float t) {
@@ -667,7 +673,7 @@ public class GrassGL extends GLESScene {
 
     private void updateBlades() {
         for (Blade blade : mBlades) {
-            float xpos = random(-mWidth, mWidth);
+            float xpos = this.random(-mWidth, mWidth);
             blade.xPos = xpos;
             blade.turbulencex = xpos * 0.006f;
             blade.yPos = mHeight;
@@ -678,10 +684,10 @@ public class GrassGL extends GLESScene {
         // 读取原版粒子开关
         boolean legacy = com.reandroid.wallpaper.settings.WallpaperSettings.getBoolean("pref_grass_legacy_particles",
                 false);
-        if (legacy != mLegacyParticles) {
-            mLegacyParticles = legacy;
-            if (mLegacyParticles) {
-                initLegacyParticles();
+        if (legacy != this.mLegacyParticles) {
+            this.mLegacyParticles = legacy;
+            if (this.mLegacyParticles) {
+                this.initLegacyParticles();
             }
         }
         com.reandroid.wallpaper.settings.WallpaperSettings.GrassTint tint = com.reandroid.wallpaper.settings.WallpaperSettings
@@ -779,27 +785,27 @@ public class GrassGL extends GLESScene {
 
     // 复原MTK原版粒子初始化
     private void initLegacyParticles() {
-        legacyNow = SystemClock.uptimeMillis();
-        legacyType = LEGACY_TYPE_DANDELION;
-        legacyDirection = 0;
-        legacyBlowTime = (int) (legacyNow + Math.random() * LEGACY_MAX_BLOW_INTERVAL);
+        this.legacyNow = SystemClock.uptimeMillis();
+        this.legacyType = LEGACY_TYPE_DANDELION;
+        this.legacyDirection = 0;
+        this.legacyBlowTime = (int) (this.legacyNow + Math.random() * LEGACY_MAX_BLOW_INTERVAL);
         for (int i = 0; i < LEGACY_MAX_NORMAL; i++) {
-            legacyNormal[i] = createLegacyParticle(LEGACY_TYPE_DANDELION);
+            this.legacyNormal[i] = this.createLegacyParticle(LEGACY_TYPE_DANDELION);
         }
         for (int i = 0; i < LEGACY_MAX_EXTRAS; i++) {
-            legacyExtras[i] = createLegacyParticle(LEGACY_TYPE_DANDELION);
-            legacyExtras[i].active = false;
+            this.legacyExtras[i] = this.createLegacyParticle(LEGACY_TYPE_DANDELION);
+            this.legacyExtras[i].active = false;
         }
     }
 
     private LegacyParticle createLegacyParticle(int type) {
         LegacyParticle p = new LegacyParticle();
         p.type = type;
-        p.startTime = legacyNow + (long) (Math.random() * LEGACY_MAX_DELAY);
-        p.silentEndTime = legacyNow
-                + (long) ((1.0 + (Math.random() * 2 - 1) * LEGACY_INTERVAL_VARIANCE) * LEGACY_MAX_INTERVAL);
-        p.flareEndTime = legacyNow;
-        p.stayEndTime = legacyNow;
+        p.startTime = this.legacyNow + (long) (Math.random() * LEGACY_MAX_DELAY);
+        p.silentEndTime = this.legacyNow
+            + (long) ((1.0 + (Math.random() * 2 - 1) * LEGACY_INTERVAL_VARIANCE) * LEGACY_MAX_INTERVAL);
+        p.flareEndTime = this.legacyNow;
+        p.stayEndTime = this.legacyNow;
         p.texture = (type == LEGACY_TYPE_DANDELION) ? 0 : 1;
         p.bladeNum = -1;
         p.sizeNum = -1;
