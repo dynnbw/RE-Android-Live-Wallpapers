@@ -1165,13 +1165,11 @@ public class GrassGL extends GLESScene {
                 if (legacyExtras[i] != null) legacyExtras[i].active = true;
             }
         }
-        // 更新粒子
+        // 更新normal粒子
         for (int i = 0; i < LEGACY_MAX_NORMAL; i++) {
             LegacyParticle p = legacyNormal[i];
-            if (p == null)
-                continue;
-            if (!p.active)
-                continue;
+            if (p == null) continue;
+            if (!p.active) continue;
             long delta = legacyNow - p.startTime;
             boolean outOfBounds = false;
             if (legacyType == LEGACY_TYPE_DANDELION) {
@@ -1212,13 +1210,25 @@ public class GrassGL extends GLESScene {
                 drawSprite(mTexDandelion, p.originX, p.originY, 96.0f, 0.9f, true, p.angle); // 增大蒲公英尺寸
             }
         }
-        // 同时遍历extras，保证夜晚萤火虫数量
+
+        // 自动生成蒲公英extras粒子（仅白天）
+        if (legacyType == LEGACY_TYPE_DANDELION) {
+            // 每帧最多激活1个未激活的extras，概率5%
+            if (Math.random() < 0.05) {
+                for (int i = 0; i < LEGACY_MAX_EXTRAS; i++) {
+                    LegacyParticle p = legacyExtras[i];
+                    if (p == null || p.active) continue;
+                    legacyExtras[i] = createLegacyParticle(LEGACY_TYPE_DANDELION);
+                    legacyExtras[i].active = true;
+                    break;
+                }
+            }
+        }
+        // 更新extras粒子
         for (int i = 0; i < LEGACY_MAX_EXTRAS; i++) {
             LegacyParticle p = legacyExtras[i];
-            if (p == null)
-                continue;
-            if (!p.active)
-                continue;
+            if (p == null) continue;
+            if (!p.active) continue;
             long delta = legacyNow - p.startTime;
             boolean outOfBounds = false;
             if (legacyType == LEGACY_TYPE_DANDELION) {
