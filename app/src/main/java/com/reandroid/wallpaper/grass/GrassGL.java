@@ -863,7 +863,7 @@ public class GrassGL extends GLESScene {
                 p.originX = -80.0f; // 屏幕外左侧
                 p.originY = (float) (Math.random() * mHeight);
             } else {
-                p.originX = mWidth * 2 + 80.0f; // 屏幕外右侧
+                p.originX = mWidth + 80.0f; // 修复：原本是mWidth*2+80，导致粒子生成在极远处，改为mWidth+80
                 p.originY = (float) (Math.random() * mHeight);
             }
         }
