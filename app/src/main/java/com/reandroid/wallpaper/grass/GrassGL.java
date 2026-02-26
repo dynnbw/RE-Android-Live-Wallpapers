@@ -860,10 +860,14 @@ public class GrassGL extends GLESScene {
         }
         if (isInit) {
             if (legacyDirection == 0) {
-                p.originX = -80.0f; // 屏幕外左侧
+                p.originX = 0.0f;
+                p.originY = (float) (Math.random() * mHeight);
+            } else if (legacyDirection == 1) {
+                p.originX = mWidth * 2.0f;
                 p.originY = (float) (Math.random() * mHeight);
             } else {
-                p.originX = mWidth + 80.0f; // 修复：原本是mWidth*2+80，导致粒子生成在极远处，改为mWidth+80
+                // 仅支持西风/东风，其他方向保留原逻辑
+                p.originX = 0.0f;
                 p.originY = (float) (Math.random() * mHeight);
             }
         }
