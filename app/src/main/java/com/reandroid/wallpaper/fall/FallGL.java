@@ -1195,7 +1195,7 @@ public class FallGL extends GLESScene {
         // 旋转
         Matrix.rotateM(mModelMatrix, 0, rotation, 0, 0, 1);
         // 缩放，按屏幕比例补偿，保证叶子正方形显示
-        float scaleY = scale * (mGlWidth / mGlHeight);
+        float scaleY = scale * (mGlHeight / mGlWidth);
         Matrix.scaleM(mModelMatrix, 0, scale, scaleY, 1);
 
         // 计算MV矩阵和MVP矩阵
