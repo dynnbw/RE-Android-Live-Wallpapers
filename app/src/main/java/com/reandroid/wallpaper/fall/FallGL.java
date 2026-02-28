@@ -1101,9 +1101,15 @@ public class FallGL extends GLESScene {
      * @param amplitude 涟漪振幅
      */
     private void genLeafDrop(Leaf leaf, float amplitude) {
-        // 转换叶子坐标到网格坐标系（允许超出范围，保证水波纹与叶子实际落点一致）
-        float posX = leaf.x / mGlWidth;
+        // 计算叶子落点在网格坐标系的位置，完全复用updateWaterMesh的映射逻辑
+        float posX = leaf.x;
         float posY = leaf.y;
+        float dxMul = 1.0f;
+        if (mRotate < 1) { // 竖屏
+            posX += mXOffset * 2.0f;
+        } else { // 横屏
+            dxMul = 2.5f;
+        }
         float scaleX = (mMeshWidth - 1) * 0.5f;
         float scaleY = (mMeshHeight - 1) * 0.5f;
         float meshX = (posX + 1.0f) * scaleX;
