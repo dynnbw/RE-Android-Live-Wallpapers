@@ -112,11 +112,6 @@
         app:fragment="com.reandroid.wallpaper.settings.DeepSeaSettingsFragment"/>
     <Preference
         android:layout="@layout/preference_modern_item"
-        android:title="@string/wallpaper_flsorescence"
-        android:key="pref_flsorescence"
-        app:fragment="com.reandroid.wallpaper.settings.FlsorescenceSettingsFragment"/>
-    <Preference
-        android:layout="@layout/preference_modern_item"
         android:title="@string/pref_open_wallpaper_chooser"
         android:key="pref_open_wallpaper_chooser"/>
 </PreferenceScreen>

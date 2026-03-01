@@ -86,45 +86,37 @@
         <item>13</item>
         <item>14</item>
     </string-array>
-    <!-- Flsorescence Shape Options -->
-    <string-array name="flsorescence_shape_entries" translatable="false">
+    <!-- Luminous Dots Shape Options -->
+    <string-array name="luminousdots_shape_entries" translatable="false">
         <item>圆点</item>
         <item>发光圆点</item>
         <item>圆角</item>
         <item>发光圆角</item>
     </string-array>
-    <string-array name="flsorescence_shape_values" translatable="false">
+    
+    <string-array name="luminousdots_shape_values" translatable="false">
         <item>0</item>
         <item>1</item>
         <item>2</item>
         <item>3</item>
     </string-array>
-    <!-- Flsorescence Color Options -->
-    <string-array name="flsorescence_color_entries" translatable="false">
+    
+    <!-- Luminous Dots Color Options -->
+    <string-array name="luminousdots_color_entries" translatable="false">
         <item>蓝色</item>
         <item>绿色</item>
         <item>橙色</item>
     </string-array>
-    <string-array name="flsorescence_color_values" translatable="false">
+    
+    <string-array name="luminousdots_color_values" translatable="false">
         <item>0</item>
         <item>1</item>
         <item>2</item>
     </string-array>
-    <!-- Flsorescence Pattern Options -->
-    <string-array name="flsorescence_pattern_entries" translatable="false">
-        <item>模式 1</item>
-        <item>模式 2</item>
-        <item>模式 3</item>
-        <item>模式 4</item>
-        <item>模式 5</item>
-    </string-array>
-    <string-array name="flsorescence_pattern_values" translatable="false">
-        <item>0</item>
-        <item>1</item>
-        <item>2</item>
+    
+    <!-- Luminous Dots Pattern Options -->
+    <string-array name="luminousdots_pattern_values" translatable="false">
         <item>3</item>
         <item>4</item>
     </string-array>
-    </string-array>
-    
 </resources>

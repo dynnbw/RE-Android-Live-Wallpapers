@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wallpaper xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/wallpaper_walkaround_desc"
+    android:settingsActivity="com.reandroid.wallpaper.settings.WalkAroundSettingsActivity"
+    android:thumbnail="@drawable/seethru_thumb"
+    android:author="@string/wallpaper_walkaround_author"
+    android:showMetadataInPreview="true"/>

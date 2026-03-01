@@ -18,9 +18,7 @@
  -->
 
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-
-        <string name="pref_grass_legacy_particles">原版蒲公英、萤火虫</string>
-        <string name="pref_grass_legacy_particles_summary">切换为MTK原版蒲公英和萤火虫的视觉效果</string>
+    <string name="about_bilibili">Bilibili主页</string>
     <!-- General -->
     <skip />
     <!-- Application name -->
@@ -338,7 +336,8 @@
     <string name="deepsea_apply_later">稍后</string>
     <string name="deepsea_custom_background_failed">背景保存失败</string>
 
-    <!-- Nexus设置 -->
+    <!-- Nexus高级设置 -->
+    <string name="pref_nexus_advanced_title">高级设置</string>
     <string name="pref_nexus_max_pulses">最大常规脉冲数</string>
     <string name="pref_nexus_max_pulses_summary">屏幕上同时显示的常规脉冲数量（默认:20）</string>
     <string name="pref_nexus_max_extras">最大额外脉冲数</string>
@@ -390,7 +389,6 @@
     <string name="about_qq">QQ</string>
     <string name="about_qq_number">3471348199</string>
     <string name="about_feedback">反馈</string>
-    <string name="about_bilibili">Bilibili主页</string>
     <string name="about_feedback_contact">反馈请通过上述联系方式</string>
     <string name="about_thanks">致谢</string>
     <string name="about_thanks_original">感谢原作者</string>

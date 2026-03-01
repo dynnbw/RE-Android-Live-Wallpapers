@@ -108,6 +108,12 @@
         android:defaultValue="16"
         android:min="1"
         app:showSeekBarValue="true"/>
+    <SwitchPreferenceCompat
+        android:layout="@layout/preference_modern_item"
+        android:title="@string/pref_grass_legacy_particles"
+        android:key="pref_grass_legacy_particles"
+        android:summary="@string/pref_grass_legacy_particles_summary"
+        android:defaultValue="false"/>
     <Preference
         android:layout="@layout/preference_modern_item"
         android:title="@string/pref_open_wallpaper_picker"
