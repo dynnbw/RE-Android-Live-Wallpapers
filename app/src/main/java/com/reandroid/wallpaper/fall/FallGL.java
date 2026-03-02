@@ -78,7 +78,7 @@ public class FallGL extends GLESScene {
     private int mMeshHeight;
     // GL坐标系宽度/高度
     private float mGlWidth = 2.0f;
-    private float mGlHeight = 3.333f;
+    private float mGlHeight = 2.0f;
     // 背景纹理缩放比例（避免边缘露黑）
     private float mBackgroundScale = 0.75f;
 
@@ -330,13 +330,10 @@ public class FallGL extends GLESScene {
         super.resize(width, height);
         // 更新旋转状态
         mRotate = width > height ? 1 : 0;
-        float w = width > height ? height : width;
-        float h = width > height ? width : height;
-        // 重新计算GL坐标系高度
-        mGlHeight = 2.0f * h / w;
+        mGlHeight = 2.0f;
+        mGlWidth = 2.0f * (float)width / (float)height;
         // 重新初始化投影矩阵
-        float yScale = 0.90f;
-        Matrix.orthoM(mProjectionMatrix, 0, -1, 1, -mGlHeight / 2.0f * yScale, mGlHeight / 2.0f * yScale, 0.1f, 10.0f);
+        Matrix.orthoM(mProjectionMatrix, 0, -mGlWidth / 2.0f, mGlWidth / 2.0f, -1, 1, 0.1f, 10.0f);
         // 重新创建水面网格（适配新尺寸）
         createWaterMesh();
     }
@@ -1194,10 +1191,8 @@ public class FallGL extends GLESScene {
         Matrix.translateM(mModelMatrix, 0, drawX, y, 0);
         // 旋转
         Matrix.rotateM(mModelMatrix, 0, rotation, 0, 0, 1);
-        //  / mGlWidth缩放
-        // Y方向补偿，保证屏幕像素下正方形
-        float scaleY = scale * (2.0f / mGlHeight);
-        Matrix.scaleM(mModelMatrix, 0, scale, scaleY, 1);
+        // 等比缩放，无需补偿
+        Matrix.scaleM(mModelMatrix, 0, scale, scale, 1);
 
         // 计算MV矩阵和MVP矩阵
         float[] mvMatrix = new float[16];
