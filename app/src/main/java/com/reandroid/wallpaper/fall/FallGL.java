@@ -79,7 +79,7 @@ public class FallGL extends GLESScene {
     // GL坐标系宽度/高度
     private float mGlWidth = 2.0f;
     private float mGlHeight = 3.333f;
-    // 背景纹理缩放比例（避免边缘露黑）
+    // 背景纹理缩放比例
     private float mBackgroundScale = 0.75f;
 
     // 水面涟漪动画参数
@@ -148,8 +148,8 @@ public class FallGL extends GLESScene {
             leafTextureIndex = random.nextInt(leafTexCount);
             // 随机初始X坐标
             x = (random.nextFloat() - 0.5f) * 4.0f;
-            // 随机初始Y坐标
-            y = (random.nextFloat() - 0.5f) * 3.333f;
+            // 随机初始Y坐标，范围与mGlHeight一致
+            y = (random.nextFloat() - 0.5f) * mGlHeight;
             // 随机缩放（0.4~0.5）
             scale = 0.4f + random.nextFloat() * 0.1f;
             // 随机初始旋转角度
