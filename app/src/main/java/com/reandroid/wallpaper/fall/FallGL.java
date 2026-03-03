@@ -80,7 +80,7 @@ public class FallGL extends GLESScene {
     private float mGlWidth = 2.0f;
     private float mGlHeight = 3.333f;
     // 背景纹理缩放比例
-    private float mBackgroundScale = 1.0f;
+    private float mBackgroundScale = 0.75f;
 
     // 水面涟漪动画参数
     // 涟漪时间（用于控制涟漪动画进度）
@@ -941,27 +941,11 @@ public class FallGL extends GLESScene {
                 float posY = yPos;
 
                 // 计算纹理坐标基础值
-                float varU = posX + 1.0f;
-                float varV = posY + (mGlHeight * 0.5f);
+
+                // 新版严格线性映射，无写死比例
+                float varU = (posX + 1.0f) * 0.5f; // [-1,1]→[0,1]
+                float varV = (posY + mGlHeight * 0.5f) / mGlHeight; // [-mGlHeight/2,mGlHeight/2]→[0,1]
                 float dxMul = 1.0f;
-
-                // 适配屏幕旋转
-                if (mRotate < 1) { // 竖屏
-                    varU *= 0.25f;
-                    float vScale = 0.33f * (3.333f / mGlHeight);
-                    varV *= vScale;
-                    varU += mXOffset * 0.5f;
-                    posX += mXOffset * 2.0f;
-                } else { // 横屏
-                    varU *= 0.5f;
-                    float vScale = 0.3125f * (3.333f / mGlHeight);
-                    varV *= vScale;
-                    dxMul = 2.5f;
-                }
-
-                // 缩放纹理坐标（放大背景，避免边缘露黑）
-                varU = 0.5f + (varU - 0.5f) * mBackgroundScale;
-                varV = 0.5f + (varV - 0.5f) * mBackgroundScale;
 
                 // 转换为网格坐标系
                 float scaleX = (mMeshWidth - 1) * 0.5f;
