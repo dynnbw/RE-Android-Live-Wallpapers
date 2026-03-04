@@ -313,8 +313,8 @@ public class FallGL extends GLESScene {
 
         // 初始化视图矩阵（相机位置）
         Matrix.setLookAtM(mViewMatrix, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0);
-        // 初始化投影矩阵（正交投影），Y轴缩放0.9避免边缘异常
-        float yScale = 0.90f;
+        // 初始化投影矩阵（正交投影），Y轴缩放0.5   避免边缘异常
+        float yScale = 0.9f;
         Matrix.orthoM(mProjectionMatrix, 0, -1, 1, -mGlHeight / 2.0f * yScale, mGlHeight / 2.0f * yScale, 0.1f, 10.0f);
         Log.d(TAG, "非GL矩阵初始化完成，Y轴缩放: " + yScale);
     }
@@ -332,8 +332,9 @@ public class FallGL extends GLESScene {
         mRotate = width > height ? 1 : 0;
         mGlWidth = 2.0f;
         mGlHeight = 2.0f * (float)height / (float)width;
-        // 重新初始化投影矩阵
-        Matrix.orthoM(mProjectionMatrix, 0, -1, 1, -mGlHeight / 2.0f, mGlHeight / 2.0f, 0.1f, 10.0f);
+        // 统一Y轴缩放，和初始化一致
+        float yScale = 0.9f;
+        Matrix.orthoM(mProjectionMatrix, 0, -1, 1, -mGlHeight / 2.0f * yScale, mGlHeight / 2.0f * yScale, 0.1f, 10.0f);
         // 重新创建水面网格（适配新尺寸）
         createWaterMesh();
     }
@@ -941,11 +942,27 @@ public class FallGL extends GLESScene {
                 float posY = yPos;
 
                 // 计算纹理坐标基础值
-
-                // 新版严格线性映射，无写死比例
-                float varU = (posX + 1.0f) * 0.5f; // [-1,1]→[0,1]
-                float varV = (posY + mGlHeight * 0.5f) / mGlHeight; // [-mGlHeight/2,mGlHeight/2]→[0,1]
+                float varU = posX + 1.0f;
+                float varV = posY + (mGlHeight * 0.5f);
                 float dxMul = 1.0f;
+
+                // 适配屏幕旋转
+                if (mRotate < 1) { // 竖屏
+                    varU *= 0.25f;
+                    float vScale = 0.33f * (3.333f / mGlHeight);
+                    varV *= vScale;
+                    varU += mXOffset * 0.5f;
+                    posX += mXOffset * 2.0f;
+                } else { // 横屏
+                    varU *= 0.5f;
+                    float vScale = 0.3125f * (3.333f / mGlHeight);
+                    varV *= vScale;
+                    dxMul = 2.5f;
+                }
+
+                // 缩放纹理坐标（放大背景，避免边缘露黑）
+                varU = 0.5f + (varU - 0.5f) * mBackgroundScale;
+                varV = 0.5f + (varV - 0.5f) * mBackgroundScale;
 
                 // 转换为网格坐标系
                 float scaleX = (mMeshWidth - 1) * 0.5f;
