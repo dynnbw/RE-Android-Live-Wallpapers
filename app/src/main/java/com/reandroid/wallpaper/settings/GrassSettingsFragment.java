@@ -35,9 +35,9 @@ public class GrassSettingsFragment extends PreferenceFragmentCompat {
     private SwitchPreferenceCompat mLegacyParticlesPref;
     private SwitchPreferenceCompat mDandelionPref;
     private SwitchPreferenceCompat mFireflyPref;
-    private Preference mDandelionCountPref;
-    private Preference mDandelionSpeedPref;
-    private Preference mFireflyCountPref;
+    private androidx.preference.SeekBarPreference mDandelionCountPref;
+    private androidx.preference.SeekBarPreference mDandelionSpeedPref;
+    private androidx.preference.SeekBarPreference mFireflyCountPref;
 
     @Override
     public void onCreatePreferences(@Nullable Bundle savedInstanceState, @Nullable String rootKey) {
