@@ -145,16 +145,16 @@ public class GrassSettingsFragment extends PreferenceFragmentCompat {
     // 互斥逻辑：原版开关控制新版相关项
     private void updateParticlePreferencesState(boolean legacyEnabled) {
         boolean disable = legacyEnabled;
-        if (mDandelionPref != null) mDandelionPref.setEnabled(!disable);
-        if (mFireflyPref != null) mFireflyPref.setEnabled(!disable);
-        if (mDandelionCountPref != null) mDandelionCountPref.setEnabled(!disable);
-        if (mDandelionSpeedPref != null) mDandelionSpeedPref.setEnabled(!disable);
-        if (mFireflyCountPref != null) mFireflyCountPref.setEnabled(!disable);
+        if (mDandelionPref instanceof SwitchPreferenceCompat) mDandelionPref.setEnabled(!disable);
+        if (mFireflyPref instanceof SwitchPreferenceCompat) mFireflyPref.setEnabled(!disable);
+        if (mDandelionCountPref instanceof androidx.preference.SeekBarPreference) mDandelionCountPref.setEnabled(!disable);
+        if (mDandelionSpeedPref instanceof androidx.preference.SeekBarPreference) mDandelionSpeedPref.setEnabled(!disable);
+        if (mFireflyCountPref instanceof androidx.preference.SeekBarPreference) mFireflyCountPref.setEnabled(!disable);
     }
     // 互斥逻辑：新版任一开关控制原版开关
     private void updateLegacyParticlesState(boolean dandelionEnabled, boolean fireflyEnabled) {
         boolean disable = dandelionEnabled || fireflyEnabled;
-        if (mLegacyParticlesPref != null) mLegacyParticlesPref.setEnabled(!disable);
+        if (mLegacyParticlesPref instanceof SwitchPreferenceCompat) mLegacyParticlesPref.setEnabled(!disable);
     }
 
     private void launchLivePreview(Class<?> wallpaperClass) {
