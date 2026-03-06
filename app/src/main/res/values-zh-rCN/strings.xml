@@ -18,14 +18,16 @@
  -->
 
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="about_bilibili">Bilibili主页</string>
+
+    <string name="pref_grass_legacy_particles">原版蒲公英、萤火虫</string>
+    <string name="pref_grass_legacy_particles_summary">切换为MTK原版蒲公英和萤火虫的视觉效果</string>
     <!-- General -->
     <skip />
     <!-- Application name -->
     <string name="wallpapers">REAndroid 动态壁纸</string>
 
     <!-- Wallpapers: -->
-    <skip />    
+    <skip />
 
     <!-- Wallpaper showing the camera preview -->
     <string name="wallpaper_walkaround">透视</string>
@@ -33,10 +35,10 @@
     <string name="wallpaper_walkaround_desc">
         透过手机观察，安心惬意地四处走动。
     </string>
-    
-     <!-- Flsorescence (荧光) Wallpaper -->
+
+    <!-- Flsorescence (荧光) Wallpaper -->
     <string name="wallpaper_flsorescence">荧光</string>
-    <string name="wallpaper_flsorescence_author">三星</string>
+    <string name="wallpaper_flsorescence_author">念.</string>
     <string name="wallpaper_flsorescence_desc">发光点在屏幕上流畅移动，仿佛有生命一般。</string>
     <string name="pref_flsorescence_shape">点的形状</string>
     <string name="pref_flsorescence_shape_summary">更改每个点的形状</string>
@@ -57,7 +59,7 @@
     <string name="wallpaper_grass_desc">
         一片片草叶在白天或夜晚的天空下轻轻摇曳。
     </string>
-    
+
     <!-- Wallpaper showing a galaxy -->
     <string name="wallpaper_galaxy">星系</string>
     <string name="wallpaper_galaxy_author">Google</string>
@@ -112,15 +114,15 @@
     <string name="wallpaper_deepsea">深海</string>
     <string name="wallpaper_deepsea_author">Samsung</string>
     <string name="wallpaper_deepsea_desc">半透明水母在深海中缓缓游动。</string>
-    
+
     <!-- Wallpaper showing a clock -->
     <string name="wallpaper_clock">极地时钟</string>
     <string name="wallpaper_clock_author">Google</string>
     <string name="wallpaper_clock_desc">
         以顺时针圆弧显示日期和时间：月、日、小时、分和秒。
     </string>
-    
-	<!-- Wallpaper showing nexus -->
+
+    <!-- Wallpaper showing nexus -->
     <string name="wallpaper_nexus">交错光幕</string>
     <string name="wallpaper_nexus_author">Google</string>
     <string name="wallpaper_nexus_desc">
@@ -142,7 +144,7 @@
     <string name="vis3_desc">显示当前所播放任意曲目的频谱。</string>
     <string name="vis4_desc">模仿一个模拟测声计。</string>
     <string name="vis5_desc">汇聚所有的音乐可视化效果，使用三维效果缓慢旋转。</string>
-    
+
     <!-- Polar clock: title of settings activity -->
     <string name="clock_settings">极地时钟设置</string>
     <!-- Polar clock: label for "show seconds" pref -->
@@ -152,21 +154,21 @@
     <!-- Polar clock: label for "palette" pref -->
     <string name="palette">调色板</string>
 
-	<!-- Polar clock: palette name -->
+    <!-- Polar clock: palette name -->
     <string name="palette_gray">铁灰色</string>
-	<!-- Polar clock: palette name -->
+    <!-- Polar clock: palette name -->
     <string name="palette_violet">午夜</string>
-	<!-- Polar clock: palette name -->
+    <!-- Polar clock: palette name -->
     <string name="palette_matrix">绿屏</string>
-	<!-- Polar clock: palette name -->
+    <!-- Polar clock: palette name -->
     <string name="palette_white_c">北极熊（动态）</string>
-	<!-- Polar clock: palette name -->
+    <!-- Polar clock: palette name -->
     <string name="palette_black_c">黑洞（动态）</string>
-	<!-- Polar clock: palette name -->
+    <!-- Polar clock: palette name -->
     <string name="palette_halloween">南瓜派</string>
-	<!-- Polar clock: palette name -->
+    <!-- Polar clock: palette name -->
     <string name="palette_zenburn">异国水果沙拉</string>
-	<!-- Polar clock: palette name -->
+    <!-- Polar clock: palette name -->
     <string name="palette_oceanic">蓝色激光</string>
 
     <!-- Settings UI -->
@@ -258,7 +260,8 @@
     <string name="pref_openweather_api_key_dialog">请输入 OpenWeather API 密钥</string>
     <string name="pref_openweather_api_key_summary_set">已配置 API 密钥</string>
     <string name="pref_openweather_api_key_summary_unset">未配置 API 密钥</string>
-    <string name="phasebeam_ssion_message">小米系统需要手动授予“动态壁纸服务”权限，否则无法正常打开壁纸预览。\n\n点击确定后，请在权限管理页面找到“动态壁纸服务”并开启。</string>
+    <string name="phasebeam_ssion_message">
+        小米系统需要手动授予“动态壁纸服务”权限，否则无法正常打开壁纸预览。\n\n点击确定后，请在权限管理页面找到“动态壁纸服务”并开启。</string>
 
     <string name="grass_color_default">默认</string>
     <string name="grass_color_green">绿色</string>
@@ -336,8 +339,7 @@
     <string name="deepsea_apply_later">稍后</string>
     <string name="deepsea_custom_background_failed">背景保存失败</string>
 
-    <!-- Nexus高级设置 -->
-    <string name="pref_nexus_advanced_title">高级设置</string>
+    <!-- Nexus设置 -->
     <string name="pref_nexus_max_pulses">最大常规脉冲数</string>
     <string name="pref_nexus_max_pulses_summary">屏幕上同时显示的常规脉冲数量（默认:20）</string>
     <string name="pref_nexus_max_extras">最大额外脉冲数</string>
@@ -370,7 +372,8 @@
     <string name="musicvis_permission_denied">未授予音频权限，无法获取音频可视化效果</string>
     <string name="wallpaper_preview_not_supported">不支持壁纸预览</string>
     <string name="miui_permission_title">需要授予权限</string>
-    <string name="miui_permission_message">小米系统需要手动授予"动态壁纸服务"权限，否则无法正常打开壁纸预览。\n\n点击确定后，请在权限管理页面找到"动态壁纸服务"并开启。</string>
+    <string name="miui_permission_message">
+        小米系统需要手动授予"动态壁纸服务"权限，否则无法正常打开壁纸预览。\n\n点击确定后，请在权限管理页面找到"动态壁纸服务"并开启。</string>
     <string name="miui_permission_go_settings">去设置</string>
     <string name="miui_permission_continue">继续</string>
     <string name="miui_permission_open_failed">无法打开设置页面</string>
@@ -378,7 +381,8 @@
     <string name="about_app_info">应用信息</string>
     <string name="about_project_intro">项目简介</string>
     <string name="about_project_one_liner">经典动态壁纸重制</string>
-    <string name="about_project_description">经典 Android 动态壁纸，全面重制并适配新设备。RenderScript → OpenGL ES 2.0，高兼容、低功耗、GPU 加速。</string>
+    <string name="about_project_description">经典 Android 动态壁纸，全面重制并适配新设备。RenderScript → OpenGL ES
+        2.0，高兼容、低功耗、GPU 加速。</string>
     <string name="about_project_highlights">亮点</string>
     <string name="about_project_highlights_detail">低功耗、高兼容、原汁原味、GPU 加速、长期维护</string>
     <string name="about_links">链接与联系方式</string>
@@ -389,6 +393,7 @@
     <string name="about_qq">QQ</string>
     <string name="about_qq_number">3471348199</string>
     <string name="about_feedback">反馈</string>
+    <string name="about_bilibili">Bilibili主页</string>
     <string name="about_feedback_contact">反馈请通过上述联系方式</string>
     <string name="about_thanks">致谢</string>
     <string name="about_thanks_original">感谢原作者</string>

@@ -31,6 +31,7 @@ app/src - 副本 (3)/
 
 # Large local-only resources / notes
 RESOURCE/
+png/
 DebugTools/
 strings.txt
 cank.txt

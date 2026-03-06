@@ -30,13 +30,6 @@ public class GrassSettingsFragment extends PreferenceFragmentCompat {
     private SwitchPreferenceCompat mAccurateSunPref;
     private SwitchPreferenceCompat mSunPref;
     private SwitchPreferenceCompat mMoonPref;
-        // 新增：互斥相关控件声明
-        private SwitchPreferenceCompat mLegacyParticlesPref;
-        private SwitchPreferenceCompat mDandelionPref;
-        private androidx.preference.SeekBarPreference mDandelionCountPref;
-        private androidx.preference.SeekBarPreference mDandelionSpeedPref;
-        private SwitchPreferenceCompat mFireflyPref;
-        private androidx.preference.SeekBarPreference mFireflyCountPref;
 
     @Override
     public void onCreatePreferences(@Nullable Bundle savedInstanceState, @Nullable String rootKey) {
@@ -50,46 +43,36 @@ public class GrassSettingsFragment extends PreferenceFragmentCompat {
         mAccurateSunPref = findPreference("pref_grass_accurate_sun");
         mSunPref = findPreference("pref_grass_sun");
         mMoonPref = findPreference("pref_grass_moon");
-            // 新增：查找互斥相关控件
-            mLegacyParticlesPref = findPreference("pref_grass_legacy_particles");
-            mDandelionPref = findPreference("pref_grass_dandelion");
-            mDandelionCountPref = findPreference("pref_grass_dandelion_count");
-            mDandelionSpeedPref = findPreference("pref_grass_dandelion_speed");
-            mFireflyPref = findPreference("pref_grass_firefly");
-            mFireflyCountPref = findPreference("pref_grass_firefly_count");
 
-            // 新增：设置互斥监听
-            if (mLegacyParticlesPref != null) {
-                mLegacyParticlesPref.setOnPreferenceChangeListener((preference, newValue) -> {
-                    boolean enabled = newValue instanceof Boolean && (Boolean) newValue;
-                    updateParticlePreferencesState(enabled);
-                    return true;
-                });
-            }
-            if (mDandelionPref != null) {
-                mDandelionPref.setOnPreferenceChangeListener((preference, newValue) -> {
-                    if (mLegacyParticlesPref != null && mLegacyParticlesPref.isChecked()) {
-                        mDandelionPref.setChecked(false);
-                        return false;
-                    }
-                    updateParticlePreferencesState(false);
-                    return true;
-                });
-            }
-            if (mFireflyPref != null) {
-                mFireflyPref.setOnPreferenceChangeListener((preference, newValue) -> {
-                    if (mLegacyParticlesPref != null && mLegacyParticlesPref.isChecked()) {
-                        mFireflyPref.setChecked(false);
-                        return false;
-                    }
-                    updateParticlePreferencesState(false);
-                    return true;
-                });
-            }
+        // 新增互斥逻辑
+        SwitchPreferenceCompat legacyParticlesPref = findPreference("pref_grass_legacy_particles");
+        SwitchPreferenceCompat dandelionPref = findPreference("pref_grass_dandelion");
+        SwitchPreferenceCompat fireflyPref = findPreference("pref_grass_firefly");
 
-            // 初始化互斥状态
-            updateParticlePreferencesState(mLegacyParticlesPref != null && mLegacyParticlesPref.isChecked());
+        if (legacyParticlesPref != null) {
+            legacyParticlesPref.setOnPreferenceChangeListener((preference, newValue) -> {
+                boolean enabled = newValue instanceof Boolean && (Boolean) newValue;
+                if (dandelionPref != null) dandelionPref.setEnabled(!enabled);
+                if (fireflyPref != null) fireflyPref.setEnabled(!enabled);
+                return true;
+            });
+        }
+        if (dandelionPref != null) {
+            dandelionPref.setOnPreferenceChangeListener((preference, newValue) -> {
+                boolean enabled = newValue instanceof Boolean && (Boolean) newValue;
+                if (legacyParticlesPref != null) legacyParticlesPref.setEnabled(!enabled);
+                return true;
+            });
+        }
+        if (fireflyPref != null) {
+            fireflyPref.setOnPreferenceChangeListener((preference, newValue) -> {
+                boolean enabled = newValue instanceof Boolean && (Boolean) newValue;
+                if (legacyParticlesPref != null) legacyParticlesPref.setEnabled(!enabled);
+                return true;
+            });
+        }
 
+        // 保持原有太阳/月亮互斥逻辑
         if (mAccurateSunPref != null) {
             mAccurateSunPref.setOnPreferenceChangeListener((preference, newValue) -> {
                 boolean enable = newValue instanceof Boolean && (Boolean) newValue;
@@ -247,18 +230,4 @@ public class GrassSettingsFragment extends PreferenceFragmentCompat {
             mMoonPref.setEnabled(true);
         }
     }
-
-        // 新增：互斥逻辑实现
-        private void updateParticlePreferencesState(boolean legacyEnabled) {
-            // 原版粒子开启时，禁用新版蒲公英/萤火虫及其滑条
-            if (mDandelionPref != null) mDandelionPref.setEnabled(!legacyEnabled);
-            if (mDandelionCountPref != null) mDandelionCountPref.setEnabled(!legacyEnabled);
-            if (mDandelionSpeedPref != null) mDandelionSpeedPref.setEnabled(!legacyEnabled);
-            if (mFireflyPref != null) mFireflyPref.setEnabled(!legacyEnabled);
-            if (mFireflyCountPref != null) mFireflyCountPref.setEnabled(!legacyEnabled);
-            // 新版粒子任意开关开启时，禁用原版粒子开关
-            boolean newParticlesEnabled = (mDandelionPref != null && mDandelionPref.isChecked()) ||
-                                         (mFireflyPref != null && mFireflyPref.isChecked());
-            if (mLegacyParticlesPref != null) mLegacyParticlesPref.setEnabled(!newParticlesEnabled);
-        }
 }

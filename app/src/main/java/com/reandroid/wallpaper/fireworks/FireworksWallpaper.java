@@ -3,10 +3,19 @@ package com.reandroid.wallpaper.fireworks;
 import com.reandroid.wallpaper.gles.GLESScene;
 import com.reandroid.wallpaper.gles.GLESWallpaper;
 
-/* loaded from: classes.dex */
+/**
+ * 烟花壁纸主类
+ * 继承GLESWallpaper，创建烟花渲染场景
+ */
 public class FireworksWallpaper extends GLESWallpaper {
-    @Override // com.reandroid.wallpaper.gles.GLESWallpaper
-    protected GLESScene createScene(int i, int i2) {
-        return new FireworksGL(i, i2);
+    /**
+     * 创建渲染场景
+     * @param width 场景宽度
+     * @param height 场景高度
+     * @return 烟花渲染场景实例
+     */
+    @Override
+    protected GLESScene createScene(int width, int height) {
+        return new FireworksGL(width, height);
     }
 }

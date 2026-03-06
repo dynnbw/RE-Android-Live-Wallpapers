@@ -1,12 +1,12 @@
 package com.reandroid.wallpaper.grass;
 
-import com.reandroid.wallpaper.gles.GLESScene;
 import com.reandroid.wallpaper.gles.GLESWallpaper;
+import com.reandroid.wallpaper.gles.GLESScene;
 
-/* loaded from: classes.dex */
 public class GrassWallpaper extends GLESWallpaper {
-    @Override // com.reandroid.wallpaper.gles.GLESWallpaper
-    protected GLESScene createScene(int i, int i2) {
-        return new GrassGL(i, i2);
+    @Override
+    protected GLESScene createScene(int width, int height) {
+        return new GrassGL(width, height);
     }
 }
+

@@ -3,28 +3,28 @@ package com.reandroid.wallpaper.grass;
 import android.app.Activity;
 import android.os.Bundle;
 
-/* loaded from: classes.dex */
 public class Grass extends Activity {
     private GrassView mView;
 
-    @Override // android.app.Activity
-    public void onCreate(Bundle bundle) {
-        super.onCreate(bundle);
-        GrassView grassView = new GrassView(this);
-        this.mView = grassView;
-        setContentView(grassView);
+    @Override
+    public void onCreate(Bundle icicle) {
+        super.onCreate(icicle);
+
+        mView = new GrassView(this);
+        setContentView(mView);
     }
 
-    @Override // android.app.Activity
+    @Override
     protected void onResume() {
         super.onResume();
-        this.mView.resume();
+        mView.resume();
     }
 
-    @Override // android.app.Activity
+    @Override
     protected void onPause() {
         super.onPause();
-        this.mView.pause();
+        mView.pause();
+
         Runtime.getRuntime().exit(0);
     }
 }

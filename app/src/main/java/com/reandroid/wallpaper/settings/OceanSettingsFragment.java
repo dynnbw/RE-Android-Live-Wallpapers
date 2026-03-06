@@ -3,119 +3,102 @@ package com.reandroid.wallpaper.settings;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.widget.Toast;
+
+import androidx.annotation.Nullable;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
+
 import com.reandroid.wallpaper.R;
-import com.reandroid.wallpaper.gles.GLESPreviewView;
-import com.reandroid.wallpaper.gles.GLESScene;
-import com.reandroid.wallpaper.ocean.OceanWallpaper;
 import com.reandroid.wallpaper.ocean.OceanWeatherGL;
+import com.reandroid.wallpaper.ocean.OceanWallpaper;
 
-/* loaded from: classes.dex */
 public class OceanSettingsFragment extends PreferenceFragmentCompat {
-    @Override // androidx.preference.PreferenceFragmentCompat
-    public void onCreatePreferences(Bundle bundle, String str) {
-        setPreferencesFromResource(R.xml.prefs_ocean, str);
-        PreviewPreference previewPreference = (PreviewPreference) findPreference("pref_preview");
-        if (previewPreference != null) {
-            previewPreference.setSceneFactory(new GLESPreviewView.SceneFactory() { // from class: com.reandroid.wallpaper.settings.OceanSettingsFragment$$ExternalSyntheticLambda2
-                @Override // com.reandroid.wallpaper.gles.GLESPreviewView.SceneFactory
-                public final GLESScene create(int i, int i2) {
-                    return OceanSettingsFragment.lambda$onCreatePreferences$0(i, i2);
-                }
-            });
+    @Override
+    public void onCreatePreferences(@Nullable Bundle savedInstanceState, @Nullable String rootKey) {
+        setPreferencesFromResource(R.xml.prefs_ocean, rootKey);
+
+        PreviewPreference preview = findPreference("pref_preview");
+        if (preview != null) {
+            preview.setSceneFactory((width, height) -> new OceanWeatherGL(width, height));
         }
-        Preference findPreference = findPreference("pref_open_wallpaper_picker");
-        if (findPreference != null) {
-            findPreference.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() { // from class: com.reandroid.wallpaper.settings.OceanSettingsFragment$$ExternalSyntheticLambda3
-                @Override // androidx.preference.Preference.OnPreferenceClickListener
-                public final boolean onPreferenceClick(Preference preference) {
-                    return OceanSettingsFragment.this.m329xd43d5346(preference);
-                }
+
+        Preference openPicker = findPreference("pref_open_wallpaper_picker");
+        if (openPicker != null) {
+            openPicker.setOnPreferenceClickListener(pref -> {
+                launchLivePreview(OceanWallpaper.class);
+                return true;
             });
         }
     }
 
-    static /* synthetic */ GLESScene lambda$onCreatePreferences$0(int i, int i2) {
-        return new OceanWeatherGL(i, i2);
-    }
-
-    /* renamed from: lambda$onCreatePreferences$1$com-reandroid-wallpaper-settings-OceanSettingsFragment, reason: not valid java name */
-    /* synthetic */ boolean m329xd43d5346(Preference preference) {
-        launchLivePreview(OceanWallpaper.class);
-        return true;
-    }
-
-    private void launchLivePreview(Class<?> cls) {
+    private void launchLivePreview(Class<?> wallpaperClass) {
         if (isMIUI() && !hasShownMIUIPermissionDialog()) {
-            showMIUIPermissionDialog(cls);
+            showMIUIPermissionDialog(wallpaperClass);
             return;
         }
+
         try {
             Intent intent = new Intent();
-            ComponentName componentName = new ComponentName(requireContext(), cls);
+            ComponentName componentName = new ComponentName(requireContext(), wallpaperClass);
             intent.setAction("android.service.wallpaper.CHANGE_LIVE_WALLPAPER");
             intent.putExtra("android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT", componentName);
             startActivity(intent);
-        } catch (ActivityNotFoundException unused) {
-            Toast.makeText(requireContext(), "不支持壁纸预览", 0).show();
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(requireContext(), "不支持壁纸预览", Toast.LENGTH_SHORT).show();
         }
     }
 
     private boolean isMIUI() {
-        return (getSystemProperty("ro.miui.ui.version.name", "").isEmpty() && getSystemProperty("ro.miui.ui.version.code", "").isEmpty()) ? false : true;
+        return !getSystemProperty("ro.miui.ui.version.name", "").isEmpty()
+                || !getSystemProperty("ro.miui.ui.version.code", "").isEmpty();
     }
 
-    private String getSystemProperty(String str, String str2) {
+    private String getSystemProperty(String key, String defaultValue) {
         try {
-            return (String) Class.forName("android.os.SystemProperties").getMethod("get", String.class, String.class).invoke(null, str, str2);
-        } catch (Exception unused) {
-            return str2;
+            Class<?> sp = Class.forName("android.os.SystemProperties");
+            return (String) sp.getMethod("get", String.class, String.class)
+                    .invoke(null, key, defaultValue);
+        } catch (Exception e) {
+            return defaultValue;
         }
     }
 
     private boolean hasShownMIUIPermissionDialog() {
-        return requireContext().getSharedPreferences("wallpaper_prefs", 0).getBoolean("miui_permission_dialog_shown", false);
+        return requireContext().getSharedPreferences("wallpaper_prefs", 0)
+                .getBoolean("miui_permission_dialog_shown", false);
     }
 
     private void setMIUIPermissionDialogShown() {
-        requireContext().getSharedPreferences("wallpaper_prefs", 0).edit().putBoolean("miui_permission_dialog_shown", true).apply();
+        requireContext().getSharedPreferences("wallpaper_prefs", 0)
+                .edit()
+                .putBoolean("miui_permission_dialog_shown", true)
+                .apply();
     }
 
-    private void showMIUIPermissionDialog(final Class<?> cls) {
-        new AlertDialog.Builder(requireContext()).setTitle("需要授予权限").setMessage("小米系统需要手动授予\"动态壁纸服务\"权限，否则无法正常打开壁纸预览。\n\n点击确定后，请在权限管理页面找到\"动态壁纸服务\"并开启。").setPositiveButton("去设置", new DialogInterface.OnClickListener() { // from class: com.reandroid.wallpaper.settings.OceanSettingsFragment$$ExternalSyntheticLambda0
-            @Override // android.content.DialogInterface.OnClickListener
-            public final void onClick(DialogInterface dialogInterface, int i) {
-                OceanSettingsFragment.this.m330x298bdb24(dialogInterface, i);
-            }
-        }).setNeutralButton("继续", new DialogInterface.OnClickListener() { // from class: com.reandroid.wallpaper.settings.OceanSettingsFragment$$ExternalSyntheticLambda1
-            @Override // android.content.DialogInterface.OnClickListener
-            public final void onClick(DialogInterface dialogInterface, int i) {
-                OceanSettingsFragment.this.m331x2ac22e03(cls, dialogInterface, i);
-            }
-        }).setNegativeButton("取消", (DialogInterface.OnClickListener) null).show();
-    }
-
-    /* renamed from: lambda$showMIUIPermissionDialog$2$com-reandroid-wallpaper-settings-OceanSettingsFragment, reason: not valid java name */
-    /* synthetic */ void m330x298bdb24(DialogInterface dialogInterface, int i) {
-        setMIUIPermissionDialogShown();
-        try {
-            Intent intent = new Intent("android.settings.APPLICATION_DETAILS_SETTINGS");
-            intent.setData(Uri.parse("package:" + requireContext().getPackageName()));
-            startActivity(intent);
-        } catch (Exception unused) {
-            Toast.makeText(requireContext(), "无法打开设置页面", 0).show();
-        }
-    }
-
-    /* renamed from: lambda$showMIUIPermissionDialog$3$com-reandroid-wallpaper-settings-OceanSettingsFragment, reason: not valid java name */
-    /* synthetic */ void m331x2ac22e03(Class cls, DialogInterface dialogInterface, int i) {
-        setMIUIPermissionDialogShown();
-        launchLivePreview(cls);
+    private void showMIUIPermissionDialog(Class<?> wallpaperClass) {
+        new AlertDialog.Builder(requireContext())
+                .setTitle("需要授予权限")
+                .setMessage("小米系统需要手动授予\"动态壁纸服务\"权限，否则无法正常打开壁纸预览。\n\n点击确定后，请在权限管理页面找到\"动态壁纸服务\"并开启。")
+                .setPositiveButton("去设置", (dialog, which) -> {
+                    setMIUIPermissionDialogShown();
+                    try {
+                        Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                        intent.setData(Uri.parse("package:" + requireContext().getPackageName()));
+                        startActivity(intent);
+                    } catch (Exception e) {
+                        Toast.makeText(requireContext(), "无法打开设置页面", Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNeutralButton("继续", (dialog, which) -> {
+                    setMIUIPermissionDialogShown();
+                    launchLivePreview(wallpaperClass);
+                })
+                .setNegativeButton("取消", null)
+                .show();
     }
 }

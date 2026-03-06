@@ -6,117 +6,102 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.widget.Toast;
-import androidx.preference.EditTextPreference;
+
+import androidx.annotation.Nullable;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
+import androidx.preference.EditTextPreference;
+
 import com.reandroid.wallpaper.R;
 
-/* loaded from: classes.dex */
 public class ConfigSettingsFragment extends PreferenceFragmentCompat {
-    @Override // androidx.preference.PreferenceFragmentCompat
-    public void onCreatePreferences(Bundle bundle, String str) {
-        setPreferencesFromResource(R.xml.prefs_config, str);
-        final EditTextPreference editTextPreference = (EditTextPreference) findPreference("openweather_api_key");
-        if (editTextPreference != null) {
-            updateApiKeySummary(editTextPreference, editTextPreference.getText());
-            editTextPreference.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() { // from class: com.reandroid.wallpaper.settings.ConfigSettingsFragment$$ExternalSyntheticLambda0
-                @Override // androidx.preference.Preference.OnPreferenceChangeListener
-                public final boolean onPreferenceChange(Preference preference, Object obj) {
-                    return ConfigSettingsFragment.this.m266xbc1b99ff(editTextPreference, preference, obj);
-                }
+    @Override
+    public void onCreatePreferences(@Nullable Bundle savedInstanceState, @Nullable String rootKey) {
+        setPreferencesFromResource(R.xml.prefs_config, rootKey);
+
+        EditTextPreference apiKeyPref = findPreference("openweather_api_key");
+        if (apiKeyPref != null) {
+            updateApiKeySummary(apiKeyPref, apiKeyPref.getText());
+            apiKeyPref.setOnPreferenceChangeListener((preference, newValue) -> {
+                updateApiKeySummary(apiKeyPref, newValue);
+                return true;
             });
         }
-        final EditTextPreference editTextPreference2 = (EditTextPreference) findPreference("pref_preview_ratio");
-        if (editTextPreference2 != null) {
-            updatePreviewRatioSummary(editTextPreference2, editTextPreference2.getText());
-            editTextPreference2.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() { // from class: com.reandroid.wallpaper.settings.ConfigSettingsFragment$$ExternalSyntheticLambda1
-                @Override // androidx.preference.Preference.OnPreferenceChangeListener
-                public final boolean onPreferenceChange(Preference preference, Object obj) {
-                    return ConfigSettingsFragment.this.m267xe1afa300(editTextPreference2, preference, obj);
+
+        EditTextPreference previewRatioPref = findPreference("pref_preview_ratio");
+        if (previewRatioPref != null) {
+            updatePreviewRatioSummary(previewRatioPref, previewRatioPref.getText());
+            previewRatioPref.setOnPreferenceChangeListener((preference, newValue) -> {
+                String normalized = normalizeRatio(newValue);
+                if (normalized == null) {
+                    Toast.makeText(requireContext(), R.string.pref_preview_ratio_invalid, Toast.LENGTH_SHORT).show();
+                    return false;
                 }
+                String raw = newValue == null ? "" : newValue.toString().trim();
+                if (!normalized.equals(raw)) {
+                    previewRatioPref.setText(normalized);
+                    updatePreviewRatioSummary(previewRatioPref, normalized);
+                    return false;
+                }
+                updatePreviewRatioSummary(previewRatioPref, normalized);
+                return true;
             });
         }
-        Preference findPreference = findPreference("pref_apply_api");
-        if (findPreference != null) {
-            findPreference.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() { // from class: com.reandroid.wallpaper.settings.ConfigSettingsFragment$$ExternalSyntheticLambda2
-                @Override // androidx.preference.Preference.OnPreferenceClickListener
-                public final boolean onPreferenceClick(Preference preference) {
-                    return ConfigSettingsFragment.this.m268x743ac01(preference);
+
+        Preference applyApi = findPreference("pref_apply_api");
+        if (applyApi != null) {
+            applyApi.setOnPreferenceClickListener(pref -> {
+                try {
+                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://zhuanlan.zhihu.com/p/656012235"));
+                    startActivity(intent);
+                } catch (ActivityNotFoundException e) {
+                    Toast.makeText(requireContext(), "无法打开浏览器", Toast.LENGTH_SHORT).show();
                 }
+                return true;
             });
         }
     }
 
-    /* renamed from: lambda$onCreatePreferences$0$com-reandroid-wallpaper-settings-ConfigSettingsFragment, reason: not valid java name */
-    /* synthetic */ boolean m266xbc1b99ff(EditTextPreference editTextPreference, Preference preference, Object obj) {
-        updateApiKeySummary(editTextPreference, obj);
-        return true;
-    }
-
-    /* renamed from: lambda$onCreatePreferences$1$com-reandroid-wallpaper-settings-ConfigSettingsFragment, reason: not valid java name */
-    /* synthetic */ boolean m267xe1afa300(EditTextPreference editTextPreference, Preference preference, Object obj) {
-        String normalizeRatio = normalizeRatio(obj);
-        if (normalizeRatio == null) {
-            Toast.makeText(requireContext(), R.string.pref_preview_ratio_invalid, 0).show();
-            return false;
-        }
-        if (!normalizeRatio.equals(obj == null ? "" : obj.toString().trim())) {
-            editTextPreference.setText(normalizeRatio);
-            updatePreviewRatioSummary(editTextPreference, normalizeRatio);
-            return false;
-        }
-        updatePreviewRatioSummary(editTextPreference, normalizeRatio);
-        return true;
-    }
-
-    /* renamed from: lambda$onCreatePreferences$2$com-reandroid-wallpaper-settings-ConfigSettingsFragment, reason: not valid java name */
-    /* synthetic */ boolean m268x743ac01(Preference preference) {
-        try {
-            startActivity(new Intent("android.intent.action.VIEW", Uri.parse("https://zhuanlan.zhihu.com/p/656012235")));
-            return true;
-        } catch (ActivityNotFoundException unused) {
-            Toast.makeText(requireContext(), "无法打开浏览器", 0).show();
-            return true;
-        }
-    }
-
-    private void updateApiKeySummary(EditTextPreference editTextPreference, Object obj) {
-        if (TextUtils.isEmpty(obj == null ? "" : obj.toString())) {
-            editTextPreference.setSummary(R.string.pref_openweather_api_key_summary_unset);
+    private void updateApiKeySummary(EditTextPreference preference, Object value) {
+        String text = value == null ? "" : value.toString();
+        if (TextUtils.isEmpty(text)) {
+            preference.setSummary(R.string.pref_openweather_api_key_summary_unset);
         } else {
-            editTextPreference.setSummary(R.string.pref_openweather_api_key_summary_set);
+            preference.setSummary(R.string.pref_openweather_api_key_summary_set);
         }
     }
 
-    private void updatePreviewRatioSummary(EditTextPreference editTextPreference, Object obj) {
-        String trim = obj == null ? "" : obj.toString().trim();
-        if (TextUtils.isEmpty(trim)) {
-            editTextPreference.setSummary(R.string.pref_preview_ratio_summary);
+    private void updatePreviewRatioSummary(EditTextPreference preference, Object value) {
+        String text = value == null ? "" : value.toString().trim();
+        if (TextUtils.isEmpty(text)) {
+            preference.setSummary(R.string.pref_preview_ratio_summary);
         } else {
-            editTextPreference.setSummary(trim);
+            preference.setSummary(text);
         }
     }
 
-    private String normalizeRatio(Object obj) {
-        if (obj == null) {
+    @Nullable
+    private String normalizeRatio(Object value) {
+        if (value == null) {
             return null;
         }
-        String trim = obj.toString().trim();
-        if (TextUtils.isEmpty(trim)) {
+        String raw = value.toString().trim();
+        if (TextUtils.isEmpty(raw)) {
             return null;
         }
-        String[] split = trim.split(":");
-        if (split.length != 2) {
+        String[] parts = raw.split(":");
+        if (parts.length != 2) {
             return null;
         }
         try {
-            int parseInt = Integer.parseInt(split[0].trim());
-            int parseInt2 = Integer.parseInt(split[1].trim());
-            if (parseInt > 0 && parseInt2 > 0) {
-                return parseInt + ":" + parseInt2;
+            int w = Integer.parseInt(parts[0].trim());
+            int h = Integer.parseInt(parts[1].trim());
+            if (w <= 0 || h <= 0) {
+                return null;
             }
-        } catch (NumberFormatException unused) {
+            return w + ":" + h;
+        } catch (NumberFormatException e) {
+            return null;
         }
-        return null;
     }
 }

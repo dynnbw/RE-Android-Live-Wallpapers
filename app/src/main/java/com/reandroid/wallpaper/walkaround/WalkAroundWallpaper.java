@@ -3,10 +3,10 @@ package com.reandroid.wallpaper.walkaround;
 import com.reandroid.wallpaper.gles.GLESScene;
 import com.reandroid.wallpaper.gles.GLESWallpaper;
 
-/* loaded from: classes.dex */
 public class WalkAroundWallpaper extends GLESWallpaper {
-    @Override // com.reandroid.wallpaper.gles.GLESWallpaper
-    protected GLESScene createScene(int i, int i2) {
-        return new WalkAroundGL(i, i2, this);
+    @Override
+    protected GLESScene createScene(int width, int height) {
+        return new WalkAroundGL(width, height, this);
     }
 }
+

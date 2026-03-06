@@ -1,6 +1,5 @@
 package com.reandroid.wallpaper.weather;
 
-/* loaded from: classes.dex */
 public enum WeatherCondition {
     D1_CLEAR,
     D2_CLOUDY,

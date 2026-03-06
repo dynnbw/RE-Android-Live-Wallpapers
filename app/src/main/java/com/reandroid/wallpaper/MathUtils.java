@@ -2,284 +2,293 @@ package com.reandroid.wallpaper;
 
 import java.util.Random;
 
-/* loaded from: classes.dex */
 public final class MathUtils {
-    private static final float DEG_TO_RAD = 0.017453292f;
-    private static final float RAD_TO_DEG = 57.29578f;
+    // 使用 Math.PI 精确计算转换常量
+    private static final float DEG_TO_RAD = (float) (Math.PI / 180.0);
+    private static final float RAD_TO_DEG = (float) (180.0 / Math.PI);
     private static final Random sRandom = new Random();
-
-    public static float abs(float f) {
-        return f >= 0.0f ? f : -f;
-    }
-
-    public static float constrain(float f, float f2, float f3) {
-        return f < f2 ? f2 : f > f3 ? f3 : f;
-    }
-
-    public static int constrain(int i, int i2, int i3) {
-        return i < i2 ? i2 : i > i3 ? i3 : i;
-    }
-
-    public static long constrain(long j, long j2, long j3) {
-        return j < j2 ? j2 : j > j3 ? j3 : j;
-    }
-
-    public static float degrees(float f) {
-        return f * RAD_TO_DEG;
-    }
-
-    public static float dotProduct(float f, float f2, float f3, float f4) {
-        return (f * f3) + (f2 * f4);
-    }
-
-    public static float dotProduct(float f, float f2, float f3, float f4, float f5, float f6) {
-        return (f * f4) + (f2 * f5) + (f3 * f6);
-    }
-
-    public static boolean isInRange(float f, float f2, float f3) {
-        return f >= f2 && f <= f3;
-    }
-
-    public static boolean isInRange(int i, int i2, int i3) {
-        return i >= i2 && i <= i3;
-    }
-
-    public static float lerp(float f, float f2, float f3) {
-        return f + ((f2 - f) * f3);
-    }
-
-    public static float max(float f, float f2) {
-        return f > f2 ? f : f2;
-    }
-
-    public static float max(float f, float f2, float f3) {
-        if (f > f2) {
-            if (f > f3) {
-                return f;
-            }
-        } else if (f2 > f3) {
-            return f2;
-        }
-        return f3;
-    }
-
-    public static int max(int i, int i2) {
-        return i > i2 ? i : i2;
-    }
-
-    public static int max(int i, int i2, int i3) {
-        return i > i2 ? i > i3 ? i : i3 : i2 > i3 ? i2 : i3;
-    }
-
-    public static float min(float f, float f2) {
-        return f < f2 ? f : f2;
-    }
-
-    public static float min(float f, float f2, float f3) {
-        if (f < f2) {
-            if (f < f3) {
-                return f;
-            }
-        } else if (f2 < f3) {
-            return f2;
-        }
-        return f3;
-    }
-
-    public static int min(int i, int i2) {
-        return i < i2 ? i : i2;
-    }
-
-    public static int min(int i, int i2, int i3) {
-        return i < i2 ? i < i3 ? i : i3 : i2 < i3 ? i2 : i3;
-    }
-
-    public static float radians(float f) {
-        return f * DEG_TO_RAD;
-    }
-
-    public static float smoothStep(float f, float f2, float f3) {
-        if (f3 <= f) {
-            return 0.0f;
-        }
-        if (f3 >= f2) {
-            return 1.0f;
-        }
-        float f4 = (f3 - f) / (f2 - f);
-        return f4 * f4 * (3.0f - (f4 * 2.0f));
-    }
-
-    public static float square(float f) {
-        return f * f;
-    }
 
     private MathUtils() {
     }
 
-    public static float log(float f) {
-        return (float) Math.log(f);
+    // 数学运算
+    public static float abs(float value) {
+        return value >= 0 ? value : -value;
     }
 
-    public static float exp(float f) {
-        return (float) Math.exp(f);
+    // 约束函数
+    public static int constrain(int value, int min, int max) {
+        if (value < min) return min;
+        if (value > max) return max;
+        return value;
     }
 
-    public static float pow(float f, float f2) {
-        return (float) Math.pow(f, f2);
+    public static long constrain(long value, long min, long max) {
+        if (value < min) return min;
+        if (value > max) return max;
+        return value;
     }
 
-    public static float dist(float f, float f2, float f3, float f4) {
-        float f5 = f3 - f;
-        float f6 = f4 - f2;
-        return (float) Math.sqrt((f5 * f5) + (f6 * f6));
+    public static float constrain(float value, float min, float max) {
+        if (value < min) return min;
+        if (value > max) return max;
+        return value;
     }
 
-    public static float dist(float f, float f2, float f3, float f4, float f5, float f6) {
-        float f7 = f4 - f;
-        float f8 = f5 - f2;
-        float f9 = f6 - f3;
-        return (float) Math.sqrt((f7 * f7) + (f8 * f8) + (f9 * f9));
+    // 数学函数
+    public static float log(float value) {
+        return (float) Math.log(value);
     }
 
-    public static float magnitude(float f, float f2) {
-        return (float) Math.sqrt((f * f) + (f2 * f2));
+    public static float exp(float value) {
+        return (float) Math.exp(value);
     }
 
-    public static float magnitude(float f, float f2, float f3) {
-        return (float) Math.sqrt((f * f) + (f2 * f2) + (f3 * f3));
+    public static float pow(float base, float exponent) {
+        return (float) Math.pow(base, exponent);
     }
 
-    public static float mag(float f, float f2) {
-        return magnitude(f, f2);
+    // 最大值/最小值
+    public static float max(float a, float b) {
+        return a > b ? a : b;
     }
 
-    public static float mag(float f, float f2, float f3) {
-        return magnitude(f, f2, f3);
+    public static int max(int a, int b) {
+        return a > b ? a : b;
     }
 
-    public static float sq(float f) {
-        return square(f);
+    public static float max(float a, float b, float c) {
+        return a > b ? (a > c ? a : c) : (b > c ? b : c);
     }
 
-    public static float acos(float f) {
-        return (float) Math.acos(f);
-    }
-
-    public static float asin(float f) {
-        return (float) Math.asin(f);
-    }
-
-    public static float atan(float f) {
-        return (float) Math.atan(f);
-    }
-
-    public static float atan2(float f, float f2) {
-        return (float) Math.atan2(f, f2);
-    }
-
-    public static float tan(float f) {
-        return (float) Math.tan(f);
-    }
-
-    public static float normalize(float f, float f2, float f3) {
-        float f4 = f3 - f2;
-        if (Math.abs(f4) < Float.MIN_VALUE) {
-            return 0.0f;
+    public static int max(int a, int b, int c) {
+        if (a > b) {
+            return a > c ? a : c;
         }
-        return (f - f2) / f4;
+        return b > c ? b : c;
     }
 
-    public static float norm(float f, float f2, float f3) {
-        return normalize(f3, f, f2);
+    public static float min(float a, float b) {
+        return a < b ? a : b;
     }
 
-    public static float map(float f, float f2, float f3, float f4, float f5) {
-        return lerp(f4, f5, normalize(f, f2, f3));
+    public static int min(int a, int b) {
+        return a < b ? a : b;
     }
 
-    public static int randomInt(int i) {
-        if (i > 0) {
-            return (int) (sRandom.nextFloat() * i);
+    public static float min(float a, float b, float c) {
+        return a < b ? (a < c ? a : c) : (b < c ? b : c);
+    }
+
+    public static int min(int a, int b, int c) {
+        if (a < b) {
+            return a < c ? a : c;
         }
-        return 0;
+        return b < c ? b : c;
     }
 
-    public static int random(int i) {
-        return randomInt(i);
+    // 距离计算
+    public static float dist(float x1, float y1, float x2, float y2) {
+        float dx = x2 - x1;
+        float dy = y2 - y1;
+        return (float) Math.sqrt(dx * dx + dy * dy);
     }
 
-    public static int randomInt(int i, int i2) {
-        return i >= i2 ? i : i + ((int) (sRandom.nextFloat() * (i2 - i)));
+    public static float dist(float x1, float y1, float z1, float x2, float y2, float z2) {
+        float dx = x2 - x1;
+        float dy = y2 - y1;
+        float dz = z2 - z1;
+        return (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
     }
 
-    public static int random(int i, int i2) {
-        return randomInt(i, i2);
+    // 向量大小（模长）
+    public static float magnitude(float x, float y) {
+        return (float) Math.sqrt(x * x + y * y);
     }
 
-    public static float randomFloat(float f) {
-        if (f > 0.0f) {
-            return sRandom.nextFloat() * f;
-        }
-        return 0.0f;
+    public static float magnitude(float x, float y, float z) {
+        return (float) Math.sqrt(x * x + y * y + z * z);
+    }
+    
+    // 兼容性方法
+    public static float mag(float a, float b) {
+        return magnitude(a, b);
+    }
+    
+    public static float mag(float a, float b, float c) {
+        return magnitude(a, b, c);
     }
 
-    public static float random(float f) {
-        return randomFloat(f);
+    // 平方
+    public static float square(float value) {
+        return value * value;
+    }
+    
+    public static float sq(float value) {
+        return square(value);
     }
 
-    public static float randomFloat(float f, float f2) {
-        return f >= f2 ? f : f + (sRandom.nextFloat() * (f2 - f));
+    // 角度/弧度转换
+    public static float radians(float degrees) {
+        return DEG_TO_RAD * degrees;
     }
 
-    public static float random(float f, float f2) {
-        return randomFloat(f, f2);
+    public static float degrees(float radians) {
+        return RAD_TO_DEG * radians;
     }
 
-    public static void setRandomSeed(long j) {
-        sRandom.setSeed(j);
+    // 三角函数
+    public static float acos(float value) {
+        return (float) Math.acos(value);
     }
 
-    public static void randomSeed(long j) {
-        setRandomSeed(j);
+    public static float asin(float value) {
+        return (float) Math.asin(value);
     }
 
-    public static float clamp(float f, float f2, float f3) {
-        return constrain(f, f2, f3);
+    public static float atan(float value) {
+        return (float) Math.atan(value);
     }
 
-    public static int clamp(int i, int i2, int i3) {
-        return constrain(i, i2, i3);
+    public static float atan2(float y, float x) {
+        return (float) Math.atan2(y, x);
     }
 
-    public static long clamp(long j, long j2, long j3) {
-        return constrain(j, j2, j3);
+    public static float tan(float angle) {
+        return (float) Math.tan(angle);
     }
 
-    public static float floor(float f) {
-        return (float) Math.floor(f);
+    // 线性插值
+    public static float lerp(float start, float end, float t) {
+        return start + (end - start) * t;
     }
 
-    public static float ceil(float f) {
-        return (float) Math.ceil(f);
+    // 归一化
+    public static float normalize(float value, float start, float stop) {
+        if (Math.abs(stop - start) < Float.MIN_VALUE) return 0f;
+        return (value - start) / (stop - start);
+    }
+    
+    public static float norm(float start, float stop, float value) {
+        return normalize(value, start, stop);
     }
 
-    public static float round(float f) {
-        return Math.round(f);
+    // 映射函数
+    public static float map(float value, float fromStart, float fromEnd, float toStart, float toEnd) {
+        float normalized = normalize(value, fromStart, fromEnd);
+        return lerp(toStart, toEnd, normalized);
     }
 
-    public static float sqrt(float f) {
-        return (float) Math.sqrt(f);
+    // 随机数生成
+    public static int randomInt(int bound) {
+        return bound > 0 ? (int) (sRandom.nextFloat() * bound) : 0;
+    }
+    
+    public static int random(int bound) {
+        return randomInt(bound);
     }
 
-    public static float sin(float f) {
-        return (float) Math.sin(f);
+    public static int randomInt(int min, int max) {
+        if (min >= max) return min;
+        return min + (int) (sRandom.nextFloat() * (max - min));
+    }
+    
+    public static int random(int min, int max) {
+        return randomInt(min, max);
     }
 
-    public static float cos(float f) {
-        return (float) Math.cos(f);
+    public static float randomFloat(float bound) {
+        return bound > 0 ? sRandom.nextFloat() * bound : 0f;
+    }
+    
+    public static float random(float bound) {
+        return randomFloat(bound);
     }
 
-    public static float angleBetween(float f, float f2, float f3, float f4) {
-        return (float) Math.atan2(f4 - f2, f3 - f);
+    public static float randomFloat(float min, float max) {
+        if (min >= max) return min;
+        return min + sRandom.nextFloat() * (max - min);
+    }
+    
+    public static float random(float min, float max) {
+        return randomFloat(min, max);
+    }
+
+    public static void setRandomSeed(long seed) {
+        sRandom.setSeed(seed);
+    }
+    
+    public static void randomSeed(long seed) {
+        setRandomSeed(seed);
+    }
+
+    // 实用函数
+    public static float clamp(float value, float min, float max) {
+        return constrain(value, min, max);
+    }
+    
+    public static int clamp(int value, int min, int max) {
+        return constrain(value, min, max);
+    }
+    
+    public static long clamp(long value, long min, long max) {
+        return constrain(value, min, max);
+    }
+    
+    public static boolean isInRange(float value, float min, float max) {
+        return value >= min && value <= max;
+    }
+    
+    public static boolean isInRange(int value, int min, int max) {
+        return value >= min && value <= max;
+    }
+    
+    // 平滑插值函数
+    public static float smoothStep(float edge0, float edge1, float x) {
+        if (x <= edge0) return 0f;
+        if (x >= edge1) return 1f;
+        
+        x = (x - edge0) / (edge1 - edge0);
+        return x * x * (3 - 2 * x);
+    }
+    
+    // 其他实用数学函数
+    public static float floor(float value) {
+        return (float) Math.floor(value);
+    }
+    
+    public static float ceil(float value) {
+        return (float) Math.ceil(value);
+    }
+    
+    public static float round(float value) {
+        return (float) Math.round(value);
+    }
+    
+    public static float sqrt(float value) {
+        return (float) Math.sqrt(value);
+    }
+    
+    public static float sin(float angle) {
+        return (float) Math.sin(angle);
+    }
+    
+    public static float cos(float angle) {
+        return (float) Math.cos(angle);
+    }
+    
+    // 计算两点间的角度（弧度）
+    public static float angleBetween(float x1, float y1, float x2, float y2) {
+        return (float) Math.atan2(y2 - y1, x2 - x1);
+    }
+    
+    // 计算点积（2D）
+    public static float dotProduct(float x1, float y1, float x2, float y2) {
+        return x1 * x2 + y1 * y2;
+    }
+    
+    // 计算点积（3D）
+    public static float dotProduct(float x1, float y1, float z1, float x2, float y2, float z2) {
+        return x1 * x2 + y1 * y2 + z1 * z2;
     }
 }

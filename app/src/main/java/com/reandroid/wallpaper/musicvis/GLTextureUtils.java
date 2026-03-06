@@ -6,39 +6,39 @@ import android.graphics.BitmapFactory;
 import android.opengl.GLES20;
 import android.opengl.GLUtils;
 
-/* loaded from: classes.dex */
 public final class GLTextureUtils {
-    private GLTextureUtils() {
+    private GLTextureUtils() {}
+
+    public static int loadTexture(Resources res, int resId) {
+        return loadTexture(res, resId, true, false);
     }
 
-    public static int loadTexture(Resources resources, int i) {
-        return loadTexture(resources, i, true, false);
-    }
+    public static int loadTexture(Resources res, int resId, boolean linear, boolean repeat) {
+        final int[] textures = new int[1];
+        GLES20.glGenTextures(1, textures, 0);
+        int textureId = textures[0];
+        if (textureId == 0) return 0;
 
-    public static int loadTexture(Resources resources, int i, boolean z, boolean z2) {
-        int[] iArr = new int[1];
-        GLES20.glGenTextures(1, iArr, 0);
-        int i2 = iArr[0];
-        if (i2 == 0) {
-            return 0;
-        }
-        BitmapFactory.Options options = new BitmapFactory.Options();
+        final BitmapFactory.Options options = new BitmapFactory.Options();
         options.inScaled = false;
-        Bitmap decodeResource = BitmapFactory.decodeResource(resources, i, options);
-        if (decodeResource == null) {
-            GLES20.glDeleteTextures(1, iArr, 0);
+        Bitmap bitmap = BitmapFactory.decodeResource(res, resId, options);
+        if (bitmap == null) {
+            GLES20.glDeleteTextures(1, textures, 0);
             return 0;
         }
-        GLES20.glBindTexture(3553, i2);
-        int i3 = z ? 9729 : 9728;
-        int i4 = z ? 9729 : 9728;
-        int i5 = z2 ? 10497 : 33071;
-        GLES20.glTexParameteri(3553, 10241, i3);
-        GLES20.glTexParameteri(3553, 10240, i4);
-        GLES20.glTexParameteri(3553, 10242, i5);
-        GLES20.glTexParameteri(3553, 10243, i5);
-        GLUtils.texImage2D(3553, 0, decodeResource, 0);
-        decodeResource.recycle();
-        return i2;
+
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, textureId);
+        int minFilter = linear ? GLES20.GL_LINEAR : GLES20.GL_NEAREST;
+        int magFilter = linear ? GLES20.GL_LINEAR : GLES20.GL_NEAREST;
+        int wrap = repeat ? GLES20.GL_REPEAT : GLES20.GL_CLAMP_TO_EDGE;
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, minFilter);
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, magFilter);
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, wrap);
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, wrap);
+
+        GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bitmap, 0);
+        bitmap.recycle();
+
+        return textureId;
     }
 }

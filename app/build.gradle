@@ -2,6 +2,41 @@ plugins {
     id 'com.android.application'
 }
 
+import java.math.RoundingMode
+import java.util.Properties
+
+def versionPropsFile = rootProject.file('gradle.properties')
+def versionProps = new Properties()
+if (versionPropsFile.exists()) {
+    versionPropsFile.withInputStream { versionProps.load(it) }
+}
+
+def appVersionCode = (versionProps.getProperty('APP_VERSION_CODE', '1') as String).toInteger()
+def appVersionName = versionProps.getProperty('APP_VERSION_NAME', '1.0') as String
+
+def bumpAppVersion = {
+    Properties props = new Properties()
+    if (versionPropsFile.exists()) {
+        versionPropsFile.withInputStream { props.load(it) }
+    }
+
+    int currentCode = (props.getProperty('APP_VERSION_CODE', '1') as String).toInteger()
+    String currentName = props.getProperty('APP_VERSION_NAME', '1.0') as String
+
+    BigDecimal nextName = new BigDecimal(currentName)
+            .add(new BigDecimal('0.1'))
+            .setScale(1, RoundingMode.HALF_UP)
+
+    props.setProperty('APP_VERSION_CODE', String.valueOf(currentCode + 1))
+    props.setProperty('APP_VERSION_NAME', nextName.toPlainString())
+
+    versionPropsFile.withOutputStream { output ->
+        props.store(output, 'App version managed by Gradle')
+    }
+
+    println("[version] Release built. Next versionName=${nextName.toPlainString()}, versionCode=${currentCode + 1}")
+}
+
 android {
 	compileSdk 33
 	namespace "com.reandroid.wallpaper"
@@ -14,8 +49,8 @@ android {
         applicationId "com.reandroid.wallpaper"
         minSdk 19
         targetSdk 33
-        versionCode 1
-        versionName "1.0"
+        versionCode appVersionCode
+        versionName appVersionName
     }
 
     compileOptions {
@@ -53,4 +88,15 @@ dependencies {
     implementation 'com.google.android.material:material:1.4.0'
     implementation 'androidx.preference:preference:1.1.1'
     implementation 'androidx.viewpager2:viewpager2:1.0.0'
+}
+
+def shouldBumpAfterBuild = false
+gradle.taskGraph.whenReady { graph ->
+    shouldBumpAfterBuild = graph.hasTask(':app:assembleRelease') || graph.hasTask('assembleRelease')
+}
+
+gradle.buildFinished { result ->
+    if (shouldBumpAfterBuild && result.failure == null) {
+        bumpAppVersion()
+    }
 }

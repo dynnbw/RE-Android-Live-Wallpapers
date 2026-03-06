@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+
 <wallpaper xmlns:android="http://schemas.android.com/apk/res/android"
+    android:author="@string/wallpaper_ocean_author"
     android:description="@string/wallpaper_ocean_desc"
-    android:settingsActivity="com.reandroid.wallpaper.settings.OceanSettingsActivity"
     android:thumbnail="@drawable/icon_sea"
-    android:author="@string/wallpaper_ocean_author"/>
+    android:showMetadataInPreview="true"
+    android:settingsActivity="com.reandroid.wallpaper.settings.OceanSettingsActivity" />

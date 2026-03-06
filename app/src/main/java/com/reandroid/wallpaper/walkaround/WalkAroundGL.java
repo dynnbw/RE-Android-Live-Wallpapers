@@ -4,247 +4,234 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.SurfaceTexture;
 import android.hardware.Camera;
+import android.opengl.GLES11Ext;
 import android.opengl.GLES20;
 import android.opengl.Matrix;
+import android.os.Build;
+import android.view.Surface;
 import android.view.WindowManager;
+
 import androidx.core.content.ContextCompat;
 import androidx.preference.PreferenceManager;
+
 import com.reandroid.wallpaper.R;
 import com.reandroid.wallpaper.gles.GLESScene;
 import com.reandroid.wallpaper.gles.RawResourceLoader;
+
 import java.io.IOException;
-import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import java.util.List;
 
-/* loaded from: classes.dex */
 public class WalkAroundGL extends GLESScene {
-    private Camera mCamera;
-    private int mCameraId;
-    private int mCameraRotation;
     private final Context mContext;
-    private int mDisplayRotation;
-    private boolean mHasPrefInit;
-    private boolean mMirrorFront;
-    private final float[] mMvp;
-    private int mMvpLoc;
-    private int mOesTexId;
-    private FloatBuffer mPosBuffer;
-    private int mPosLoc;
-    private int mPreviewHeight;
-    private int mPreviewWidth;
+
     private int mProgram;
-    private int mSamplerLoc;
-    private SurfaceTexture mSurfaceTexture;
-    private FloatBuffer mTexBuffer;
+    private int mPosLoc;
     private int mTexLoc;
-    private final float[] mTexMatrix;
+    private int mMvpLoc;
     private int mTexMatrixLoc;
-    private boolean mUseFront;
+    private int mSamplerLoc;
 
-    private float getTargetRatioForDisplay(int i, int i2, int i3) {
-        float f;
-        float f2;
-        if (i2 <= 0 || i3 <= 0) {
-            return 1.0f;
-        }
-        if (i == 0 || i == 2) {
-            f = i3;
-            f2 = i2;
-        } else {
-            f = i2;
-            f2 = i3;
-        }
-        return f / f2;
+    private int mOesTexId;
+    private SurfaceTexture mSurfaceTexture;
+    private Camera mCamera;
+    private int mCameraId = -1;
+    private int mCameraRotation = 0;
+    private int mPreviewWidth = 0;
+    private int mPreviewHeight = 0;
+    private int mDisplayRotation = Surface.ROTATION_0;
+
+    private FloatBuffer mPosBuffer;
+    private FloatBuffer mTexBuffer;
+
+    private final float[] mMvp = new float[16];
+    private final float[] mTexMatrix = new float[16];
+
+    private boolean mUseFront = false;
+    private boolean mMirrorFront = true;
+    private boolean mHasPrefInit = false;
+
+    public WalkAroundGL(int width, int height, Context context) {
+        super(width, height);
+        mContext = context.getApplicationContext();
+        float[] quadPos = RawResourceLoader.readRawFloatArray(mContext.getResources(), R.raw.walkaround_quad_pos);
+        float[] quadTex = RawResourceLoader.readRawFloatArray(mContext.getResources(), R.raw.walkaround_quad_tex);
+        mPosBuffer = toFloatBuffer(quadPos);
+        mTexBuffer = toFloatBuffer(quadTex);
+        Matrix.setIdentityM(mMvp, 0);
+        Matrix.setIdentityM(mTexMatrix, 0);
     }
 
-    @Override // com.reandroid.wallpaper.gles.GLESScene
+    @Override
     protected void onCreate() {
+        // no-op
     }
 
-    public WalkAroundGL(int i, int i2, Context context) {
-        super(i, i2);
-        this.mCameraId = -1;
-        this.mCameraRotation = 0;
-        this.mPreviewWidth = 0;
-        this.mPreviewHeight = 0;
-        this.mDisplayRotation = 0;
-        float[] fArr = new float[16];
-        this.mMvp = fArr;
-        float[] fArr2 = new float[16];
-        this.mTexMatrix = fArr2;
-        this.mUseFront = false;
-        this.mMirrorFront = true;
-        this.mHasPrefInit = false;
-        Context applicationContext = context.getApplicationContext();
-        this.mContext = applicationContext;
-        float[] readRawFloatArray = RawResourceLoader.readRawFloatArray(applicationContext.getResources(), R.raw.walkaround_quad_pos);
-        float[] readRawFloatArray2 = RawResourceLoader.readRawFloatArray(applicationContext.getResources(), R.raw.walkaround_quad_tex);
-        this.mPosBuffer = toFloatBuffer(readRawFloatArray);
-        this.mTexBuffer = toFloatBuffer(readRawFloatArray2);
-        Matrix.setIdentityM(fArr, 0);
-        Matrix.setIdentityM(fArr2, 0);
-    }
-
-    @Override // com.reandroid.wallpaper.gles.GLESScene
+    @Override
     public void start() {
         ensureCamera();
     }
 
-    @Override // com.reandroid.wallpaper.gles.GLESScene
+    @Override
     public void stop() {
         releaseCamera();
     }
 
-    @Override // com.reandroid.wallpaper.gles.GLESScene
+    @Override
     public void release() {
         releaseCamera();
-        int i = this.mProgram;
-        if (i != 0) {
-            GLES20.glDeleteProgram(i);
-            this.mProgram = 0;
+        if (mProgram != 0) {
+            GLES20.glDeleteProgram(mProgram);
+            mProgram = 0;
         }
-        int i2 = this.mOesTexId;
-        if (i2 != 0) {
-            GLES20.glDeleteTextures(1, new int[]{i2}, 0);
-            this.mOesTexId = 0;
+        if (mOesTexId != 0) {
+            int[] tex = new int[] { mOesTexId };
+            GLES20.glDeleteTextures(1, tex, 0);
+            mOesTexId = 0;
         }
     }
 
-    @Override // com.reandroid.wallpaper.gles.GLESScene
-    public void resize(int i, int i2) {
-        super.resize(i, i2);
+    @Override
+    public void resize(int width, int height) {
+        super.resize(width, height);
         updateMvp();
     }
 
-    @Override // com.reandroid.wallpaper.gles.GLESScene
-    public void drawFrame(long j) {
+    @Override
+    public void drawFrame(long timeMs) {
         initGLIfNeeded();
-        if (this.mProgram == 0) {
-            return;
-        }
+        if (mProgram == 0) return;
+
         updatePrefs();
         ensureCamera();
-        GLES20.glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-        GLES20.glClear(16384);
-        GLES20.glViewport(0, 0, this.mWidth, this.mHeight);
-        SurfaceTexture surfaceTexture = this.mSurfaceTexture;
-        if (surfaceTexture == null) {
+
+        GLES20.glClearColor(0f, 0f, 0f, 1f);
+        GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);
+        GLES20.glViewport(0, 0, mWidth, mHeight);
+
+        if (mSurfaceTexture == null) return;
+
+        try {
+            mSurfaceTexture.updateTexImage();
+            mSurfaceTexture.getTransformMatrix(mTexMatrix);
+        } catch (RuntimeException ignored) {
             return;
         }
-        try {
-            surfaceTexture.updateTexImage();
-            this.mSurfaceTexture.getTransformMatrix(this.mTexMatrix);
-            float[] fArr = new float[16];
-            buildTexMatrix(fArr);
-            GLES20.glUseProgram(this.mProgram);
-            GLES20.glUniformMatrix4fv(this.mMvpLoc, 1, false, this.mMvp, 0);
-            GLES20.glUniformMatrix4fv(this.mTexMatrixLoc, 1, false, fArr, 0);
-            GLES20.glUniform1i(this.mSamplerLoc, 0);
-            GLES20.glActiveTexture(33984);
-            GLES20.glBindTexture(36197, this.mOesTexId);
-            GLES20.glEnableVertexAttribArray(this.mPosLoc);
-            GLES20.glEnableVertexAttribArray(this.mTexLoc);
-            GLES20.glVertexAttribPointer(this.mPosLoc, 2, 5126, false, 0, (Buffer) this.mPosBuffer);
-            GLES20.glVertexAttribPointer(this.mTexLoc, 2, 5126, false, 0, (Buffer) this.mTexBuffer);
-            GLES20.glDrawArrays(5, 0, 4);
-            GLES20.glDisableVertexAttribArray(this.mPosLoc);
-            GLES20.glDisableVertexAttribArray(this.mTexLoc);
-        } catch (RuntimeException unused) {
-        }
+
+        float[] tex = new float[16];
+        buildTexMatrix(tex);
+
+        GLES20.glUseProgram(mProgram);
+        GLES20.glUniformMatrix4fv(mMvpLoc, 1, false, mMvp, 0);
+        GLES20.glUniformMatrix4fv(mTexMatrixLoc, 1, false, tex, 0);
+        GLES20.glUniform1i(mSamplerLoc, 0);
+
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE0);
+        GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, mOesTexId);
+
+        GLES20.glEnableVertexAttribArray(mPosLoc);
+        GLES20.glEnableVertexAttribArray(mTexLoc);
+        GLES20.glVertexAttribPointer(mPosLoc, 2, GLES20.GL_FLOAT, false, 0, mPosBuffer);
+        GLES20.glVertexAttribPointer(mTexLoc, 2, GLES20.GL_FLOAT, false, 0, mTexBuffer);
+
+        GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4);
+
+        GLES20.glDisableVertexAttribArray(mPosLoc);
+        GLES20.glDisableVertexAttribArray(mTexLoc);
     }
 
     private void initGLIfNeeded() {
-        if (this.mProgram != 0) {
+        if (mProgram != 0) return;
+
+        String vs = RawResourceLoader.readRawText(mContext.getResources(), R.raw.walkaround_vs);
+        String fs = RawResourceLoader.readRawText(mContext.getResources(), R.raw.walkaround_fs);
+        int v = loadShader(GLES20.GL_VERTEX_SHADER, vs);
+        int f = loadShader(GLES20.GL_FRAGMENT_SHADER, fs);
+        if (v == 0 || f == 0) return;
+
+        mProgram = GLES20.glCreateProgram();
+        GLES20.glAttachShader(mProgram, v);
+        GLES20.glAttachShader(mProgram, f);
+        GLES20.glLinkProgram(mProgram);
+        int[] linkStatus = new int[1];
+        GLES20.glGetProgramiv(mProgram, GLES20.GL_LINK_STATUS, linkStatus, 0);
+        if (linkStatus[0] == 0) {
+            GLES20.glDeleteProgram(mProgram);
+            mProgram = 0;
             return;
         }
-        String readRawText = RawResourceLoader.readRawText(this.mContext.getResources(), R.raw.walkaround_vs);
-        String readRawText2 = RawResourceLoader.readRawText(this.mContext.getResources(), R.raw.walkaround_fs);
-        int loadShader = loadShader(35633, readRawText);
-        int loadShader2 = loadShader(35632, readRawText2);
-        if (loadShader == 0 || loadShader2 == 0) {
-            return;
-        }
-        int glCreateProgram = GLES20.glCreateProgram();
-        this.mProgram = glCreateProgram;
-        GLES20.glAttachShader(glCreateProgram, loadShader);
-        GLES20.glAttachShader(this.mProgram, loadShader2);
-        GLES20.glLinkProgram(this.mProgram);
-        int[] iArr = new int[1];
-        GLES20.glGetProgramiv(this.mProgram, 35714, iArr, 0);
-        if (iArr[0] == 0) {
-            GLES20.glDeleteProgram(this.mProgram);
-            this.mProgram = 0;
-            return;
-        }
-        this.mPosLoc = GLES20.glGetAttribLocation(this.mProgram, "aPosition");
-        this.mTexLoc = GLES20.glGetAttribLocation(this.mProgram, "aTexCoord");
-        this.mMvpLoc = GLES20.glGetUniformLocation(this.mProgram, "uMVP");
-        this.mTexMatrixLoc = GLES20.glGetUniformLocation(this.mProgram, "uTexMatrix");
-        this.mSamplerLoc = GLES20.glGetUniformLocation(this.mProgram, "uTex");
-        int createOesTexture = createOesTexture();
-        this.mOesTexId = createOesTexture;
-        if (createOesTexture != 0) {
-            this.mSurfaceTexture = new SurfaceTexture(this.mOesTexId);
-            this.mSurfaceTexture.setDefaultBufferSize(this.mWidth, this.mHeight);
+
+        mPosLoc = GLES20.glGetAttribLocation(mProgram, "aPosition");
+        mTexLoc = GLES20.glGetAttribLocation(mProgram, "aTexCoord");
+        mMvpLoc = GLES20.glGetUniformLocation(mProgram, "uMVP");
+        mTexMatrixLoc = GLES20.glGetUniformLocation(mProgram, "uTexMatrix");
+        mSamplerLoc = GLES20.glGetUniformLocation(mProgram, "uTex");
+
+        mOesTexId = createOesTexture();
+        if (mOesTexId != 0) {
+            mSurfaceTexture = new SurfaceTexture(mOesTexId);
+            if (Build.VERSION.SDK_INT >= 16) {
+                mSurfaceTexture.setDefaultBufferSize(mWidth, mHeight);
+            }
         }
     }
 
     private void updatePrefs() {
-        SharedPreferences defaultSharedPreferences = PreferenceManager.getDefaultSharedPreferences(this.mContext);
-        boolean z = defaultSharedPreferences.getBoolean("walkaround_use_front", false);
-        boolean z2 = defaultSharedPreferences.getBoolean("walkaround_mirror_front", true);
-        if (this.mHasPrefInit && z == this.mUseFront && z2 == this.mMirrorFront) {
-            return;
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(mContext);
+        boolean useFront = prefs.getBoolean("walkaround_use_front", false);
+        boolean mirrorFront = prefs.getBoolean("walkaround_mirror_front", true);
+        if (!mHasPrefInit || useFront != mUseFront || mirrorFront != mMirrorFront) {
+            mUseFront = useFront;
+            mMirrorFront = mirrorFront;
+            mHasPrefInit = true;
+            restartCamera();
         }
-        this.mUseFront = z;
-        this.mMirrorFront = z2;
-        this.mHasPrefInit = true;
-        restartCamera();
     }
 
     private void ensureCamera() {
-        int i;
-        if (this.mCamera == null && ContextCompat.checkSelfPermission(this.mContext, "android.permission.CAMERA") == 0 && this.mSurfaceTexture != null) {
-            int findCameraId = findCameraId(this.mUseFront);
-            if (findCameraId == -1) {
-                findCameraId = findCameraId(!this.mUseFront);
+        if (mCamera != null) return;
+        if (ContextCompat.checkSelfPermission(mContext, android.Manifest.permission.CAMERA)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            return;
+        }
+        if (mSurfaceTexture == null) return;
+
+        int id = findCameraId(mUseFront);
+        if (id == -1) {
+            id = findCameraId(!mUseFront);
+        }
+        if (id == -1) return;
+
+        try {
+            mCamera = Camera.open(id);
+            mCameraId = id;
+
+            Camera.Parameters params = mCamera.getParameters();
+            mDisplayRotation = getDisplayRotation();
+            float targetRatio = getTargetRatioForDisplay(mDisplayRotation, mWidth, mHeight);
+            Camera.Size size = chooseBestSize(params.getSupportedPreviewSizes(), targetRatio);
+            if (size != null) {
+                params.setPreviewSize(size.width, size.height);
+                mPreviewWidth = size.width;
+                mPreviewHeight = size.height;
             }
-            if (findCameraId == -1) {
-                return;
+            if (params.getSupportedFocusModes() != null
+                    && params.getSupportedFocusModes().contains(Camera.Parameters.FOCUS_MODE_CONTINUOUS_VIDEO)) {
+                params.setFocusMode(Camera.Parameters.FOCUS_MODE_CONTINUOUS_VIDEO);
             }
-            try {
-                Camera open = Camera.open(findCameraId);
-                this.mCamera = open;
-                this.mCameraId = findCameraId;
-                Camera.Parameters parameters = open.getParameters();
-                int displayRotation = getDisplayRotation();
-                this.mDisplayRotation = displayRotation;
-                Camera.Size chooseBestSize = chooseBestSize(parameters.getSupportedPreviewSizes(), getTargetRatioForDisplay(displayRotation, this.mWidth, this.mHeight));
-                if (chooseBestSize != null) {
-                    parameters.setPreviewSize(chooseBestSize.width, chooseBestSize.height);
-                    this.mPreviewWidth = chooseBestSize.width;
-                    this.mPreviewHeight = chooseBestSize.height;
-                }
-                if (parameters.getSupportedFocusModes() != null && parameters.getSupportedFocusModes().contains("continuous-video")) {
-                    parameters.setFocusMode("continuous-video");
-                }
-                this.mCamera.setParameters(parameters);
-                int cameraDisplayOrientation = getCameraDisplayOrientation(findCameraId, this.mDisplayRotation);
-                this.mCameraRotation = cameraDisplayOrientation;
-                this.mCamera.setDisplayOrientation(cameraDisplayOrientation);
-                this.mCamera.setPreviewTexture(this.mSurfaceTexture);
-                int i2 = this.mPreviewWidth;
-                if (i2 > 0 && (i = this.mPreviewHeight) > 0) {
-                    this.mSurfaceTexture.setDefaultBufferSize(i2, i);
-                }
-                this.mCamera.startPreview();
-                updateMvp();
-            } catch (IOException | RuntimeException unused) {
-                releaseCamera();
+            mCamera.setParameters(params);
+            mCameraRotation = getCameraDisplayOrientation(id, mDisplayRotation);
+            mCamera.setDisplayOrientation(mCameraRotation);
+            mCamera.setPreviewTexture(mSurfaceTexture);
+            if (Build.VERSION.SDK_INT >= 16 && mPreviewWidth > 0 && mPreviewHeight > 0) {
+                mSurfaceTexture.setDefaultBufferSize(mPreviewWidth, mPreviewHeight);
             }
+            mCamera.startPreview();
+            updateMvp();
+        } catch (RuntimeException | IOException e) {
+            releaseCamera();
         }
     }
 
@@ -254,153 +241,145 @@ public class WalkAroundGL extends GLESScene {
     }
 
     private void releaseCamera() {
-        Camera camera = this.mCamera;
-        if (camera != null) {
+        if (mCamera != null) {
             try {
-                camera.stopPreview();
-            } catch (RuntimeException unused) {
+                mCamera.stopPreview();
+            } catch (RuntimeException ignored) {
             }
-            this.mCamera.release();
-            this.mCamera = null;
-            this.mCameraId = -1;
-            this.mCameraRotation = 0;
-            this.mPreviewWidth = 0;
-            this.mPreviewHeight = 0;
+            mCamera.release();
+            mCamera = null;
+            mCameraId = -1;
+            mCameraRotation = 0;
+            mPreviewWidth = 0;
+            mPreviewHeight = 0;
         }
     }
 
-    private int findCameraId(boolean z) {
-        int numberOfCameras = Camera.getNumberOfCameras();
-        Camera.CameraInfo cameraInfo = new Camera.CameraInfo();
-        for (int i = 0; i < numberOfCameras; i++) {
-            Camera.getCameraInfo(i, cameraInfo);
-            if (z && cameraInfo.facing == 1) {
-                return i;
-            }
-            if (!z && cameraInfo.facing == 0) {
-                return i;
-            }
+    private int findCameraId(boolean front) {
+        int count = Camera.getNumberOfCameras();
+        Camera.CameraInfo info = new Camera.CameraInfo();
+        for (int i = 0; i < count; i++) {
+            Camera.getCameraInfo(i, info);
+            if (front && info.facing == Camera.CameraInfo.CAMERA_FACING_FRONT) return i;
+            if (!front && info.facing == Camera.CameraInfo.CAMERA_FACING_BACK) return i;
         }
         return -1;
     }
 
     private int getDisplayRotation() {
-        WindowManager windowManager = (WindowManager) this.mContext.getSystemService("window");
-        if (windowManager != null) {
-            return windowManager.getDefaultDisplay().getRotation();
-        }
-        return 0;
+        WindowManager wm = (WindowManager) mContext.getSystemService(Context.WINDOW_SERVICE);
+        return wm != null ? wm.getDefaultDisplay().getRotation() : Surface.ROTATION_0;
     }
 
-    private int getCameraDisplayOrientation(int i, int i2) {
-        Camera.CameraInfo cameraInfo = new Camera.CameraInfo();
-        Camera.getCameraInfo(i, cameraInfo);
-        int i3 = i2 == 1 ? 90 : i2 == 2 ? 180 : i2 == 3 ? 270 : 0;
-        if (cameraInfo.facing == 1) {
-            return (360 - ((cameraInfo.orientation + i3) % 360)) % 360;
+    private int getCameraDisplayOrientation(int cameraId, int displayRotation) {
+        Camera.CameraInfo info = new Camera.CameraInfo();
+        Camera.getCameraInfo(cameraId, info);
+        int degrees = 0;
+        if (displayRotation == Surface.ROTATION_90) degrees = 90;
+        else if (displayRotation == Surface.ROTATION_180) degrees = 180;
+        else if (displayRotation == Surface.ROTATION_270) degrees = 270;
+
+        int result;
+        if (info.facing == Camera.CameraInfo.CAMERA_FACING_FRONT) {
+            result = (info.orientation + degrees) % 360;
+            result = (360 - result) % 360;
+        } else {
+            result = (info.orientation - degrees + 360) % 360;
         }
-        return ((cameraInfo.orientation - i3) + 360) % 360;
+        return result;
     }
 
-    private Camera.Size chooseBestSize(List<Camera.Size> list, float f) {
-        Camera.Size size = null;
-        if (list == null || list.isEmpty()) {
-            return null;
-        }
-        float f2 = Float.MAX_VALUE;
-        int i = 0;
-        for (Camera.Size size2 : list) {
-            float abs = Math.abs((size2.width / size2.height) - f);
-            int i2 = size2.width * size2.height;
-            if (abs < f2 || (Math.abs(abs - f2) < 0.001f && i2 > i)) {
-                size = size2;
-                f2 = abs;
-                i = i2;
+    private Camera.Size chooseBestSize(List<Camera.Size> sizes, float targetRatio) {
+        if (sizes == null || sizes.isEmpty()) return null;
+        Camera.Size best = null;
+        float bestDiff = Float.MAX_VALUE;
+        int bestArea = 0;
+        for (Camera.Size size : sizes) {
+            float ratio = (float) size.width / (float) size.height;
+            float diff = Math.abs(ratio - targetRatio);
+            int area = size.width * size.height;
+            if (diff < bestDiff || (Math.abs(diff - bestDiff) < 0.001f && area > bestArea)) {
+                bestDiff = diff;
+                best = size;
+                bestArea = area;
             }
         }
-        return size != null ? size : list.get(0);
+        return best != null ? best : sizes.get(0);
+    }
+
+    private float getTargetRatioForDisplay(int displayRotation, int width, int height) {
+        if (width <= 0 || height <= 0) return 1f;
+        boolean portrait = displayRotation == Surface.ROTATION_0
+                || displayRotation == Surface.ROTATION_180;
+        return portrait ? (float) height / (float) width : (float) width / (float) height;
     }
 
     private void updateMvp() {
-        float f;
-        float f2;
-        if (this.mWidth <= 0 || this.mHeight <= 0) {
-            return;
+        if (mWidth <= 0 || mHeight <= 0) return;
+        int pw = mPreviewWidth > 0 ? mPreviewWidth : mWidth;
+        int ph = mPreviewHeight > 0 ? mPreviewHeight : mHeight;
+        boolean swap = mCameraRotation == 90 || mCameraRotation == 270;
+        float camAspect = swap ? (float) ph / (float) pw : (float) pw / (float) ph;
+        float viewAspect = (float) mWidth / (float) mHeight;
+        float scaleX = 1f;
+        float scaleY = 1f;
+        if (viewAspect > camAspect) {
+            scaleX = viewAspect / camAspect;
+        } else if (viewAspect < camAspect) {
+            scaleY = camAspect / viewAspect;
         }
-        int i = this.mPreviewWidth;
-        if (i <= 0) {
-            i = this.mWidth;
-        }
-        int i2 = this.mPreviewHeight;
-        if (i2 <= 0) {
-            i2 = this.mHeight;
-        }
-        int i3 = this.mCameraRotation;
-        float f3 = i3 == 90 || i3 == 270 ? i2 / i : i / i2;
-        float f4 = this.mWidth / this.mHeight;
-        if (f4 > f3) {
-            f = f4 / f3;
-        } else {
-            if (f4 < f3) {
-                f2 = f3 / f4;
-                f = 1.0f;
-                Matrix.setIdentityM(this.mMvp, 0);
-                Matrix.scaleM(this.mMvp, 0, f, f2, 1.0f);
-            }
-            f = 1.0f;
-        }
-        f2 = 1.0f;
-        Matrix.setIdentityM(this.mMvp, 0);
-        Matrix.scaleM(this.mMvp, 0, f, f2, 1.0f);
+        Matrix.setIdentityM(mMvp, 0);
+        Matrix.scaleM(mMvp, 0, scaleX, scaleY, 1f);
     }
 
-    private void buildTexMatrix(float[] fArr) {
-        System.arraycopy(this.mTexMatrix, 0, fArr, 0, 16);
-        if (this.mUseFront && this.mMirrorFront) {
-            float[] fArr2 = new float[16];
-            Matrix.setIdentityM(fArr2, 0);
-            Matrix.translateM(fArr2, 0, 1.0f, 0.0f, 0.0f);
-            Matrix.scaleM(fArr2, 0, -1.0f, 1.0f, 1.0f);
-            float[] fArr3 = new float[16];
-            Matrix.multiplyMM(fArr3, 0, fArr2, 0, fArr, 0);
-            System.arraycopy(fArr3, 0, fArr, 0, 16);
+    private void buildTexMatrix(float[] out) {
+        System.arraycopy(mTexMatrix, 0, out, 0, 16);
+
+        // Use SurfaceTexture's matrix plus optional mirror; avoid double-rotating.
+
+        if (mUseFront && mMirrorFront) {
+            float[] mirror = new float[16];
+            Matrix.setIdentityM(mirror, 0);
+            Matrix.translateM(mirror, 0, 1f, 0f, 0f);
+            Matrix.scaleM(mirror, 0, -1f, 1f, 1f);
+            float[] temp = new float[16];
+            Matrix.multiplyMM(temp, 0, mirror, 0, out, 0);
+            System.arraycopy(temp, 0, out, 0, 16);
         }
     }
 
     private int createOesTexture() {
-        int[] iArr = new int[1];
-        GLES20.glGenTextures(1, iArr, 0);
-        int i = iArr[0];
-        if (i == 0) {
+        int[] tex = new int[1];
+        GLES20.glGenTextures(1, tex, 0);
+        int id = tex[0];
+        if (id == 0) return 0;
+        GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, id);
+        GLES20.glTexParameteri(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR);
+        GLES20.glTexParameteri(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR);
+        GLES20.glTexParameteri(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE);
+        GLES20.glTexParameteri(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE);
+        return id;
+    }
+
+    private int loadShader(int type, String source) {
+        int shader = GLES20.glCreateShader(type);
+        GLES20.glShaderSource(shader, source);
+        GLES20.glCompileShader(shader);
+        int[] compiled = new int[1];
+        GLES20.glGetShaderiv(shader, GLES20.GL_COMPILE_STATUS, compiled, 0);
+        if (compiled[0] == 0) {
+            GLES20.glDeleteShader(shader);
             return 0;
         }
-        GLES20.glBindTexture(36197, i);
-        GLES20.glTexParameteri(36197, 10241, 9729);
-        GLES20.glTexParameteri(36197, 10240, 9729);
-        GLES20.glTexParameteri(36197, 10242, 33071);
-        GLES20.glTexParameteri(36197, 10243, 33071);
-        return i;
+        return shader;
     }
 
-    private int loadShader(int i, String str) {
-        int glCreateShader = GLES20.glCreateShader(i);
-        GLES20.glShaderSource(glCreateShader, str);
-        GLES20.glCompileShader(glCreateShader);
-        int[] iArr = new int[1];
-        GLES20.glGetShaderiv(glCreateShader, 35713, iArr, 0);
-        if (iArr[0] != 0) {
-            return glCreateShader;
-        }
-        GLES20.glDeleteShader(glCreateShader);
-        return 0;
-    }
-
-    private FloatBuffer toFloatBuffer(float[] fArr) {
-        ByteBuffer allocateDirect = ByteBuffer.allocateDirect(fArr.length * 4);
-        allocateDirect.order(ByteOrder.nativeOrder());
-        FloatBuffer asFloatBuffer = allocateDirect.asFloatBuffer();
-        asFloatBuffer.put(fArr);
-        asFloatBuffer.position(0);
-        return asFloatBuffer;
+    private FloatBuffer toFloatBuffer(float[] data) {
+        ByteBuffer bb = ByteBuffer.allocateDirect(data.length * 4);
+        bb.order(ByteOrder.nativeOrder());
+        FloatBuffer fb = bb.asFloatBuffer();
+        fb.put(data);
+        fb.position(0);
+        return fb;
     }
 }

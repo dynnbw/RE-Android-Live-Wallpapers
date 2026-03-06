@@ -4,11 +4,15 @@ import android.content.Context;
 import android.opengl.GLSurfaceView;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
+
 import com.reandroid.wallpaper.gles.GLESScene;
+
 import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.opengles.GL10;
 
-/* loaded from: classes.dex */
+/**
+ * 草地壁纸 GL 视图（适配 WallpaperService）
+ */
 public class GrassView extends GLSurfaceView implements GLSurfaceView.Renderer {
     private static final String TAG = "GrassView";
     private GLESScene mGrassGL;
@@ -19,15 +23,18 @@ public class GrassView extends GLSurfaceView implements GLSurfaceView.Renderer {
         init();
     }
 
-    public GrassView(Context context, AttributeSet attributeSet) {
-        super(context, attributeSet);
+    public GrassView(Context context, AttributeSet attrs) {
+        super(context, attrs);
         init();
     }
 
     private void init() {
+        // 设置EGL版本（GLES2.0）
         setEGLContextClientVersion(2);
         setRenderer(this);
-        setRenderMode(1);
+        // 连续渲染（动态壁纸需要）
+        setRenderMode(RENDERMODE_CONTINUOUSLY);
+        // 禁用渲染线程暂停（壁纸后台运行）
         setPreserveEGLContextOnPause(true);
     }
 
@@ -39,49 +46,49 @@ public class GrassView extends GLSurfaceView implements GLSurfaceView.Renderer {
         onPause();
     }
 
-    public void setGrassResources(GLESScene gLESScene) {
-        this.mGrassGL = gLESScene;
+    /**
+     * 设置资源（必须调用，传递给 GrassGL）
+     */
+    public void setGrassResources(GLESScene grassGL) {
+        mGrassGL = grassGL;
     }
 
-    @Override // android.opengl.GLSurfaceView.Renderer
-    public void onSurfaceCreated(GL10 gl10, EGLConfig eGLConfig) {
-        GLESScene gLESScene = this.mGrassGL;
-        if (gLESScene != null) {
-            gLESScene.setResources(getResources());
-            this.mGrassGL.start();
+    @Override
+    public void onSurfaceCreated(GL10 gl, EGLConfig config) {
+        if (mGrassGL != null) {
+            mGrassGL.setResources(getResources());
+            mGrassGL.start();
         }
-        this.mLastFrameTime = System.currentTimeMillis();
+        mLastFrameTime = System.currentTimeMillis();
     }
 
-    @Override // android.opengl.GLSurfaceView.Renderer
-    public void onSurfaceChanged(GL10 gl10, int i, int i2) {
-        GLESScene gLESScene = this.mGrassGL;
-        if (gLESScene != null) {
-            gLESScene.resize(i, i2);
+    @Override
+    public void onSurfaceChanged(GL10 gl, int width, int height) {
+        if (mGrassGL != null) {
+            mGrassGL.resize(width, height);
         }
     }
 
-    @Override // android.opengl.GLSurfaceView.Renderer
-    public void onDrawFrame(GL10 gl10) {
-        long currentTimeMillis = System.currentTimeMillis();
-        GLESScene gLESScene = this.mGrassGL;
-        if (gLESScene != null) {
-            gLESScene.drawFrame(currentTimeMillis);
+    @Override
+    public void onDrawFrame(GL10 gl) {
+        long now = System.currentTimeMillis();
+        if (mGrassGL != null) {
+            mGrassGL.drawFrame(now);
         }
-        this.mLastFrameTime = currentTimeMillis;
+        mLastFrameTime = now;
     }
 
-    @Override // android.view.View
-    public boolean onTouchEvent(MotionEvent motionEvent) {
-        return super.onTouchEvent(motionEvent);
+    @Override
+    public boolean onTouchEvent(MotionEvent event) {
+        // 可添加触摸交互（如点击生成风）
+        return super.onTouchEvent(event);
     }
 
-    @Override // android.opengl.GLSurfaceView
+    @Override
     public void onPause() {
         super.onPause();
-        GLESScene gLESScene = this.mGrassGL;
-        if (gLESScene != null) {
-            gLESScene.stop();
+        if (mGrassGL != null) {
+            mGrassGL.stop();
         }
     }
 }

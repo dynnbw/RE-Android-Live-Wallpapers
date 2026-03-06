@@ -7,532 +7,599 @@ import android.opengl.GLUtils;
 import android.opengl.Matrix;
 import android.util.Log;
 import android.view.MotionEvent;
-import androidx.recyclerview.widget.ItemTouchHelper;
+
 import com.reandroid.wallpaper.R;
 import com.reandroid.wallpaper.gles.GLESScene;
 import com.reandroid.wallpaper.gles.RawResourceLoader;
-import java.nio.Buffer;
+
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import java.util.Random;
 
-/* loaded from: classes.dex */
 public class BlueSeaGL extends GLESScene {
-    private static final int BASE_HEIGHT = 800;
-    private static final int BASE_WIDTH = 480;
-    private static final long GLOW_DURATION_MS = 550;
-    private static final int JELLY_COUNT = 20;
-    private static final float JELLY_SPEED_MAX = 46.0f;
-    private static final float JELLY_SPEED_MIN = 18.0f;
-    private static final long JELLY_TURN_INTERVAL_MAX_MS = 1800;
-    private static final long JELLY_TURN_INTERVAL_MIN_MS = 700;
-    private static final int PANE_COUNT = 5;
-    private static final int PARTICLE_COUNT = 40;
     private static final String TAG = "BlueSeaGL";
-    private Texture mBackground;
-    private int mColorHandle;
-    private boolean mGlReady;
-    private boolean mInitialized;
-    private JellyState[] mJellies;
-    private long mLastTimeMs;
-    private final float[] mModel;
-    private final float[] mMvp;
-    private int mMvpHandle;
-    private Texture mParticle;
-    private Particle[] mParticles;
-    private int mPositionHandle;
+
+    private static final int BASE_WIDTH = 480;
+    private static final int BASE_HEIGHT = 800;
+
+    private static final int PANE_COUNT = 5;
+    private static final int JELLY_COUNT = 20;
+
+    private static final long GLOW_DURATION_MS = 550L;
+
+    private static final int[] JELLY_X = {
+        200, 300, 20, 120, 140, 240, 60, 160, 80, 380,
+        300, 400, 70, 170, 40, 340, 100, 250, 120, 220
+    };
+
+    private static final int[] JELLY_Y = {
+        600, 100, 400, 600, 300, 500, 200, 500, 400, 300,
+        400, 600, 300, 500, 100, 500, 500, 200, 500, 100
+    };
+
+    private static final int[] JELLY_PANE_OFFSET = {
+        0, 0, 1, 1, 2, 2, 3, 3, 4, 4,
+        0, 0, 1, 1, 2, 2, 0, 0, 1, 1
+    };
+
+    private static final JellyConfig[] JELLY_CONFIGS = new JellyConfig[] {
+        new JellyConfig(R.drawable.bluesea_bubble_1, R.drawable.bluesea_bubble_press, 180, 1000, 5.8f, 9.1f),
+        new JellyConfig(R.drawable.bluesea_bubble_4, R.drawable.bluesea_bubble_press, 162, 1300, 7.7f, 5.6f),
+        new JellyConfig(R.drawable.bluesea_bubble_1, R.drawable.bluesea_bubble_press, 170, 1500, 6.5f, 7.7f),
+        new JellyConfig(R.drawable.bluesea_bubble_4, R.drawable.bluesea_bubble_press, 200, 1100, 8.2f, 7.4f),
+        new JellyConfig(R.drawable.bluesea_bubble_1, R.drawable.bluesea_bubble_press, 180, 1200, 5.2f, 9.9f),
+        new JellyConfig(R.drawable.bluesea_bubble_4, R.drawable.bluesea_bubble_press, 160, 1600, 7.9f, 5.8f),
+        new JellyConfig(R.drawable.bluesea_bubble_1, R.drawable.bluesea_bubble_press, 200, 1000, 5.8f, 9.1f),
+        new JellyConfig(R.drawable.bluesea_bubble_4, R.drawable.bluesea_bubble_press, 160, 1300, 7.7f, 5.6f),
+        new JellyConfig(R.drawable.bluesea_bubble_1, R.drawable.bluesea_bubble_press, 170, 1500, 7.5f, 6.7f),
+        new JellyConfig(R.drawable.bluesea_bubble_4, R.drawable.bluesea_bubble_press, 190, 1100, 8.4f, 7.2f),
+        new JellyConfig(R.drawable.bluesea_bubble_1_blur1, R.drawable.bluesea_bubble_press_blur1, 150, 1200, 8.2f, 5.9f),
+        new JellyConfig(R.drawable.bluesea_bubble_4_blur1, R.drawable.bluesea_bubble_press_blur1, 140, 1600, 7.9f, 8.4f),
+        new JellyConfig(R.drawable.bluesea_bubble_1_blur1, R.drawable.bluesea_bubble_press_blur1, 140, 1800, 6.2f, 5.4f),
+        new JellyConfig(R.drawable.bluesea_bubble_4_blur1, R.drawable.bluesea_bubble_press_blur1, 150, 1600, 5.7f, 8.2f),
+        new JellyConfig(R.drawable.bluesea_bubble_1_blur1, R.drawable.bluesea_bubble_press_blur1, 130, 1200, 8.3f, 6.9f),
+        new JellyConfig(R.drawable.bluesea_bubble_4_blur1, R.drawable.bluesea_bubble_press_blur1, 150, 1500, 6.2f, 7.5f),
+        new JellyConfig(R.drawable.bluesea_bubble_1_blur2, R.drawable.bluesea_bubble_press_blur2, 120, 1300, 7.1f, 5.8f),
+        new JellyConfig(R.drawable.bluesea_bubble_4_blur2, R.drawable.bluesea_bubble_press_blur2, 110, 1700, 5.9f, 7.1f),
+        new JellyConfig(R.drawable.bluesea_bubble_1_blur2, R.drawable.bluesea_bubble_press_blur2, 100, 1100, 8.0f, 6.7f),
+        new JellyConfig(R.drawable.bluesea_bubble_4_blur2, R.drawable.bluesea_bubble_press_blur2, 120, 1000, 6.8f, 5.8f)
+    };
+
+    private static final int PARTICLE_COUNT = 40;
+    private static final long JELLY_TURN_INTERVAL_MIN_MS = 700L;
+    private static final long JELLY_TURN_INTERVAL_MAX_MS = 1800L;
+    private static final float JELLY_SPEED_MIN = 18.0f;
+    private static final float JELLY_SPEED_MAX = 46.0f;
+
+    private final Random mRandom = new Random();
+
     private int mProgram;
-    private final float[] mProjection;
-    private final Random mRandom;
-    private int mSamplerHandle;
-    private float mScale;
-    private float mScaleX;
-    private float mScaleY;
-    private FloatBuffer mTexBuffer;
+    private int mPositionHandle;
     private int mTexCoordHandle;
+    private int mMvpHandle;
+    private int mColorHandle;
+    private int mSamplerHandle;
+
     private FloatBuffer mVertexBuffer;
+    private FloatBuffer mTexBuffer;
+
+    private final float[] mProjection = new float[16];
+    private final float[] mModel = new float[16];
+    private final float[] mMvp = new float[16];
+
+    private boolean mInitialized;
+    private boolean mGlReady;
+
     private float mXOffset;
-    private static final int[] JELLY_X = {ItemTouchHelper.Callback.DEFAULT_DRAG_ANIMATION_DURATION, 300, 20, 120, 140, 240, 60, 160, 80, 380, 300, 400, 70, 170, 40, 340, 100, ItemTouchHelper.Callback.DEFAULT_SWIPE_ANIMATION_DURATION, 120, 220};
-    private static final int[] JELLY_Y = {600, 100, 400, 600, 300, 500, ItemTouchHelper.Callback.DEFAULT_DRAG_ANIMATION_DURATION, 500, 400, 300, 400, 600, 300, 500, 100, 500, 500, ItemTouchHelper.Callback.DEFAULT_DRAG_ANIMATION_DURATION, 500, 100};
-    private static final int[] JELLY_PANE_OFFSET = {0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 0, 0, 1, 1, 2, 2, 0, 0, 1, 1};
-    private static final JellyConfig[] JELLY_CONFIGS = {new JellyConfig(R.drawable.bluesea_bubble_1, R.drawable.bluesea_bubble_press, 180.0f, 1000.0f, 5.8f, 9.1f), new JellyConfig(R.drawable.bluesea_bubble_4, R.drawable.bluesea_bubble_press, 162.0f, 1300.0f, 7.7f, 5.6f), new JellyConfig(R.drawable.bluesea_bubble_1, R.drawable.bluesea_bubble_press, 170.0f, 1500.0f, 6.5f, 7.7f), new JellyConfig(R.drawable.bluesea_bubble_4, R.drawable.bluesea_bubble_press, 200.0f, 1100.0f, 8.2f, 7.4f), new JellyConfig(R.drawable.bluesea_bubble_1, R.drawable.bluesea_bubble_press, 180.0f, 1200.0f, 5.2f, 9.9f), new JellyConfig(R.drawable.bluesea_bubble_4, R.drawable.bluesea_bubble_press, 160.0f, 1600.0f, 7.9f, 5.8f), new JellyConfig(R.drawable.bluesea_bubble_1, R.drawable.bluesea_bubble_press, 200.0f, 1000.0f, 5.8f, 9.1f), new JellyConfig(R.drawable.bluesea_bubble_4, R.drawable.bluesea_bubble_press, 160.0f, 1300.0f, 7.7f, 5.6f), new JellyConfig(R.drawable.bluesea_bubble_1, R.drawable.bluesea_bubble_press, 170.0f, 1500.0f, 7.5f, 6.7f), new JellyConfig(R.drawable.bluesea_bubble_4, R.drawable.bluesea_bubble_press, 190.0f, 1100.0f, 8.4f, 7.2f), new JellyConfig(R.drawable.bluesea_bubble_1_blur1, R.drawable.bluesea_bubble_press_blur1, 150.0f, 1200.0f, 8.2f, 5.9f), new JellyConfig(R.drawable.bluesea_bubble_4_blur1, R.drawable.bluesea_bubble_press_blur1, 140.0f, 1600.0f, 7.9f, 8.4f), new JellyConfig(R.drawable.bluesea_bubble_1_blur1, R.drawable.bluesea_bubble_press_blur1, 140.0f, 1800.0f, 6.2f, 5.4f), new JellyConfig(R.drawable.bluesea_bubble_4_blur1, R.drawable.bluesea_bubble_press_blur1, 150.0f, 1600.0f, 5.7f, 8.2f), new JellyConfig(R.drawable.bluesea_bubble_1_blur1, R.drawable.bluesea_bubble_press_blur1, 130.0f, 1200.0f, 8.3f, 6.9f), new JellyConfig(R.drawable.bluesea_bubble_4_blur1, R.drawable.bluesea_bubble_press_blur1, 150.0f, 1500.0f, 6.2f, 7.5f), new JellyConfig(R.drawable.bluesea_bubble_1_blur2, R.drawable.bluesea_bubble_press_blur2, 120.0f, 1300.0f, 7.1f, 5.8f), new JellyConfig(R.drawable.bluesea_bubble_4_blur2, R.drawable.bluesea_bubble_press_blur2, 110.0f, 1700.0f, 5.9f, 7.1f), new JellyConfig(R.drawable.bluesea_bubble_1_blur2, R.drawable.bluesea_bubble_press_blur2, 100.0f, 1100.0f, 8.0f, 6.7f), new JellyConfig(R.drawable.bluesea_bubble_4_blur2, R.drawable.bluesea_bubble_press_blur2, 120.0f, 1000.0f, 6.8f, 5.8f)};
+    private float mScaleX = 1.0f;
+    private float mScaleY = 1.0f;
+    private float mScale = 1.0f;
 
-    private int getJellyPlane(int i) {
-        if (i >= 16) {
-            return 2;
-        }
-        return i >= 10 ? 1 : 0;
+    private long mLastTimeMs;
+    private Texture mBackground;
+    private Texture mParticle;
+
+    private JellyState[] mJellies;
+    private Particle[] mParticles;
+
+    public BlueSeaGL(int width, int height) {
+        super(width, height);
     }
 
-    public BlueSeaGL(int i, int i2) {
-        super(i, i2);
-        this.mRandom = new Random();
-        this.mProjection = new float[16];
-        this.mModel = new float[16];
-        this.mMvp = new float[16];
-        this.mScaleX = 1.0f;
-        this.mScaleY = 1.0f;
-        this.mScale = 1.0f;
-    }
-
-    @Override // com.reandroid.wallpaper.gles.GLESScene
+    @Override
     protected void onCreate() {
-        if (this.mInitialized) {
+        if (mInitialized) {
             return;
         }
-        if (this.mResources == null) {
+        if (mResources == null) {
             Log.w(TAG, "onCreate() called without resources");
             return;
         }
-        this.mInitialized = true;
+        mInitialized = true;
+
         initBuffers();
         initScene();
     }
 
-    @Override // com.reandroid.wallpaper.gles.GLESScene
-    public void resize(int i, int i2) {
-        super.resize(i, i2);
-        float f = i;
-        float f2 = f / 480.0f;
-        this.mScaleX = f2;
-        float f3 = i2;
-        float f4 = f3 / 800.0f;
-        this.mScaleY = f4;
-        this.mScale = (f2 + f4) * 0.5f;
-        Matrix.orthoM(this.mProjection, 0, 0.0f, f, f3, 0.0f, -1.0f, 1.0f);
+    @Override
+    public void resize(int width, int height) {
+        super.resize(width, height);
+        mScaleX = width / (float) BASE_WIDTH;
+        mScaleY = height / (float) BASE_HEIGHT;
+        mScale = (mScaleX + mScaleY) * 0.5f;
+        Matrix.orthoM(mProjection, 0, 0.0f, width, height, 0.0f, -1.0f, 1.0f);
     }
 
-    @Override // com.reandroid.wallpaper.gles.GLESScene
-    public void drawFrame(long j) {
-        if (this.mInitialized) {
-            if (!this.mGlReady) {
-                initGlResources();
-                if (!this.mGlReady) {
-                    return;
-                }
+    @Override
+    public void drawFrame(long timeMs) {
+        if (!mInitialized) {
+            return;
+        }
+        if (!mGlReady) {
+            initGlResources();
+            if (!mGlReady) {
+                return;
             }
-            if (this.mLastTimeMs == 0) {
-                this.mLastTimeMs = j;
-            }
-            float f = (j - this.mLastTimeMs) * 0.001f;
-            this.mLastTimeMs = j;
-            updateJellies(j, f);
-            updateParticles(f);
-            GLES20.glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-            GLES20.glClear(16384);
-            drawBackground();
-            drawJellyPlane(2, j);
-            drawJellyPlane(1, j);
-            drawJellyPlane(0, j);
-            drawParticles();
+        }
+        if (mLastTimeMs == 0L) {
+            mLastTimeMs = timeMs;
+        }
+        float dt = (timeMs - mLastTimeMs) * 0.001f;
+        mLastTimeMs = timeMs;
+
+        updateJellies(timeMs, dt);
+        updateParticles(dt);
+
+        GLES20.glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+        GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);
+
+        drawBackground();
+        drawJellyPlane(2, timeMs);
+        drawJellyPlane(1, timeMs);
+        drawJellyPlane(0, timeMs);
+        drawParticles();
+    }
+
+    @Override
+    public void setOffset(float xOffset, float yOffset, int xPixels, int yPixels) {
+        mXOffset = xOffset;
+    }
+
+    @Override
+    public void onTouchEvent(MotionEvent event) {
+        if (event.getAction() == MotionEvent.ACTION_DOWN) {
+            triggerNearestGlow(event.getX(), event.getY());
         }
     }
 
-    @Override // com.reandroid.wallpaper.gles.GLESScene
-    public void setOffset(float f, float f2, int i, int i2) {
-        this.mXOffset = f;
-    }
-
-    @Override // com.reandroid.wallpaper.gles.GLESScene
-    public void onTouchEvent(MotionEvent motionEvent) {
-        if (motionEvent.getAction() == 0) {
-            triggerNearestGlow(motionEvent.getX(), motionEvent.getY());
-        }
-    }
-
-    @Override // com.reandroid.wallpaper.gles.GLESScene
+    @Override
     public void release() {
-        int i = this.mProgram;
-        if (i != 0) {
-            GLES20.glDeleteProgram(i);
-            this.mProgram = 0;
+        if (mProgram != 0) {
+            GLES20.glDeleteProgram(mProgram);
+            mProgram = 0;
         }
-        deleteTexture(this.mBackground);
-        deleteTexture(this.mParticle);
-        JellyState[] jellyStateArr = this.mJellies;
-        if (jellyStateArr != null) {
-            for (JellyState jellyState : jellyStateArr) {
-                deleteTexture(jellyState.image);
-                deleteTexture(jellyState.glow);
+        deleteTexture(mBackground);
+        deleteTexture(mParticle);
+        if (mJellies != null) {
+            for (JellyState jelly : mJellies) {
+                deleteTexture(jelly.image);
+                deleteTexture(jelly.glow);
             }
         }
-        this.mGlReady = false;
-        this.mInitialized = false;
+        mGlReady = false;
+        mInitialized = false;
     }
 
     private void initBuffers() {
-        this.mVertexBuffer = createBuffer(new float[]{-0.5f, -0.5f, 0.5f, -0.5f, -0.5f, 0.5f, 0.5f, 0.5f});
-        this.mTexBuffer = createBuffer(new float[]{0.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f});
+        float[] vertices = {
+            -0.5f, -0.5f,
+             0.5f, -0.5f,
+            -0.5f,  0.5f,
+             0.5f,  0.5f
+        };
+        float[] tex = {
+            0.0f, 1.0f,
+            1.0f, 1.0f,
+            0.0f, 0.0f,
+            1.0f, 0.0f
+        };
+        mVertexBuffer = createBuffer(vertices);
+        mTexBuffer = createBuffer(tex);
     }
 
     private void initProgram() {
-        int createProgram = createProgram(RawResourceLoader.readRawText(this.mResources, R.raw.bluesea_sprite_vs), RawResourceLoader.readRawText(this.mResources, R.raw.bluesea_sprite_fs));
-        this.mProgram = createProgram;
-        if (createProgram == 0) {
+        String vs = RawResourceLoader.readRawText(mResources, R.raw.bluesea_sprite_vs);
+        String fs = RawResourceLoader.readRawText(mResources, R.raw.bluesea_sprite_fs);
+        mProgram = createProgram(vs, fs);
+        if (mProgram == 0) {
             Log.e(TAG, "Failed to create sprite program");
         }
-        this.mPositionHandle = GLES20.glGetAttribLocation(this.mProgram, "aPosition");
-        this.mTexCoordHandle = GLES20.glGetAttribLocation(this.mProgram, "aTexCoord");
-        this.mMvpHandle = GLES20.glGetUniformLocation(this.mProgram, "uMvpMatrix");
-        this.mColorHandle = GLES20.glGetUniformLocation(this.mProgram, "uColor");
-        this.mSamplerHandle = GLES20.glGetUniformLocation(this.mProgram, "uTexture");
+        mPositionHandle = GLES20.glGetAttribLocation(mProgram, "aPosition");
+        mTexCoordHandle = GLES20.glGetAttribLocation(mProgram, "aTexCoord");
+        mMvpHandle = GLES20.glGetUniformLocation(mProgram, "uMvpMatrix");
+        mColorHandle = GLES20.glGetUniformLocation(mProgram, "uColor");
+        mSamplerHandle = GLES20.glGetUniformLocation(mProgram, "uTexture");
     }
 
     private void initScene() {
-        this.mJellies = new JellyState[20];
-        for (int i = 0; i < 20; i++) {
-            JellyConfig jellyConfig = JELLY_CONFIGS[i];
-            JellyState jellyState = new JellyState();
-            jellyState.config = jellyConfig;
-            jellyState.x = JELLY_X[i] * this.mScaleX;
-            jellyState.y = JELLY_Y[i] * this.mScaleY;
-            jellyState.pane = JELLY_PANE_OFFSET[i];
-            jellyState.swimPhase = this.mRandom.nextFloat();
-            jellyState.driftPhaseX = this.mRandom.nextFloat();
-            jellyState.driftPhaseY = this.mRandom.nextFloat();
-            resetJellyVelocity(jellyState, 0L);
-            this.mJellies[i] = jellyState;
+        mJellies = new JellyState[JELLY_COUNT];
+        for (int i = 0; i < JELLY_COUNT; i++) {
+            JellyConfig config = JELLY_CONFIGS[i];
+            JellyState jelly = new JellyState();
+            jelly.config = config;
+            jelly.x = JELLY_X[i] * mScaleX;
+            jelly.y = JELLY_Y[i] * mScaleY;
+            jelly.pane = JELLY_PANE_OFFSET[i];
+            jelly.swimPhase = mRandom.nextFloat();
+            jelly.driftPhaseX = mRandom.nextFloat();
+            jelly.driftPhaseY = mRandom.nextFloat();
+            resetJellyVelocity(jelly, 0L);
+            mJellies[i] = jelly;
         }
-        this.mParticles = new Particle[40];
-        for (int i2 = 0; i2 < 40; i2++) {
-            this.mParticles[i2] = createParticle();
+
+        mParticles = new Particle[PARTICLE_COUNT];
+        for (int i = 0; i < PARTICLE_COUNT; i++) {
+            mParticles[i] = createParticle();
         }
     }
 
     private void initGlResources() {
         initProgram();
-        if (this.mProgram == 0) {
+        if (mProgram == 0) {
             return;
         }
-        this.mBackground = loadTexture(R.drawable.bluesea_bg);
-        this.mParticle = loadTexture(R.drawable.bluesea_particle);
-        JellyState[] jellyStateArr = this.mJellies;
-        if (jellyStateArr != null) {
-            for (JellyState jellyState : jellyStateArr) {
-                jellyState.image = loadTexture(jellyState.config.imageResId);
-                jellyState.glow = loadTexture(jellyState.config.glowResId);
+        mBackground = loadTexture(R.drawable.bluesea_bg);
+        mParticle = loadTexture(R.drawable.bluesea_particle);
+
+        if (mJellies != null) {
+            for (JellyState jelly : mJellies) {
+                jelly.image = loadTexture(jelly.config.imageResId);
+                jelly.glow = loadTexture(jelly.config.glowResId);
             }
         }
-        GLES20.glDisable(2929);
-        GLES20.glDisable(2884);
-        GLES20.glEnable(3042);
-        GLES20.glBlendFunc(770, 771);
-        this.mGlReady = true;
+
+        GLES20.glDisable(GLES20.GL_DEPTH_TEST);
+        GLES20.glDisable(GLES20.GL_CULL_FACE);
+        GLES20.glEnable(GLES20.GL_BLEND);
+        GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA);
+
+        mGlReady = true;
     }
 
-    private void updateJellies(long j, float f) {
-        JellyState[] jellyStateArr = this.mJellies;
-        if (jellyStateArr == null) {
+    private void updateJellies(long timeMs, float dt) {
+        if (mJellies == null) {
             return;
         }
-        for (JellyState jellyState : jellyStateArr) {
-            if (j >= jellyState.nextTurnMs) {
-                resetJellyVelocity(jellyState, j);
-                jellyState.glowStartMs = j;
+
+        for (JellyState jelly : mJellies) {
+            if (timeMs >= jelly.nextTurnMs) {
+                resetJellyVelocity(jelly, timeMs);
+                jelly.glowStartMs = timeMs;
             }
-            jellyState.x += jellyState.vx * f;
-            jellyState.y += jellyState.vy * f;
-            if (jellyState.x < 0.0f) {
-                jellyState.x = 0.0f;
-                jellyState.vx = Math.abs(jellyState.vx);
-            } else if (jellyState.x > this.mWidth) {
-                jellyState.x = this.mWidth;
-                jellyState.vx = -Math.abs(jellyState.vx);
+
+            jelly.x += jelly.vx * dt;
+            jelly.y += jelly.vy * dt;
+
+            if (jelly.x < 0.0f) {
+                jelly.x = 0.0f;
+                jelly.vx = Math.abs(jelly.vx);
+            } else if (jelly.x > mWidth) {
+                jelly.x = mWidth;
+                jelly.vx = -Math.abs(jelly.vx);
             }
-            if (jellyState.y < 0.0f) {
-                jellyState.y = 0.0f;
-                jellyState.vy = Math.abs(jellyState.vy);
-            } else if (jellyState.y > this.mHeight) {
-                jellyState.y = this.mHeight;
-                jellyState.vy = -Math.abs(jellyState.vy);
+
+            if (jelly.y < 0.0f) {
+                jelly.y = 0.0f;
+                jelly.vy = Math.abs(jelly.vy);
+            } else if (jelly.y > mHeight) {
+                jelly.y = mHeight;
+                jelly.vy = -Math.abs(jelly.vy);
             }
         }
     }
 
-    private void resetJellyVelocity(JellyState jellyState, long j) {
-        float nextFloat = this.mRandom.nextFloat() * 6.2831855f;
-        float nextFloat2 = ((this.mRandom.nextFloat() * 28.0f) + JELLY_SPEED_MIN) * this.mScale;
-        double d = nextFloat;
-        jellyState.vx = ((float) Math.cos(d)) * nextFloat2;
-        jellyState.vy = ((float) Math.sin(d)) * nextFloat2;
-        jellyState.nextTurnMs = j + this.mRandom.nextInt(1101) + JELLY_TURN_INTERVAL_MIN_MS;
+    private void resetJellyVelocity(JellyState jelly, long timeMs) {
+        float angle = mRandom.nextFloat() * (float) (Math.PI * 2.0);
+        float speed = (JELLY_SPEED_MIN + mRandom.nextFloat() * (JELLY_SPEED_MAX - JELLY_SPEED_MIN)) * mScale;
+        jelly.vx = (float) Math.cos(angle) * speed;
+        jelly.vy = (float) Math.sin(angle) * speed;
+
+        long interval = JELLY_TURN_INTERVAL_MIN_MS
+            + mRandom.nextInt((int) (JELLY_TURN_INTERVAL_MAX_MS - JELLY_TURN_INTERVAL_MIN_MS + 1L));
+        jelly.nextTurnMs = timeMs + interval;
     }
 
-    private void updateParticles(float f) {
-        float f2 = this.mWidth * 5.0f;
-        for (Particle particle : this.mParticles) {
-            particle.y -= particle.speed * f;
-            if (particle.y < (-particle.size)) {
-                particle.x = this.mRandom.nextFloat() * f2;
-                particle.y = this.mHeight + particle.size + (this.mRandom.nextFloat() * this.mHeight);
-                particle.speed = (this.mRandom.nextFloat() * 25.0f) + 15.0f;
-                particle.size = (this.mRandom.nextFloat() * 40.0f) + 20.0f;
-                particle.alpha = (this.mRandom.nextFloat() * 0.5f) + 0.3f;
+    private void updateParticles(float dt) {
+        float totalWidth = mWidth * (float) PANE_COUNT;
+        for (Particle particle : mParticles) {
+            particle.y -= particle.speed * dt;
+            if (particle.y < -particle.size) {
+                particle.x = mRandom.nextFloat() * totalWidth;
+                particle.y = mHeight + particle.size + mRandom.nextFloat() * mHeight;
+                particle.speed = 15.0f + mRandom.nextFloat() * 25.0f;
+                particle.size = 20.0f + mRandom.nextFloat() * 40.0f;
+                particle.alpha = 0.3f + mRandom.nextFloat() * 0.5f;
             }
         }
     }
 
     private void drawBackground() {
-        if (this.mBackground == null) {
+        if (mBackground == null) {
             return;
         }
-        float f = (-this.mXOffset) * this.mWidth * 1.5f;
-        float f2 = this.mHeight > this.mWidth ? this.mHeight * 1.5f : 2.5f * this.mWidth;
-        float f3 = this.mHeight > this.mWidth ? this.mHeight : (this.mWidth * 5.0f) / 3.0f;
-        drawSprite(this.mBackground, f + (f2 / 2.0f), f3 / 2.0f, f2, f3, 1.0f);
+        float scrollOffset = -mXOffset * mWidth * 1.5f;
+        float bgWidth = (mHeight > mWidth) ? (mHeight * 1.5f) : (mWidth * 2.5f);
+        float bgHeight = (mHeight > mWidth) ? mHeight : (mWidth * 5.0f / 3.0f);
+        drawSprite(mBackground, scrollOffset + (bgWidth / 2.0f), bgHeight / 2.0f, bgWidth, bgHeight, 1.0f);
     }
 
-    private void drawJellyPlane(int i, long j) {
-        float f;
-        float f2 = (-this.mXOffset) * this.mWidth;
-        if (i == 2) {
-            f = this.mWidth > 600 ? 0.5f : 1.0f;
-        } else if (i == 1) {
-            f = this.mWidth > 600 ? 0.8f : 1.5f;
+    private void drawJellyPlane(int plane, long timeMs) {
+        float scrollOffset = -mXOffset * mWidth;
+        float factor;
+        if (plane == 2) {
+            factor = (mWidth > 600) ? 0.5f : 1.0f;
+        } else if (plane == 1) {
+            factor = (mWidth > 600) ? 0.8f : 1.5f;
         } else {
-            f = this.mWidth > 600 ? 1.2f : 2.5f;
+            factor = (mWidth > 600) ? 1.2f : 2.5f;
         }
-        float f3 = f2 * f;
-        for (int i2 = 0; i2 < 20; i2++) {
-            JellyState jellyState = this.mJellies[i2];
-            if (getJellyPlane(i2) == i) {
-                float f4 = jellyState.x + (jellyState.pane * this.mWidth);
-                float computeDrift = computeDrift(jellyState.driftPhaseX, jellyState.config.driftDurX, j);
-                float computeDrift2 = computeDrift(jellyState.driftPhaseY, jellyState.config.driftDurY, j);
-                float f5 = jellyState.config.size * this.mScale;
-                float computeSwimScale = computeSwimScale(jellyState, j);
-                float f6 = f4 + f3 + computeDrift;
-                float f7 = jellyState.y + computeDrift2;
-                if (f6 + f5 >= 0.0f && f6 - f5 <= this.mWidth) {
-                    float f8 = f5 * computeSwimScale;
-                    drawSprite(jellyState.image, f6, f7, f8, f8, 1.0f);
-                    float computeGlowAlpha = computeGlowAlpha(jellyState, j);
-                    if (computeGlowAlpha > 0.0f) {
-                        drawSprite(jellyState.glow, f6, f7, f8, f8, computeGlowAlpha);
-                    }
-                }
+        float planeOffset = scrollOffset * factor;
+
+        for (int i = 0; i < JELLY_COUNT; i++) {
+            JellyState jelly = mJellies[i];
+            if (getJellyPlane(i) != plane) {
+                continue;
+            }
+            float baseX = jelly.x + (jelly.pane * mWidth);
+            float driftX = computeDrift(jelly.driftPhaseX, jelly.config.driftDurX, timeMs);
+            float driftY = computeDrift(jelly.driftPhaseY, jelly.config.driftDurY, timeMs);
+            float size = jelly.config.size * mScale;
+            float scale = computeSwimScale(jelly, timeMs);
+            float drawX = baseX + planeOffset + driftX;
+            float drawY = jelly.y + driftY;
+
+            if (drawX + size < 0 || drawX - size > mWidth) {
+                continue;
+            }
+
+            drawSprite(jelly.image, drawX, drawY, size * scale, size * scale, 1.0f);
+            float glowAlpha = computeGlowAlpha(jelly, timeMs);
+            if (glowAlpha > 0.0f) {
+                drawSprite(jelly.glow, drawX, drawY, size * scale, size * scale, glowAlpha);
             }
         }
     }
 
     private void drawParticles() {
-        if (this.mParticle == null) {
+        if (mParticle == null) {
             return;
         }
-        float f = (-this.mXOffset) * this.mWidth * 1.8f;
-        for (Particle particle : this.mParticles) {
-            float f2 = particle.x + f;
-            if (particle.size + f2 >= 0.0f && f2 - particle.size <= this.mWidth) {
-                drawSprite(this.mParticle, f2, particle.y, particle.size, particle.size, particle.alpha);
+        float scrollOffset = -mXOffset * mWidth * 1.8f;
+        for (Particle particle : mParticles) {
+            float drawX = particle.x + scrollOffset;
+            if (drawX + particle.size < 0 || drawX - particle.size > mWidth) {
+                continue;
             }
+            drawSprite(mParticle, drawX, particle.y, particle.size, particle.size, particle.alpha);
         }
     }
 
-    private float computeSwimScale(JellyState jellyState, long j) {
-        double max = ((j * 0.001f) / (Math.max(300.0f, jellyState.config.swimTimeMs) * 0.001f)) + jellyState.swimPhase;
-        Double.isNaN(max);
-        return (((float) Math.sin(max * 3.141592653589793d * 2.0d)) * 0.1f) + 1.0f;
+    private float computeSwimScale(JellyState jelly, long timeMs) {
+        float period = Math.max(300.0f, jelly.config.swimTimeMs);
+        float phase = ((timeMs * 0.001f) / (period * 0.001f)) + jelly.swimPhase;
+        return 1.0f + 0.1f * (float) Math.sin(phase * Math.PI * 2.0);
     }
 
-    private float computeDrift(float f, float f2, long j) {
-        float f3 = this.mScale * 20.0f;
-        double max = ((j * 0.001f) / Math.max(2.0f, f2)) + f;
-        Double.isNaN(max);
-        return ((float) Math.sin(max * 3.141592653589793d * 2.0d)) * f3;
+    private float computeDrift(float phaseOffset, float durationSeconds, long timeMs) {
+        float driftSize = 20.0f * mScale;
+        float period = Math.max(2.0f, durationSeconds);
+        float phase = ((timeMs * 0.001f) / period) + phaseOffset;
+        return (float) Math.sin(phase * Math.PI * 2.0) * driftSize;
     }
 
-    private float computeGlowAlpha(JellyState jellyState, long j) {
-        if (jellyState.glowStartMs == 0) {
+    private float computeGlowAlpha(JellyState jelly, long timeMs) {
+        if (jelly.glowStartMs == 0L) {
             return 0.0f;
         }
-        float f = (j - jellyState.glowStartMs) / 550.0f;
-        if (f >= 1.0f) {
+        float elapsed = (timeMs - jelly.glowStartMs) / (float) GLOW_DURATION_MS;
+        if (elapsed >= 1.0f) {
             return 0.0f;
         }
-        return (1.0f - Math.abs((f * 2.0f) - 1.0f)) * 0.8f;
+        float value = 1.0f - Math.abs((elapsed * 2.0f) - 1.0f);
+        return value * 0.8f;
     }
 
-    private void triggerNearestGlow(float f, float f2) {
-        float f3 = Float.MAX_VALUE;
-        JellyState jellyState = null;
-        for (int i = 0; i < 20; i++) {
-            JellyState jellyState2 = this.mJellies[i];
-            float f4 = jellyState2.x - f;
-            float f5 = jellyState2.y - f2;
-            float f6 = (f4 * f4) + (f5 * f5);
-            if (f6 < f3) {
-                jellyState = jellyState2;
-                f3 = f6;
+    private void triggerNearestGlow(float x, float y) {
+        float minDist = Float.MAX_VALUE;
+        JellyState nearest = null;
+        for (int i = 0; i < JELLY_COUNT; i++) {
+            JellyState jelly = mJellies[i];
+            float dx = jelly.x - x;
+            float dy = jelly.y - y;
+            float dist = dx * dx + dy * dy;
+            if (dist < minDist) {
+                minDist = dist;
+                nearest = jelly;
             }
         }
-        if (jellyState != null) {
-            jellyState.glowStartMs = this.mLastTimeMs;
+        if (nearest != null) {
+            nearest.glowStartMs = mLastTimeMs;
         }
     }
 
-    private void drawSprite(Texture texture, float f, float f2, float f3, float f4, float f5) {
-        if (this.mProgram == 0 || texture == null || texture.id == 0) {
-            return;
+    private int getJellyPlane(int index) {
+        if (index >= 16) {
+            return 2;
         }
-        GLES20.glUseProgram(this.mProgram);
-        GLES20.glActiveTexture(33984);
-        GLES20.glBindTexture(3553, texture.id);
-        GLES20.glUniform1i(this.mSamplerHandle, 0);
-        GLES20.glUniform4f(this.mColorHandle, 1.0f, 1.0f, 1.0f, f5);
-        Matrix.setIdentityM(this.mModel, 0);
-        Matrix.translateM(this.mModel, 0, f, f2, 0.0f);
-        Matrix.scaleM(this.mModel, 0, f3, f4, 1.0f);
-        Matrix.multiplyMM(this.mMvp, 0, this.mProjection, 0, this.mModel, 0);
-        GLES20.glUniformMatrix4fv(this.mMvpHandle, 1, false, this.mMvp, 0);
-        this.mVertexBuffer.position(0);
-        GLES20.glVertexAttribPointer(this.mPositionHandle, 2, 5126, false, 0, (Buffer) this.mVertexBuffer);
-        GLES20.glEnableVertexAttribArray(this.mPositionHandle);
-        this.mTexBuffer.position(0);
-        GLES20.glVertexAttribPointer(this.mTexCoordHandle, 2, 5126, false, 0, (Buffer) this.mTexBuffer);
-        GLES20.glEnableVertexAttribArray(this.mTexCoordHandle);
-        GLES20.glDrawArrays(5, 0, 4);
-        GLES20.glDisableVertexAttribArray(this.mPositionHandle);
-        GLES20.glDisableVertexAttribArray(this.mTexCoordHandle);
-    }
-
-    private Texture loadTexture(int i) {
-        Bitmap decodeResource = BitmapFactory.decodeResource(this.mResources, i);
-        if (decodeResource == null) {
-            Log.e(TAG, "Failed to decode texture: " + i);
-            return null;
+        if (index >= 10) {
+            return 1;
         }
-        int[] iArr = new int[1];
-        GLES20.glGenTextures(1, iArr, 0);
-        int i2 = iArr[0];
-        GLES20.glBindTexture(3553, i2);
-        GLES20.glTexParameteri(3553, 10241, 9729);
-        GLES20.glTexParameteri(3553, 10240, 9729);
-        GLES20.glTexParameteri(3553, 10242, 33071);
-        GLES20.glTexParameteri(3553, 10243, 33071);
-        GLUtils.texImage2D(3553, 0, decodeResource, 0);
-        decodeResource.recycle();
-        return new Texture(i2);
-    }
-
-    private void deleteTexture(Texture texture) {
-        if (texture == null || texture.id == 0) {
-            return;
-        }
-        GLES20.glDeleteTextures(1, new int[]{texture.id}, 0);
-        texture.id = 0;
-    }
-
-    private int createProgram(String str, String str2) {
-        int compileShader = compileShader(35633, str);
-        int compileShader2 = compileShader(35632, str2);
-        int i = 0;
-        if (compileShader != 0 && compileShader2 != 0) {
-            int glCreateProgram = GLES20.glCreateProgram();
-            GLES20.glAttachShader(glCreateProgram, compileShader);
-            GLES20.glAttachShader(glCreateProgram, compileShader2);
-            GLES20.glLinkProgram(glCreateProgram);
-            int[] iArr = new int[1];
-            GLES20.glGetProgramiv(glCreateProgram, 35714, iArr, 0);
-            if (iArr[0] == 0) {
-                Log.e(TAG, "Program link failed: " + GLES20.glGetProgramInfoLog(glCreateProgram));
-                GLES20.glDeleteProgram(glCreateProgram);
-            } else {
-                i = glCreateProgram;
-            }
-            GLES20.glDeleteShader(compileShader);
-            GLES20.glDeleteShader(compileShader2);
-        }
-        return i;
-    }
-
-    private int compileShader(int i, String str) {
-        int glCreateShader = GLES20.glCreateShader(i);
-        GLES20.glShaderSource(glCreateShader, str);
-        GLES20.glCompileShader(glCreateShader);
-        int[] iArr = new int[1];
-        GLES20.glGetShaderiv(glCreateShader, 35713, iArr, 0);
-        if (iArr[0] != 0) {
-            return glCreateShader;
-        }
-        Log.e(TAG, "Shader compile failed: " + GLES20.glGetShaderInfoLog(glCreateShader));
-        Log.e(TAG, "Shader source:\n" + str);
-        GLES20.glDeleteShader(glCreateShader);
         return 0;
     }
 
-    private FloatBuffer createBuffer(float[] fArr) {
-        ByteBuffer allocateDirect = ByteBuffer.allocateDirect(fArr.length * 4);
-        allocateDirect.order(ByteOrder.nativeOrder());
-        FloatBuffer asFloatBuffer = allocateDirect.asFloatBuffer();
-        asFloatBuffer.put(fArr);
-        asFloatBuffer.position(0);
-        return asFloatBuffer;
+    private void drawSprite(Texture texture, float x, float y, float width, float height, float alpha) {
+        if (mProgram == 0 || texture == null || texture.id == 0) {
+            return;
+        }
+        GLES20.glUseProgram(mProgram);
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE0);
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, texture.id);
+        GLES20.glUniform1i(mSamplerHandle, 0);
+        GLES20.glUniform4f(mColorHandle, 1.0f, 1.0f, 1.0f, alpha);
+
+        Matrix.setIdentityM(mModel, 0);
+        Matrix.translateM(mModel, 0, x, y, 0.0f);
+        Matrix.scaleM(mModel, 0, width, height, 1.0f);
+        Matrix.multiplyMM(mMvp, 0, mProjection, 0, mModel, 0);
+        GLES20.glUniformMatrix4fv(mMvpHandle, 1, false, mMvp, 0);
+
+        mVertexBuffer.position(0);
+        GLES20.glVertexAttribPointer(mPositionHandle, 2, GLES20.GL_FLOAT, false, 0, mVertexBuffer);
+        GLES20.glEnableVertexAttribArray(mPositionHandle);
+
+        mTexBuffer.position(0);
+        GLES20.glVertexAttribPointer(mTexCoordHandle, 2, GLES20.GL_FLOAT, false, 0, mTexBuffer);
+        GLES20.glEnableVertexAttribArray(mTexCoordHandle);
+
+        GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4);
+
+        GLES20.glDisableVertexAttribArray(mPositionHandle);
+        GLES20.glDisableVertexAttribArray(mTexCoordHandle);
+    }
+
+    private Texture loadTexture(int resId) {
+        Bitmap bitmap = BitmapFactory.decodeResource(mResources, resId);
+        if (bitmap == null) {
+            Log.e(TAG, "Failed to decode texture: " + resId);
+            return null;
+        }
+        int[] ids = new int[1];
+        GLES20.glGenTextures(1, ids, 0);
+        int textureId = ids[0];
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, textureId);
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR);
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR);
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE);
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE);
+        GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bitmap, 0);
+        bitmap.recycle();
+        return new Texture(textureId);
+    }
+
+    private void deleteTexture(Texture texture) {
+        if (texture != null && texture.id != 0) {
+            int[] ids = {texture.id};
+            GLES20.glDeleteTextures(1, ids, 0);
+            texture.id = 0;
+        }
+    }
+
+    private int createProgram(String vs, String fs) {
+        int vertexShader = compileShader(GLES20.GL_VERTEX_SHADER, vs);
+        int fragmentShader = compileShader(GLES20.GL_FRAGMENT_SHADER, fs);
+        if (vertexShader == 0 || fragmentShader == 0) {
+            return 0;
+        }
+        int program = GLES20.glCreateProgram();
+        GLES20.glAttachShader(program, vertexShader);
+        GLES20.glAttachShader(program, fragmentShader);
+        GLES20.glLinkProgram(program);
+        int[] linkStatus = new int[1];
+        GLES20.glGetProgramiv(program, GLES20.GL_LINK_STATUS, linkStatus, 0);
+        if (linkStatus[0] == 0) {
+            Log.e(TAG, "Program link failed: " + GLES20.glGetProgramInfoLog(program));
+            GLES20.glDeleteProgram(program);
+            program = 0;
+        }
+        GLES20.glDeleteShader(vertexShader);
+        GLES20.glDeleteShader(fragmentShader);
+        return program;
+    }
+
+    private int compileShader(int type, String source) {
+        int shader = GLES20.glCreateShader(type);
+        GLES20.glShaderSource(shader, source);
+        GLES20.glCompileShader(shader);
+        int[] compiled = new int[1];
+        GLES20.glGetShaderiv(shader, GLES20.GL_COMPILE_STATUS, compiled, 0);
+        if (compiled[0] == 0) {
+            Log.e(TAG, "Shader compile failed: " + GLES20.glGetShaderInfoLog(shader));
+            Log.e(TAG, "Shader source:\n" + source);
+            GLES20.glDeleteShader(shader);
+            return 0;
+        }
+        return shader;
+    }
+
+    private FloatBuffer createBuffer(float[] data) {
+        ByteBuffer bb = ByteBuffer.allocateDirect(data.length * 4);
+        bb.order(ByteOrder.nativeOrder());
+        FloatBuffer buffer = bb.asFloatBuffer();
+        buffer.put(data);
+        buffer.position(0);
+        return buffer;
     }
 
     private Particle createParticle() {
         Particle particle = new Particle();
-        particle.x = this.mRandom.nextFloat() * this.mWidth * 5.0f;
-        particle.y = this.mRandom.nextFloat() * this.mHeight;
-        particle.size = (this.mRandom.nextFloat() * 40.0f) + 20.0f;
-        particle.speed = (this.mRandom.nextFloat() * 25.0f) + 15.0f;
-        particle.alpha = (this.mRandom.nextFloat() * 0.5f) + 0.3f;
+        float totalWidth = mWidth * (float) PANE_COUNT;
+        particle.x = mRandom.nextFloat() * totalWidth;
+        particle.y = mRandom.nextFloat() * mHeight;
+        particle.size = 20.0f + mRandom.nextFloat() * 40.0f;
+        particle.speed = 15.0f + mRandom.nextFloat() * 25.0f;
+        particle.alpha = 0.3f + mRandom.nextFloat() * 0.5f;
         return particle;
     }
 
     private static class JellyConfig {
-        final float driftDurX;
-        final float driftDurY;
-        final int glowResId;
         final int imageResId;
+        final int glowResId;
         final float size;
         final float swimTimeMs;
+        final float driftDurX;
+        final float driftDurY;
 
-        JellyConfig(int i, int i2, float f, float f2, float f3, float f4) {
-            this.imageResId = i;
-            this.glowResId = i2;
-            this.size = f;
-            this.swimTimeMs = f2;
-            this.driftDurX = f3;
-            this.driftDurY = f4;
+        JellyConfig(int imageResId, int glowResId, float size, float swimTimeMs,
+                float driftDurX, float driftDurY) {
+            this.imageResId = imageResId;
+            this.glowResId = glowResId;
+            this.size = size;
+            this.swimTimeMs = swimTimeMs;
+            this.driftDurX = driftDurX;
+            this.driftDurY = driftDurY;
         }
     }
 
     private static class JellyState {
         JellyConfig config;
-        float driftPhaseX;
-        float driftPhaseY;
-        Texture glow;
-        long glowStartMs;
         Texture image;
-        long nextTurnMs;
-        int pane;
-        float swimPhase;
-        float vx;
-        float vy;
+        Texture glow;
         float x;
         float y;
-
-        private JellyState() {
-        }
+        float vx;
+        float vy;
+        int pane;
+        float swimPhase;
+        float driftPhaseX;
+        float driftPhaseY;
+        long nextTurnMs;
+        long glowStartMs;
     }
 
     private static class Particle {
-        float alpha;
-        float size;
-        float speed;
         float x;
         float y;
-
-        private Particle() {
-        }
+        float size;
+        float speed;
+        float alpha;
     }
 
     private static class Texture {
         int id;
 
-        Texture(int i) {
-            this.id = i;
+        Texture(int id) {
+            this.id = id;
         }
     }
 }
