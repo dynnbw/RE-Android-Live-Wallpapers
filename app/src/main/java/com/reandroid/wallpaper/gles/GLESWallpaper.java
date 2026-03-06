@@ -23,6 +23,12 @@ public abstract class GLESWallpaper extends WallpaperService {
     private static Context sAppContext;
 
     public static Context getAppContext() {
+        if (sAppContext == null) {
+            Context resolved = resolveCurrentApplicationContext();
+            if (resolved != null) {
+                sAppContext = resolved;
+            }
+        }
         return sAppContext;
     }
 
@@ -34,6 +40,19 @@ public abstract class GLESWallpaper extends WallpaperService {
             Context appContext = context.getApplicationContext();
             sAppContext = appContext != null ? appContext : context;
         }
+    }
+
+    private static Context resolveCurrentApplicationContext() {
+        try {
+            Class<?> activityThreadClass = Class.forName("android.app.ActivityThread");
+            Object app = activityThreadClass.getMethod("currentApplication").invoke(null);
+            if (app instanceof Context) {
+                Context appContext = ((Context) app).getApplicationContext();
+                return appContext != null ? appContext : (Context) app;
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
     }
 
     @Override
