@@ -5,7 +5,8 @@ import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 
 /**
- * {@link BeatRotation} 的回归测试：两侧交替、±60/±120° 幅度、最短路径与 200ms 过渡。
+ * {@link BeatRotation} 的回归测试：两侧交替、60/120° 幅度、最短路径、200ms 过渡与
+ * 久无节拍时回到 0°。
  */
 public class BeatRotationTest {
 
@@ -44,12 +45,19 @@ public class BeatRotationTest {
     }
 
     @Test
-    public void weakBeatsSpanMinusToPlusSixty() {
+    public void weakBeatsStillSwingSixtyDegrees() {
         BeatRotation r = new BeatRotation();
         r.onBeat(0f, T0);
-        float first = r.update(T0 + 200L);
-        r.onBeat(0f, T0 + 300L);
-        assertEquals(120f, Math.abs(r.update(T0 + 500L) - first), EPS);
+        assertEquals(60f, r.update(T0 + 200L), EPS);
+    }
+
+    @Test
+    public void silenceRelaxesToZero() {
+        BeatRotation r = new BeatRotation();
+        r.onBeat(1f, T0);
+        assertEquals(120f, r.update(T0 + 200L), EPS);
+        // 超过 1.5 秒没有节拍: 缓慢回到 0°
+        assertEquals(0f, r.update(T0 + 3000L), EPS);
     }
 
     @Test
