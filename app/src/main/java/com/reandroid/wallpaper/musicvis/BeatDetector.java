@@ -9,7 +9,8 @@ import java.util.Random;
  * 慢速漂移，节拍帧本身不会立刻把阈值抬高，所以同一段鼓点不会被平均吃掉。
  *
  * <p>节奏控制：每次跳变后随机等 {@link #MIN_GAP_MS}..{@link #MAX_GAP_MS} 毫秒，避免
- * 固定 500ms 的机械感；同时用 1 秒滑动窗口硬限制最多 2 拍，画面不会来回乱晃。
+ * 固定 500ms 的机械感；同时用 1 秒滑动窗口硬限制最多 4 拍，画面不会来回乱晃。
+ * 上限取 4 拍是因为快节奏音乐常有 150-200 BPM（2.5-3.3 拍/秒），只放 2 拍会明显跟不上。
  *
  * <p>纯逻辑，不依赖 Android；调用方负责每帧传入通量和时间戳。
  */
@@ -22,12 +23,14 @@ public final class BeatDetector {
     private static final float MAX_RATIO = 4.0f;
 
     /** 1 秒滑动窗口内最多允许的节拍数。 */
+    private static final int MAX_BEATS_PER_WINDOW = 4;
+
     private static final long WINDOW_MS = 1000L;
 
     /** 两次跳变之间的随机间隔范围。 */
-    private static final long MIN_GAP_MS = 300L;
+    private static final long MIN_GAP_MS = 180L;
 
-    private static final long MAX_GAP_MS = 700L;
+    private static final long MAX_GAP_MS = 380L;
 
     /** 滑动平均的跟随速度（每帧）。 */
     private static final float AVERAGE_ALPHA = 0.08f;
@@ -37,8 +40,10 @@ public final class BeatDetector {
 
     private final Random mRandom;
     private float mAverage = -1f;
-    private long mLastBeatMs = Long.MIN_VALUE;
-    private long mSecondLastBeatMs = Long.MIN_VALUE;
+    /** 最近 {@code MAX_BEATS_PER_WINDOW} 拍的时刻，用于滑动窗口限速。 */
+    private final long[] mRecentBeats = new long[MAX_BEATS_PER_WINDOW];
+
+    private int mRecentIndex;
     private long mNextAllowedMs = Long.MIN_VALUE;
 
     public BeatDetector() {
@@ -48,6 +53,7 @@ public final class BeatDetector {
     /** 测试可以注入固定返回值的 Random，让随机间隔可预期。 */
     BeatDetector(Random random) {
         mRandom = random;
+        java.util.Arrays.fill(mRecentBeats, Long.MIN_VALUE);
     }
 
     /**
@@ -61,16 +67,19 @@ public final class BeatDetector {
             return -1f;
         }
         boolean gapElapsed = mNextAllowedMs == Long.MIN_VALUE || nowMs >= mNextAllowedMs;
-        boolean windowElapsed =
-                mSecondLastBeatMs == Long.MIN_VALUE || nowMs - mSecondLastBeatMs >= WINDOW_MS;
+        long oldestRecent = Long.MAX_VALUE;
+        for (long time : mRecentBeats) {
+            oldestRecent = Math.min(oldestRecent, time);
+        }
+        boolean windowElapsed = oldestRecent == Long.MIN_VALUE || nowMs - oldestRecent >= WINDOW_MS;
         boolean beat =
                 energy >= MIN_ENERGY && energy > mAverage * RATIO && gapElapsed && windowElapsed;
         float strength = -1f;
         if (beat) {
             long gap = MIN_GAP_MS + (long) (mRandom.nextFloat() * (MAX_GAP_MS - MIN_GAP_MS));
             mNextAllowedMs = nowMs + gap;
-            mSecondLastBeatMs = mLastBeatMs;
-            mLastBeatMs = nowMs;
+            mRecentBeats[mRecentIndex] = nowMs;
+            mRecentIndex = (mRecentIndex + 1) % mRecentBeats.length;
             strength = Math.min(1f, (energy / mAverage - 1f) / (MAX_RATIO - 1f));
         }
         mAverage += (energy - mAverage) * AVERAGE_ALPHA;

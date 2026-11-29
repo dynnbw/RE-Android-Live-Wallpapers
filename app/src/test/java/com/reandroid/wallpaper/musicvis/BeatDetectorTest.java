@@ -8,7 +8,7 @@ import org.junit.Test;
 import java.util.Random;
 
 /**
- * {@link BeatDetector} 的回归测试：自适应平均、一秒最多两拍、随机间隔、静音与强度。
+ * {@link BeatDetector} 的回归测试：自适应平均、一秒最多四拍、随机间隔、静音与强度。
  *
  * <p>纯逻辑，不依赖 Android；随机间隔用一个固定返回值的 Random 桩来保持确定性。
  */
@@ -72,32 +72,35 @@ public class BeatDetectorTest {
     }
 
     @Test
-    public void windowBlocksAThirdBeatWithinASecond() {
+    public void windowAllowsAtMostFourBeatsPerSecond() {
         BeatDetector d = detector(0f);
         d.onEnergy(10f, T0);
-        assertTrue(beat(d.onEnergy(30f, T0 + 100L)));
-        assertTrue(beat(d.onEnergy(40f, T0 + 400L)));
-        assertTrue("一秒内的第三拍应被挡住", d.onEnergy(60f, T0 + 700L) < 0f);
-        assertTrue("距第一拍满一秒后可以再跳", beat(d.onEnergy(80f, T0 + 1100L)));
+        // 每 200ms 一次强脉冲：200/400/600/800 各一拍，1000 被窗口挡住
+        assertTrue(beat(d.onEnergy(100f, T0 + 200L)));
+        assertTrue(beat(d.onEnergy(100f, T0 + 400L)));
+        assertTrue(beat(d.onEnergy(100f, T0 + 600L)));
+        assertTrue(beat(d.onEnergy(100f, T0 + 800L)));
+        assertTrue("一秒内的第五拍应被挡住", d.onEnergy(100f, T0 + 1000L) < 0f);
+        assertTrue("距第一拍满一秒后可以再跳", beat(d.onEnergy(100f, T0 + 1200L)));
     }
 
     @Test
-    public void atMostTwoBeatsPerSecond() {
+    public void atMostFourBeatsPerSecond() {
         BeatDetector d = detector(0f);
         d.onEnergy(10f, T0);
         // 每 150ms 一次强脉冲，持续 1.05 秒
-        assertEquals(2, countBeats(d, T0, 7, 150L, 100f));
+        assertEquals(4, countBeats(d, T0, 7, 150L, 100f));
     }
 
     @Test
     public void randomGapChangesTheSpacing() {
-        // 500ms 的节拍：短间隔能跳 4 次，长间隔只能跳 2 次
+        // 250ms 的节拍：短间隔能跳 4 次，长间隔只能跳 2 次
         BeatDetector shortGap = detector(0f);
         BeatDetector longGap = detector(1f);
         shortGap.onEnergy(10f, T0);
         longGap.onEnergy(10f, T0);
-        assertEquals(4, countBeats(shortGap, T0, 4, 500L, 100f));
-        assertEquals(2, countBeats(longGap, T0, 4, 500L, 100f));
+        assertEquals(4, countBeats(shortGap, T0, 4, 250L, 100f));
+        assertEquals(2, countBeats(longGap, T0, 4, 250L, 100f));
     }
 
     @Test
