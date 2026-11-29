@@ -33,6 +33,7 @@ final class ForestScene {
     static final String PREF_OVERLAY_STRENGTH = "forest_overlay_strength";
     static final String PREF_STEM_COUNT = "forest_stem_count";
     static final String PREF_TOUCH_PARTICLES = "forest_touch_particles";
+    static final String PREF_DAYNIGHT = "forest_daynight";
     static final String VALUE_BG_WARM = "warm";
     static final String VALUE_BG_NIGHT = "night";
 
@@ -136,6 +137,12 @@ final class ForestScene {
     float mOverlayScale = 1f;
     int mVisibleStemCount = MAX_STEM;
     boolean mTouchParticles = true;
+    boolean mDayNightEnabled;
+    /** 1 = 白天, 0 = 夜晚；仅日夜变换开启时有效。 */
+    float mDayFactor = 1f;
+
+    private final ForestDayNight mDayNight = new ForestDayNight();
+    private boolean mPreview;
 
     // touch
     static final int ACTION_DOWN = 0, ACTION_UP = 1, ACTION_MOVE = 2;
@@ -156,6 +163,13 @@ final class ForestScene {
         mVisibleStemCount = Math.max(3, Math.min(MAX_STEM, stems));
         Object particles = prefs.getAll().get(PREF_TOUCH_PARTICLES);
         mTouchParticles = !(particles instanceof Boolean) || (Boolean) particles;
+        Object dayNight = prefs.getAll().get(PREF_DAYNIGHT);
+        mDayNightEnabled = dayNight instanceof Boolean && (Boolean) dayNight;
+    }
+
+    void setPreview(boolean preview) {
+        mPreview = preview;
+        mDayNight.setPreview(preview);
     }
 
     private static int prefInt(SharedPreferences prefs, String key, int def) {
@@ -234,11 +248,22 @@ final class ForestScene {
     }
 
     /** Called by GL each frame. Returns true if stems changed position. */
-    boolean update() {
+    boolean update(long nowMs) {
+        updateDayNight(nowMs);
         updateOverlay();
         updateStems();
         updateParticles();
         return true;
+    }
+
+    private void updateDayNight(long nowMs) {
+        if (!mDayNightEnabled) {
+            mDayFactor = 1.0f;
+            return;
+        }
+        long clockMs = mPreview ? mDayNight.compressedClockMs(nowMs) : nowMs;
+        mDayNight.update(clockMs);
+        mDayFactor = mDayNight.dayFactor();
     }
 
     private void updateOverlay() {

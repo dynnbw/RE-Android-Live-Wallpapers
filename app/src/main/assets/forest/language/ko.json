@@ -9,5 +9,6 @@
   "forest_overlay_strength_label_100": "표준",
   "forest_overlay_strength_label_140": "밝게",
   "forest_stem_count": "덩굴 수",
-  "forest_touch_particles": "터치 입자"
+  "forest_touch_particles": "터치 입자",
+  "forest_daynight": "낮과 밤"
 }

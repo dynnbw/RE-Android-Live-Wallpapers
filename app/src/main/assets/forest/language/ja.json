@@ -9,5 +9,6 @@
   "forest_overlay_strength_label_100": "標準",
   "forest_overlay_strength_label_140": "明るい",
   "forest_stem_count": "つるの本数",
-  "forest_touch_particles": "タッチ時の粒子"
+  "forest_touch_particles": "タッチ時の粒子",
+  "forest_daynight": "昼夜変化"
 }

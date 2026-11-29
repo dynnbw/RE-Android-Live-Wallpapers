@@ -9,5 +9,6 @@
   "forest_overlay_strength_label_100": "标准",
   "forest_overlay_strength_label_140": "明亮",
   "forest_stem_count": "藤蔓数量",
-  "forest_touch_particles": "触摸粒子"
+  "forest_touch_particles": "触摸粒子",
+  "forest_daynight": "日夜变换"
 }

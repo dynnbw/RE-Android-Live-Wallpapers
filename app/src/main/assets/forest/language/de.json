@@ -9,5 +9,6 @@
   "forest_overlay_strength_label_100": "Standard",
   "forest_overlay_strength_label_140": "Hell",
   "forest_stem_count": "Rankenanzahl",
-  "forest_touch_particles": "Berührungspartikel"
+  "forest_touch_particles": "Berührungspartikel",
+  "forest_daynight": "Tag-Nacht-Wechsel"
 }

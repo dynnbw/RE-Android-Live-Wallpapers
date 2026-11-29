@@ -9,5 +9,6 @@
   "forest_overlay_strength_label_100": "Standard",
   "forest_overlay_strength_label_140": "Bright",
   "forest_stem_count": "Vine count",
-  "forest_touch_particles": "Touch particles"
+  "forest_touch_particles": "Touch particles",
+  "forest_daynight": "Day–night cycle"
 }

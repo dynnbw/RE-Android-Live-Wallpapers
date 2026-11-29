@@ -9,5 +9,6 @@
   "forest_overlay_strength_label_100": "Стандарт",
   "forest_overlay_strength_label_140": "Ярко",
   "forest_stem_count": "Количество лоз",
-  "forest_touch_particles": "Частицы при касании"
+  "forest_touch_particles": "Частицы при касании",
+  "forest_daynight": "Смена дня и ночи"
 }

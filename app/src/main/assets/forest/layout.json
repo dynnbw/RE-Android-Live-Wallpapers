@@ -1,6 +1,12 @@
 {
   "prefs": [
     {
+      "type": "switch",
+      "key": "forest_daynight",
+      "title": "forest_daynight",
+      "default": "false"
+    },
+    {
       "type": "list",
       "key": "forest_bg_theme",
       "title": "forest_bg_theme",
@@ -12,7 +18,8 @@
       "labels": [
         "forest_bg_theme_label_warm",
         "forest_bg_theme_label_night"
-      ]
+      ],
+      "disableOn": "forest_daynight"
     },
     {
       "type": "list",

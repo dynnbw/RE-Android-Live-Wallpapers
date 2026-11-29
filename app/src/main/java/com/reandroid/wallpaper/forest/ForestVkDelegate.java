@@ -84,6 +84,7 @@ final class ForestVkDelegate extends VkPassRendererDelegate {
     };
 
     private static final String BUF_BG = "forest_buf_bg";
+    private static final String BUF_BG_NIGHT = "forest_buf_bg_night";
     private static final String BUF_OVERLAY = "forest_buf_overlay";
     private static final String BUF_STEM = "forest_buf_stem";
     private static final String BUF_PARTICLE = "forest_buf_particle";
@@ -102,6 +103,7 @@ final class ForestVkDelegate extends VkPassRendererDelegate {
     private VkPass mParticlePass;
 
     private ByteBuffer mBgVertices;
+    private ByteBuffer mBgNightVertices;
     private ByteBuffer mOverlayVertices;
     private final ByteBuffer mStemVertices = allocateVertices(VERTICES_PER_QUAD);
     private ByteBuffer mParticleVertices;
@@ -164,6 +166,7 @@ final class ForestVkDelegate extends VkPassRendererDelegate {
         // 与 GLES 一致：场景只在首次拿到尺寸时 init，旋转不重置粒子与草。
         if (mScene == null) {
             mScene = new ForestScene();
+            mScene.setPreview(mPreview);
             mScene.init(width, height);
             if (mPendingPrefs != null) mScene.applyPrefs(mPendingPrefs);
         }
@@ -173,6 +176,9 @@ final class ForestVkDelegate extends VkPassRendererDelegate {
     @Override
     public void onPreviewChanged(boolean preview) {
         mPreview = preview;
+        if (mScene != null) {
+            mScene.setPreview(preview);
+        }
     }
 
     @Override
@@ -212,10 +218,12 @@ final class ForestVkDelegate extends VkPassRendererDelegate {
         }
 
         mBgVertices = allocateVertices(VERTICES_PER_QUAD);
+        mBgNightVertices = allocateVertices(VERTICES_PER_QUAD);
         mOverlayVertices = allocateVertices(VERTICES_PER_QUAD);
         mParticleVertices = allocateVertices(MAX_PARTICLE_VERTICES);
 
         scene.createBuffer(BUF_BG, STRIDE_BYTES, VERTICES_PER_QUAD, true);
+        scene.createBuffer(BUF_BG_NIGHT, STRIDE_BYTES, VERTICES_PER_QUAD, true);
         scene.createBuffer(BUF_OVERLAY, STRIDE_BYTES, VERTICES_PER_QUAD, true);
         scene.createBuffer(BUF_STEM, STRIDE_BYTES, VERTICES_PER_QUAD, true);
         scene.createBuffer(BUF_PARTICLE, STRIDE_BYTES, MAX_PARTICLE_VERTICES, true);
@@ -244,8 +252,8 @@ final class ForestVkDelegate extends VkPassRendererDelegate {
                         attribs,
                         STRIDE_BYTES,
                         VkPass.TOPOLOGY_TRIANGLE_LIST,
-                        VkPass.BLEND_NONE))
-                .buffer(BUF_BG, 0)
+                        VkPass.BLEND_ALPHA))
+                .buffer(BUF_BG_NIGHT, 0)
                 .pushConstants(PUSH_BYTES);
         mBgNightPass.texture(0, TEX_BG_NIGHT);
 
@@ -309,15 +317,21 @@ final class ForestVkDelegate extends VkPassRendererDelegate {
     @Override
     protected void updateFrame(VkPassFrame frame, long timeMs) {
         if (mScene == null) return;
-        mScene.update();
+        mScene.update(timeMs);
 
         // 背景
         writeScreenQuad(mBgVertices, 0.0f, mScene.mLandscapeY, 1.0f);
         frame.upload(BUF_BG, mBgVertices, VERTICES_PER_QUAD * STRIDE_BYTES);
+        boolean dayNight = mScene.mDayNightEnabled;
         boolean night = mScene.mNightBackground;
-        frame.setVertexCount(mBgPass, night ? 0 : VERTICES_PER_QUAD);
+        float nightAlpha = dayNight ? 1.0f - mScene.mDayFactor : (night ? 1.0f : 0.0f);
+        boolean drawDay = !night || dayNight;
+        boolean drawNight = nightAlpha > 0.001f;
+        frame.setVertexCount(mBgPass, drawDay ? VERTICES_PER_QUAD : 0);
         frame.pushConstants(mBgPass, CLIP_CORRECTION);
-        frame.setVertexCount(mBgNightPass, night ? VERTICES_PER_QUAD : 0);
+        writeScreenQuad(mBgNightVertices, 0.0f, mScene.mLandscapeY, nightAlpha);
+        frame.upload(BUF_BG_NIGHT, mBgNightVertices, VERTICES_PER_QUAD * STRIDE_BYTES);
+        frame.setVertexCount(mBgNightPass, drawNight ? VERTICES_PER_QUAD : 0);
         frame.pushConstants(mBgNightPass, CLIP_CORRECTION);
 
         // 叠加层：平移 +30，并随桌面滚动。

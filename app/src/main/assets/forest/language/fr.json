@@ -9,5 +9,6 @@
   "forest_overlay_strength_label_100": "Standard",
   "forest_overlay_strength_label_140": "Lumineux",
   "forest_stem_count": "Nombre de lianes",
-  "forest_touch_particles": "Particules au toucher"
+  "forest_touch_particles": "Particules au toucher",
+  "forest_daynight": "Cycle jour-nuit"
 }

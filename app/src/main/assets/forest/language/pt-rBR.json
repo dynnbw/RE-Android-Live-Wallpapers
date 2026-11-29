@@ -9,5 +9,6 @@
   "forest_overlay_strength_label_100": "Padrão",
   "forest_overlay_strength_label_140": "Brilhante",
   "forest_stem_count": "Número de trepadeiras",
-  "forest_touch_particles": "Partículas ao tocar"
+  "forest_touch_particles": "Partículas ao tocar",
+  "forest_daynight": "Ciclo dia-noite"
 }

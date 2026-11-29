@@ -46,7 +46,7 @@ public class ForestGL extends GLESScene {
     /**
      * 一个世界单位在竖直方向比水平方向多占的像素倍数。
      *
-     * <p>240x320 的世界按整块屏幕拉伸：竖直 2400/320 = 7.5 px/单位，水平 1080/240 =
+     * 240x320 的世界按整块屏幕拉伸：竖直 2400/320 = 7.5 px/单位，水平 1080/240 =
      * 4.5 px/单位。藤蔓和粒子按世界尺寸是正方形/正常比例，但上屏后被拉成竖椭圆；
      * 绘制时把宽度乘上这个倍数即可抵消。
      */
@@ -92,7 +92,7 @@ public class ForestGL extends GLESScene {
 
     @Override
     protected void onCreate() {
-        // Scene initialized lazily in initGL
+        mScene.setPreview(isPreview());
     }
 
     @Override
@@ -158,7 +158,7 @@ public class ForestGL extends GLESScene {
 
         GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT | GLES30.GL_DEPTH_BUFFER_BIT);
 
-        mScene.update();
+        mScene.update(timeMs);
 
         GLES30.glUseProgram(mProgram);
 
@@ -277,13 +277,25 @@ public class ForestGL extends GLESScene {
     // ---- draw calls ----
 
     private void drawBackground() {
-        // bg layer (tex 0) — opaque, disable blend
+        // 底图：日夜变换开启时固定用暖阳，再叠夜色；关闭时按设置二选一。
+        boolean dayNight = mScene.mDayNightEnabled;
         GLES30.glDisable(GLES30.GL_BLEND);
-        bindTexture(mTexIndex[mScene.mNightBackground ? 2 : 0]);
+        bindTexture(mTexIndex[dayNight || !mScene.mNightBackground ? 0 : 2]);
         setAlpha(1.0f);
         Matrix.setIdentityM(mModelMatrix, 0);
         Matrix.translateM(mModelMatrix, 0, 0, mScene.mLandscapeY, -100);
         drawQuad(mVertexBG);
+
+        float nightAlpha = dayNight ? 1.0f - mScene.mDayFactor : 0.0f;
+        if (nightAlpha > 0.001f) {
+            GLES30.glEnable(GLES30.GL_BLEND);
+            GLES30.glBlendFunc(GLES30.GL_SRC_ALPHA, GLES30.GL_ONE_MINUS_SRC_ALPHA);
+            bindTexture(mTexIndex[2]);
+            setAlpha(nightAlpha);
+            Matrix.setIdentityM(mModelMatrix, 0);
+            Matrix.translateM(mModelMatrix, 0, 0, mScene.mLandscapeY, -100);
+            drawQuad(mVertexBG);
+        }
 
         // overlay layer (tex 1) with additive blend + pulsing alpha
         GLES30.glEnable(GLES30.GL_BLEND);
