@@ -5,7 +5,7 @@ import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 
 /**
- * {@link BeatRotation} 的回归测试：半区交替、30° 量化、最短路径与 200ms 过渡。
+ * {@link BeatRotation} 的回归测试：两侧交替、±60/±120° 幅度、最短路径与 200ms 过渡。
  */
 public class BeatRotationTest {
 
@@ -13,61 +13,58 @@ public class BeatRotationTest {
     private static final long T0 = 1000L;
 
     @Test
-    public void firstBeatUsesTheLowHalf() {
-        BeatRotation r = new BeatRotation();
-        r.onBeat(0f, T0);
-        assertEquals(0f, r.update(T0 + 200L), EPS);
+    public void firstBeatGoesPositive() {
+        BeatRotation weak = new BeatRotation();
+        weak.onBeat(0f, T0);
+        assertEquals(60f, weak.update(T0 + 200L), EPS);
 
-        BeatRotation full = new BeatRotation();
-        full.onBeat(1f, T0);
-        assertEquals(180f, full.update(T0 + 200L), EPS);
+        BeatRotation strong = new BeatRotation();
+        strong.onBeat(1f, T0);
+        assertEquals(120f, strong.update(T0 + 200L), EPS);
     }
 
     @Test
-    public void secondBeatUsesTheHighHalf() {
+    public void secondBeatGoesNegative() {
         BeatRotation r = new BeatRotation();
-        r.onBeat(0f, T0);
-        r.update(T0 + 100L);
-        r.onBeat(0f, T0 + 200L);
-        assertEquals(180f, r.update(T0 + 400L), EPS);
-
-        BeatRotation full = new BeatRotation();
-        full.onBeat(0f, T0);
-        full.update(T0 + 100L);
-        full.onBeat(1f, T0 + 200L);
-        assertEquals(360f, full.update(T0 + 400L), EPS);
+        r.onBeat(1f, T0);
+        r.update(T0 + 200L);
+        r.onBeat(1f, T0 + 300L);
+        assertEquals(-120f, r.update(T0 + 500L), EPS);
     }
 
     @Test
-    public void thirdBeatReturnsToTheLowHalf() {
+    public void strongBeatsSpanMinusToPlusOneHundredTwenty() {
+        BeatRotation r = new BeatRotation();
+        r.onBeat(1f, T0);
+        float first = r.update(T0 + 200L);
+        r.onBeat(1f, T0 + 300L);
+        float second = r.update(T0 + 500L);
+        assertEquals(240f, Math.abs(second - first), EPS);
+        assertEquals(120f, Math.abs(BeatRotation.shortestDelta(first, second)), EPS);
+    }
+
+    @Test
+    public void weakBeatsSpanMinusToPlusSixty() {
         BeatRotation r = new BeatRotation();
         r.onBeat(0f, T0);
-        r.update(T0 + 100L);
-        r.onBeat(0f, T0 + 200L); // 高半区：180°
-        r.update(T0 + 300L);
-        r.onBeat(0f, T0 + 400L); // 回到低半区：0°
-        assertEquals(0f, r.update(T0 + 600L), EPS);
+        float first = r.update(T0 + 200L);
+        r.onBeat(0f, T0 + 300L);
+        assertEquals(120f, Math.abs(r.update(T0 + 500L) - first), EPS);
+    }
+
+    @Test
+    public void thirdBeatReturnsToPositiveSide() {
+        BeatRotation r = new BeatRotation();
+        r.onBeat(1f, T0);
+        r.update(T0 + 200L);
+        r.onBeat(1f, T0 + 200L);
+        r.update(T0 + 400L);
+        r.onBeat(1f, T0 + 400L);
+        assertEquals(120f, r.update(T0 + 600L), EPS);
     }
 
     @Test
     public void anglesUseSixtyDegreeSteps() {
-        BeatRotation weak = new BeatRotation();
-        weak.onBeat(0.2f, T0); // 0.2 * 3 = 0.6 -> 1 档 = 60°
-        assertEquals(60f, weak.update(T0 + 300L), EPS);
-
-        BeatRotation mid = new BeatRotation();
-        mid.onBeat(0.5f, T0); // 0.5 * 3 = 1.5 -> 2 档 = 120°
-        assertEquals(120f, mid.update(T0 + 300L), EPS);
-
-        BeatRotation high = new BeatRotation();
-        high.onBeat(0f, T0);
-        high.update(T0 + 100L);
-        high.onBeat(0.5f, T0 + 200L); // 180 + 120
-        assertEquals(300f, high.update(T0 + 500L), EPS);
-    }
-
-    @Test
-    public void outputAnglesAreMultiplesOf60() {
         for (float strength = 0f; strength <= 1f; strength += 0.1f) {
             BeatRotation r = new BeatRotation();
             r.onBeat(strength, T0);
@@ -78,11 +75,11 @@ public class BeatRotationTest {
     @Test
     public void updateTweensOver200Ms() {
         BeatRotation r = new BeatRotation();
-        r.onBeat(1f, T0); // 0 -> 180
+        r.onBeat(1f, T0); // 0 -> 120
         assertEquals(0f, r.update(T0), EPS);
-        assertEquals(90f, r.update(T0 + 100L), EPS);
-        assertEquals(180f, r.update(T0 + 200L), EPS);
-        assertEquals(180f, r.update(T0 + 400L), EPS);
+        assertEquals(60f, r.update(T0 + 100L), EPS);
+        assertEquals(120f, r.update(T0 + 200L), EPS);
+        assertEquals(120f, r.update(T0 + 400L), EPS);
     }
 
     @Test
