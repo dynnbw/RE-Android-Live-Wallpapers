@@ -46,6 +46,9 @@ public class Aurora2GL extends GLESScene {
     private int mTextureHandle;
 
     private long mProceduralStartMs;
+    /** 随机起始相位: 每次创建渲染器都会换一条帘幕. */
+    private final float mProceduralSeedAngle = (float) (Math.random() * Math.PI * 2.0);
+
     private int mProceduralFbo;
     private int mProceduralTexture;
     private int mProceduralTargetWidth;
@@ -59,6 +62,7 @@ public class Aurora2GL extends GLESScene {
     private int mProceduralTimeHandle;
     private int mProceduralEnvelopeHandle;
     private int mProceduralPaletteHandle;
+    private int mProceduralSeedHandle;
 
     public Aurora2GL(Context context, int width, int height) {
         super(width, height);
@@ -437,6 +441,7 @@ public class Aurora2GL extends GLESScene {
         GLES30.glUniform1f(mProceduralTimeHandle, params[0]);
         GLES30.glUniform1f(mProceduralEnvelopeHandle, params[3]);
         GLES30.glUniform1f(mProceduralPaletteHandle, params[4]);
+        GLES30.glUniform1f(mProceduralSeedHandle, mProceduralSeedAngle);
         GLES30.glDrawArrays(GLES30.GL_TRIANGLE_STRIP, 0, 4);
 
         // 放大回主画布, 沿用 SRC_ALPHA,SRC_ALPHA 与贴图版一致的合成方式

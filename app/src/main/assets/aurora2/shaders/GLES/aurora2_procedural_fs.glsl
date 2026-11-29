@@ -8,7 +8,8 @@ out vec4 fragColor;
 uniform vec2 uResolution;
 uniform float uTime;
 uniform float uEnvelope; // 0..1 亚暴增亮
-uniform float uPalette;  // 0 物理绿 / 1 青绿 / 2 冷紫 / 3 暖红
+uniform float uPalette;  // 0 物理绿 / 1 青绿 / 2 冷紫 / 3 暖红 / 4 青色
+uniform float uSeed;     // 每次创建渲染器时随机, 让每次启动的起始帘幕不同
 
 in vec2 vUv;
 
@@ -85,8 +86,8 @@ float surNoise(vec2 p, float timeCos, float timeSin) {
 void main() {
     float aspect = uResolution.x / max(uResolution.y, 1.0);
     vec3 dir = normalize(vec3((vUv.x * 2.0 - 1.0) * aspect, vUv.y, -1.0));
-    // 漂移速度: 参考实现是 1 rad/s, 这里压到 0.018 rad/s; +5 rad 让启动时正对一条帘幕
-    float ang = uTime * 0.018 + 5.0;
+    // 漂移速度: 参考实现是 1 rad/s, 这里压到 0.018 rad/s; 起始相位随机
+    float ang = uTime * 0.018 + uSeed;
     float ct = cos(ang);
     float st = sin(ang);
 
