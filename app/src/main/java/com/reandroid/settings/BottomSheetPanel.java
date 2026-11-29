@@ -23,7 +23,9 @@ import com.reandroid.wallpaper.R;
  */
 public class BottomSheetPanel extends FrameLayout {
 
-    private static final int PEEK_HEIGHT_DP = 100;
+    /** 默认态高度：把手 44dp + 第一行设置项的完整高度（含卡片间距）。 */
+    private static final int PEEK_HEIGHT_DP = 140;
+
     private static final float EXPANDED_HEIGHT_RATIO = 0.75f;
     private static final float FLING_VELOCITY = 800f;
     private static final long ANIM_MS = 200L;
@@ -32,8 +34,8 @@ public class BottomSheetPanel extends FrameLayout {
     private final int mTouchSlop;
     private View mSheet;
     private View mHandle;
-    private int mExpandedTop;    // 展开态时抽屉顶部 y
-    private int mCollapsedTop;   // 默认态时抽屉顶部 y
+    private int mExpandedTop; // 展开态时抽屉顶部 y
+    private int mCollapsedTop; // 默认态时抽屉顶部 y
     private boolean mSheetMeasured;
     private boolean mExpanded;
     private boolean mTouchOnHandle;
@@ -197,7 +199,8 @@ public class BottomSheetPanel extends FrameLayout {
             } else {
                 int current = releasedChild.getTop();
                 settleTop = Math.abs(current - mExpandedTop) < Math.abs(current - mCollapsedTop)
-                        ? mExpandedTop : mCollapsedTop;
+                        ? mExpandedTop
+                        : mCollapsedTop;
             }
             setExpanded(settleTop == mExpandedTop);
             if (mDragHelper.settleCapturedViewAt(releasedChild.getLeft(), settleTop)) {
