@@ -1,6 +1,7 @@
 package com.reandroid.wallpaper.forest;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.view.MotionEvent;
 
@@ -46,6 +47,7 @@ final class ForestVkDelegate extends VkPassRendererDelegate {
     private static final String FS_ASSET = "shaders/forest_vk.frag.spv";
 
     private static final String TEX_BG = "forest_tex_bg";
+    private static final String TEX_BG_NIGHT = "forest_tex_bg_night";
     private static final String TEX_OVERLAY = "forest_tex_overlay";
     private static final String TEX_PARTICLE = "forest_tex_particle";
     private static final String[] STEM_TEXTURES = {
@@ -61,6 +63,7 @@ final class ForestVkDelegate extends VkPassRendererDelegate {
         STEM_TEXTURES[1],
         STEM_TEXTURES[2],
         STEM_TEXTURES[3],
+        TEX_BG_NIGHT,
     };
 
     private static final String[] TEXTURE_ASSETS = {
@@ -71,10 +74,14 @@ final class ForestVkDelegate extends VkPassRendererDelegate {
         "forest/drawable/forest_stem_b_01_64_512.png",
         "forest/drawable/forest_stem_c_64_512.png",
         "forest/drawable/forest_stem_b_02_64_512.png",
+        "forest/drawable/forest_bg2_16_16.png",
     };
 
-    /** 与 ForestScene.initStems() 的 texIndex 一致：4,5,6,7,4,6。 */
-    private static final int[] STEM_TEXTURE_INDEX = {3, 4, 5, 6, 3, 5};
+    /** 与 ForestScene.STEM_TEXTURE_INDEX 一致（GLES 编号 4..7 对应 VK 的 3..6）。 */
+    private static final int[] STEM_TEXTURE_INDEX = {
+        3, 4, 5, 6, 3, 5,
+        4, 6, 3, 5, 4, 6
+    };
 
     private static final String BUF_BG = "forest_buf_bg";
     private static final String BUF_OVERLAY = "forest_buf_overlay";
@@ -82,12 +89,14 @@ final class ForestVkDelegate extends VkPassRendererDelegate {
     private static final String BUF_PARTICLE = "forest_buf_particle";
 
     private ForestScene mScene;
+    private SharedPreferences mPendingPrefs;
     private int mWidth;
     private int mHeight;
     /** GLES 的 ForestGL 在预览里把滚动偏移固定为 0（见 ForestScene.setOffset）。 */
     private boolean mPreview;
 
     private VkPass mBgPass;
+    private VkPass mBgNightPass;
     private VkPass mOverlayPass;
     private final VkPass[] mStemPasses = new VkPass[MAX_STEMS];
     private VkPass mParticlePass;
@@ -127,8 +136,9 @@ final class ForestVkDelegate extends VkPassRendererDelegate {
         1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 0.5f, 0, 0, 0, 0.5f, 1,
     };
 
-    ForestVkDelegate(Context context) {
+    ForestVkDelegate(Context context, SharedPreferences prefs) {
         super(context);
+        mPendingPrefs = prefs;
     }
 
     @Override
@@ -155,6 +165,7 @@ final class ForestVkDelegate extends VkPassRendererDelegate {
         if (mScene == null) {
             mScene = new ForestScene();
             mScene.init(width, height);
+            if (mPendingPrefs != null) mScene.applyPrefs(mPendingPrefs);
         }
     }
 
@@ -226,6 +237,18 @@ final class ForestVkDelegate extends VkPassRendererDelegate {
                 .pushConstants(PUSH_BYTES);
         mBgPass.texture(0, TEX_BG);
 
+        // 夜色背景（可选，默认与原版一致不绘制）
+        mBgNightPass = scene.add(new VkPass(
+                        VS_ASSET,
+                        FS_ASSET,
+                        attribs,
+                        STRIDE_BYTES,
+                        VkPass.TOPOLOGY_TRIANGLE_LIST,
+                        VkPass.BLEND_NONE))
+                .buffer(BUF_BG, 0)
+                .pushConstants(PUSH_BYTES);
+        mBgNightPass.texture(0, TEX_BG_NIGHT);
+
         // 叠加层：glBlendFunc(SRC_ALPHA, ONE)。四个因子都显式给全，alpha 通道也与 GLES 一致。
         mOverlayPass = scene.add(new VkPass(
                         VS_ASSET,
@@ -276,6 +299,14 @@ final class ForestVkDelegate extends VkPassRendererDelegate {
     }
 
     @Override
+    public void onPluginPrefsChanged(SharedPreferences prefs) {
+        mPendingPrefs = prefs;
+        if (mScene != null) {
+            mScene.applyPrefs(prefs);
+        }
+    }
+
+    @Override
     protected void updateFrame(VkPassFrame frame, long timeMs) {
         if (mScene == null) return;
         mScene.update();
@@ -283,15 +314,18 @@ final class ForestVkDelegate extends VkPassRendererDelegate {
         // 背景
         writeScreenQuad(mBgVertices, 0.0f, mScene.mLandscapeY, 1.0f);
         frame.upload(BUF_BG, mBgVertices, VERTICES_PER_QUAD * STRIDE_BYTES);
-        frame.setVertexCount(mBgPass, VERTICES_PER_QUAD);
+        boolean night = mScene.mNightBackground;
+        frame.setVertexCount(mBgPass, night ? 0 : VERTICES_PER_QUAD);
         frame.pushConstants(mBgPass, CLIP_CORRECTION);
+        frame.setVertexCount(mBgNightPass, night ? VERTICES_PER_QUAD : 0);
+        frame.pushConstants(mBgNightPass, CLIP_CORRECTION);
 
         // 叠加层：平移 +30，并随桌面滚动。
         writeScreenQuad(
                 mOverlayVertices,
                 30.0f + mScene.mXOffset,
                 mScene.mLandscapeY,
-                mScene.mOverlayOutTime);
+                mScene.mOverlayOutTime * mScene.mOverlayScale);
         frame.upload(BUF_OVERLAY, mOverlayVertices, VERTICES_PER_QUAD * STRIDE_BYTES);
         frame.setVertexCount(mOverlayPass, VERTICES_PER_QUAD);
         frame.pushConstants(mOverlayPass, CLIP_CORRECTION);
@@ -300,7 +334,8 @@ final class ForestVkDelegate extends VkPassRendererDelegate {
         frame.upload(BUF_STEM, mStemVertices, VERTICES_PER_QUAD * STRIDE_BYTES);
         for (int i = 0; i < MAX_STEMS; i++) {
             buildStemMvp(mStemPush, mScene.mStems[i]);
-            frame.setVertexCount(mStemPasses[i], VERTICES_PER_QUAD);
+            frame.setVertexCount(
+                    mStemPasses[i], i < mScene.mVisibleStemCount ? VERTICES_PER_QUAD : 0);
             frame.pushConstants(mStemPasses[i], mStemPush);
         }
 

@@ -1,3 +1,50 @@
 {
-  "prefs": []
+  "prefs": [
+    {
+      "type": "list",
+      "key": "forest_bg_theme",
+      "title": "forest_bg_theme",
+      "default": "warm",
+      "values": [
+        "warm",
+        "night"
+      ],
+      "labels": [
+        "forest_bg_theme_label_warm",
+        "forest_bg_theme_label_night"
+      ]
+    },
+    {
+      "type": "list",
+      "key": "forest_overlay_strength",
+      "title": "forest_overlay_strength",
+      "default": "100",
+      "values": [
+        "0",
+        "60",
+        "100",
+        "140"
+      ],
+      "labels": [
+        "forest_overlay_strength_label_0",
+        "forest_overlay_strength_label_60",
+        "forest_overlay_strength_label_100",
+        "forest_overlay_strength_label_140"
+      ]
+    },
+    {
+      "type": "seekbar",
+      "key": "forest_stem_count",
+      "title": "forest_stem_count",
+      "default": "6",
+      "min": 3,
+      "max": 12
+    },
+    {
+      "type": "switch",
+      "key": "forest_touch_particles",
+      "title": "forest_touch_particles",
+      "default": "true"
+    }
+  ]
 }

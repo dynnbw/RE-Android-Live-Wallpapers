@@ -27,13 +27,14 @@ public class ForestVKPlugin implements WallpaperPlugin {
     @Override
     public WallpaperEngine createEngine(Context ctx, WallpaperPluginHost host) {
         // 预览状态与触摸转发都在 VkRendererEngine / VKSurfaceView 里统一做了。
-        return new VkRendererEngine(ctx, host, new ForestVkDelegate(ctx));
+        return new VkRendererEngine(
+                ctx, host, new ForestVkDelegate(ctx, host.getSharedPreferences()));
     }
 
     @Override
     public View createVulkanPreview(Context context, SharedPreferences prefs) {
         if (!VkPassNative.nIsSupported()) return null;
-        return new VKSurfaceView(context, new ForestVkDelegate(context));
+        return new VKSurfaceView(context, new ForestVkDelegate(context, prefs));
     }
 
     @Override

@@ -1,3 +1,13 @@
 {
-  "title": "वन"
+  "title": "वन",
+  "forest_bg_theme": "पृष्ठभूमि",
+  "forest_bg_theme_label_warm": "गर्म सूर्य",
+  "forest_bg_theme_label_night": "रात",
+  "forest_overlay_strength": "चमक की तीव्रता",
+  "forest_overlay_strength_label_0": "बंद",
+  "forest_overlay_strength_label_60": "कोमल",
+  "forest_overlay_strength_label_100": "मानक",
+  "forest_overlay_strength_label_140": "उज्ज्वल",
+  "forest_stem_count": "लताओं की संख्या",
+  "forest_touch_particles": "स्पर्श कण"
 }

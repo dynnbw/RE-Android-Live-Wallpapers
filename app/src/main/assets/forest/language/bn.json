@@ -1,3 +1,13 @@
 {
-  "title": "বন"
+  "title": "বন",
+  "forest_bg_theme": "পটভূমি",
+  "forest_bg_theme_label_warm": "উষ্ণ সূর্য",
+  "forest_bg_theme_label_night": "রাত",
+  "forest_overlay_strength": "গ্লো তীব্রতা",
+  "forest_overlay_strength_label_0": "বন্ধ",
+  "forest_overlay_strength_label_60": "নরম",
+  "forest_overlay_strength_label_100": "স্বাভাবিক",
+  "forest_overlay_strength_label_140": "উজ্জ্বল",
+  "forest_stem_count": "লতার সংখ্যা",
+  "forest_touch_particles": "স্পর্শ কণা"
 }

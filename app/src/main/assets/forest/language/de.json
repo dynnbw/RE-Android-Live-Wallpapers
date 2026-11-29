@@ -1,3 +1,13 @@
 {
-  "title": "Wald"
+  "title": "Wald",
+  "forest_bg_theme": "Hintergrund",
+  "forest_bg_theme_label_warm": "Warme Sonne",
+  "forest_bg_theme_label_night": "Nacht",
+  "forest_overlay_strength": "Leuchtstärke",
+  "forest_overlay_strength_label_0": "Aus",
+  "forest_overlay_strength_label_60": "Sanft",
+  "forest_overlay_strength_label_100": "Standard",
+  "forest_overlay_strength_label_140": "Hell",
+  "forest_stem_count": "Rankenanzahl",
+  "forest_touch_particles": "Berührungspartikel"
 }

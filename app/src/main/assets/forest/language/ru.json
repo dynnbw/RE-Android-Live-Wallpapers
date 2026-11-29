@@ -1,3 +1,13 @@
 {
-  "title": "Лес"
+  "title": "Лес",
+  "forest_bg_theme": "Фон",
+  "forest_bg_theme_label_warm": "Тёплое солнце",
+  "forest_bg_theme_label_night": "Ночь",
+  "forest_overlay_strength": "Яркость свечения",
+  "forest_overlay_strength_label_0": "Выкл.",
+  "forest_overlay_strength_label_60": "Мягко",
+  "forest_overlay_strength_label_100": "Стандарт",
+  "forest_overlay_strength_label_140": "Ярко",
+  "forest_stem_count": "Количество лоз",
+  "forest_touch_particles": "Частицы при касании"
 }

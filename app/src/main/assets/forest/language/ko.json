@@ -1,3 +1,13 @@
 {
-  "title": "숲"
+  "title": "숲",
+  "forest_bg_theme": "배경",
+  "forest_bg_theme_label_warm": "따뜻한 햇살",
+  "forest_bg_theme_label_night": "밤",
+  "forest_overlay_strength": "빛 강도",
+  "forest_overlay_strength_label_0": "끔",
+  "forest_overlay_strength_label_60": "부드럽게",
+  "forest_overlay_strength_label_100": "표준",
+  "forest_overlay_strength_label_140": "밝게",
+  "forest_stem_count": "덩굴 수",
+  "forest_touch_particles": "터치 입자"
 }

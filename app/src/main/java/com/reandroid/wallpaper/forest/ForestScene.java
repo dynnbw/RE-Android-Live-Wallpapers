@@ -1,5 +1,7 @@
 package com.reandroid.wallpaper.forest;
 
+import android.content.SharedPreferences;
+
 import java.util.Random;
 
 /**
@@ -13,7 +15,7 @@ final class ForestScene {
     static final float SCREEN_H = 320.0f;
     static final float STEM_WIDTH = 36.0f;
     static final float STEM_HEIGHT = 320.0f;
-    static final int MAX_STEM = 6;
+    static final int MAX_STEM = 12;
     static final int MAX_PARTICLES = 200;
     static final int FRAME_A = 320;
     static final int PARTICLE_FRAME = 30;
@@ -26,46 +28,85 @@ final class ForestScene {
     static final float PARTICLE_RANDOM_LIMIT = 0.25f;
     static final float LANDSCAPE_Y = 40.0f;
 
+    // ---- 设置 ----
+    static final String PREF_BG_THEME = "forest_bg_theme";
+    static final String PREF_OVERLAY_STRENGTH = "forest_overlay_strength";
+    static final String PREF_STEM_COUNT = "forest_stem_count";
+    static final String PREF_TOUCH_PARTICLES = "forest_touch_particles";
+    static final String VALUE_BG_WARM = "warm";
+    static final String VALUE_BG_NIGHT = "night";
+
+    /** 竖屏 12 根 + 横屏 12 根；前 6 个坐标与原版一致，新增的插在中间与两侧。 */
     static final float[] STEM_DEFAULT_X = {
         15.0f, 80.0f, 140.0f, 190.0f, 245.0f, 310.0f,
-        22.4f, 90.0f, 179.0f, 251.0f, 326.0f, 412.0f
+        47.0f, 110.0f, 165.0f, 217.0f, 277.0f, 345.0f,
+        22.4f, 90.0f, 179.0f, 251.0f, 326.0f, 412.0f,
+        56.0f, 135.0f, 215.0f, 288.0f, 369.0f, 450.0f
     };
-    static final int[] STEM_FRAME = {0, 70, 35, 150, 100, 175};
+    /** 12 根藤蔓的相位；前 6 个与原版一致。 */
+    static final int[] STEM_FRAME = {
+        0, 70, 35, 150, 100, 175,
+        50, 120, 90, 20, 140, 60
+    };
+
+    /** 每根藤蔓使用的纹理（GLES 的 mTexIndex 编号，4..7 为四种藤蔓贴图）。 */
+    static final int[] STEM_TEXTURE_INDEX = {
+        4, 5, 6, 7, 4, 6,
+        5, 7, 4, 6, 5, 7
+    };
+
+    /** 每根藤蔓的初始摆动方向（0 向下 / 1 向上），前 6 个与原版一致。 */
+    static final int[] STEM_DIRECTION = {1, 0, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1};
 
     static final float[] PARTICLE_OUT_WEIGHT = {
-        0.013f,0.012f,0.01f,0.01f,0.012f,0.013f,0.01f,0.009f,0.01f,0.012f,
-        0.012f,0.01f,0.01f,0.013f,0.012f,0.009f,0.01f,0.01f,0.013f,0.01f,
-        0.013f,0.01f,0.009f,0.01f,0.012f,0.01f,0.01f,0.013f,0.01f,0.013f,
-        0.009f,0.01f,0.01f,0.012f,0.009f,0.013f,0.012f,0.012f,0.01f,0.01f,
-        0.01f,0.012f,0.01f,0.01f,0.01f,0.012f,0.009f,0.01f,0.012f,0.013f
+        0.013f, 0.012f, 0.01f, 0.01f, 0.012f, 0.013f, 0.01f, 0.009f, 0.01f, 0.012f,
+        0.012f, 0.01f, 0.01f, 0.013f, 0.012f, 0.009f, 0.01f, 0.01f, 0.013f, 0.01f,
+        0.013f, 0.01f, 0.009f, 0.01f, 0.012f, 0.01f, 0.01f, 0.013f, 0.01f, 0.013f,
+        0.009f, 0.01f, 0.01f, 0.012f, 0.009f, 0.013f, 0.012f, 0.012f, 0.01f, 0.01f,
+        0.01f, 0.012f, 0.01f, 0.01f, 0.01f, 0.012f, 0.009f, 0.01f, 0.012f, 0.013f
     };
     static final float[] PARTICLE_SCALE = {
-        1.0f,0.5f,0.7f,0.5f,1.0f,0.7f,0.7f,0.5f,1.0f,0.5f,
-        1.0f,0.7f,0.7f,1.0f,0.5f,0.7f,0.5f,0.7f,0.7f,1.0f,
-        1.0f,0.5f,0.7f,1.0f,0.5f,0.7f,1.0f,0.5f,0.7f,1.0f,
-        1.0f,0.5f,0.7f,1.0f,0.5f,0.7f,1.0f,0.5f,0.7f,0.5f,
-        0.7f,0.5f,0.7f,0.7f,0.5f,0.5f,1.0f,0.5f,1.0f,0.5f
+        1.0f, 0.5f, 0.7f, 0.5f, 1.0f, 0.7f, 0.7f, 0.5f, 1.0f, 0.5f,
+        1.0f, 0.7f, 0.7f, 1.0f, 0.5f, 0.7f, 0.5f, 0.7f, 0.7f, 1.0f,
+        1.0f, 0.5f, 0.7f, 1.0f, 0.5f, 0.7f, 1.0f, 0.5f, 0.7f, 1.0f,
+        1.0f, 0.5f, 0.7f, 1.0f, 0.5f, 0.7f, 1.0f, 0.5f, 0.7f, 0.5f,
+        0.7f, 0.5f, 0.7f, 0.7f, 0.5f, 0.5f, 1.0f, 0.5f, 1.0f, 0.5f
     };
     static final float[] PARTICLE_START_Y = {
-        80f,100f,128f,164f,181.2f,112f,128.8f,168f,180f,189.6f,
-        88f,100f,128f,140f,169.6f,116f,140f,144f,168f,182f,
-        96f,117.2f,140f,212f,224f,104f,116f,132f,164f,168f,
-        108f,132f,138f,154f,188f,94f,128f,152f,164f,208f,
-        112f,140f,148.8f,176.8f,192f,108f,116f,128f,160f,184f
+        80f, 100f, 128f, 164f, 181.2f, 112f, 128.8f, 168f, 180f, 189.6f,
+        88f, 100f, 128f, 140f, 169.6f, 116f, 140f, 144f, 168f, 182f,
+        96f, 117.2f, 140f, 212f, 224f, 104f, 116f, 132f, 164f, 168f,
+        108f, 132f, 138f, 154f, 188f, 94f, 128f, 152f, 164f, 208f,
+        112f, 140f, 148.8f, 176.8f, 192f, 108f, 116f, 128f, 160f, 184f
     };
 
     // ---- data types ----
     static final class Stem {
-        int texIndex; float angle; int dir; int accelFrame; float x;
+        int texIndex;
+        float angle;
+        int dir;
+        int accelFrame;
+        float x;
+
         Stem(int tex, float a, int d, int frame, float px) {
-            texIndex = tex; angle = a; dir = d; accelFrame = frame; x = px;
+            texIndex = tex;
+            angle = a;
+            dir = d;
+            accelFrame = frame;
+            x = px;
         }
     }
 
     static final class Particle {
-        int active; float scale; float x, y; float moveX, moveY;
-        float strideX, strideY; float outTime; float outWeight;
-        int frame; float scaleWeight;
+        int active;
+        float scale;
+        float x, y;
+        float moveX, moveY;
+        float strideX, strideY;
+        float outTime;
+        float outWeight;
+        int frame;
+        float scaleWeight;
     }
 
     // ---- state ----
@@ -90,11 +131,44 @@ final class ForestScene {
     float mOverlayOutTime;
     float mOverlayWeight = 0.01f;
 
+    // 设置值：背景夜色、光晕倍率、可见藤蔓数、触摸粒子
+    boolean mNightBackground;
+    float mOverlayScale = 1f;
+    int mVisibleStemCount = MAX_STEM;
+    boolean mTouchParticles = true;
+
     // touch
     static final int ACTION_DOWN = 0, ACTION_UP = 1, ACTION_MOVE = 2;
     int mActionMode = ACTION_UP;
     int mCurArea, mPreArea;
     float mTouchX, mTouchY;
+
+    /** 读取插件设置；结果只影响绘制与触摸，不重置场景状态。 */
+    void applyPrefs(SharedPreferences prefs) {
+        if (prefs == null) {
+            return;
+        }
+        Object theme = prefs.getAll().get(PREF_BG_THEME);
+        mNightBackground = theme instanceof String && VALUE_BG_NIGHT.equals(theme);
+        int overlay = prefInt(prefs, PREF_OVERLAY_STRENGTH, 100);
+        mOverlayScale = Math.max(0, Math.min(150, overlay)) / 100f;
+        int stems = prefInt(prefs, PREF_STEM_COUNT, MAX_STEM);
+        mVisibleStemCount = Math.max(3, Math.min(MAX_STEM, stems));
+        Object particles = prefs.getAll().get(PREF_TOUCH_PARTICLES);
+        mTouchParticles = !(particles instanceof Boolean) || (Boolean) particles;
+    }
+
+    private static int prefInt(SharedPreferences prefs, String key, int def) {
+        Object value = prefs.getAll().get(key);
+        if (value instanceof Number) return ((Number) value).intValue();
+        if (value instanceof String) {
+            try {
+                return Integer.parseInt((String) value);
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return def;
+    }
 
     ForestScene() {
         for (int i = 0; i < MAX_STEM; i++) {
@@ -117,7 +191,7 @@ final class ForestScene {
         } else {
             mLandscape = true;
             mLandscapeY = -LANDSCAPE_Y;
-            for (int i = 0; i < MAX_STEM; i++) mStems[i].x = STEM_DEFAULT_X[i + 6];
+            for (int i = 0; i < MAX_STEM; i++) mStems[i].x = STEM_DEFAULT_X[i + MAX_STEM];
             mGap = 160;
         }
 
@@ -238,7 +312,7 @@ final class ForestScene {
     // ---- touch ----
 
     private int checkPressPoint(float x, float y) {
-        for (int i = 0; i < MAX_STEM; i++) {
+        for (int i = 0; i < mVisibleStemCount; i++) {
             if (mStems[i].x <= x && x <= mStems[i].x + STEM_WIDTH) {
                 return i + 1;
             }
@@ -247,6 +321,9 @@ final class ForestScene {
     }
 
     private void createParticle() {
+        if (!mTouchParticles) {
+            return;
+        }
         float offsetY = mLandscape ? PARTICLE_LANDSCAPE_Y : 0.0f;
         for (int i = 0; i < 5; i++) {
             if (mParticleCount > MAX_PARTICLES - 5) mParticleCount = 0;
@@ -283,9 +360,12 @@ final class ForestScene {
             Particle p = mParticles[i];
             p.active = 0;
             p.scale = PARTICLE_SCALE[j];
-            p.x = 0; p.y = 0;
-            p.moveX = 0; p.moveY = 0;
-            p.strideX = 0; p.strideY = 0;
+            p.x = 0;
+            p.y = 0;
+            p.moveX = 0;
+            p.moveY = 0;
+            p.strideX = 0;
+            p.strideY = 0;
             p.outTime = PARTICLE_STRIDE_Y;
             p.outWeight = PARTICLE_OUT_WEIGHT[j];
             p.frame = PARTICLE_FRAME;
@@ -298,13 +378,10 @@ final class ForestScene {
     }
 
     private void initStems() {
-        // stems use texture indices 4,5,6,7 (same as original texIndex layout)
-        mStems[0] = new Stem(4, 0, 1, STEM_FRAME[0], mStems[0].x);
-        mStems[1] = new Stem(5, 0, 0, STEM_FRAME[1], mStems[1].x);
-        mStems[2] = new Stem(6, 0, 0, STEM_FRAME[2], mStems[2].x);
-        mStems[3] = new Stem(7, 0, 1, STEM_FRAME[3], mStems[3].x);
-        mStems[4] = new Stem(4, 0, 1, STEM_FRAME[4], mStems[4].x);
-        mStems[5] = new Stem(6, 0, 1, STEM_FRAME[5], mStems[5].x);
+        for (int i = 0; i < MAX_STEM; i++) {
+            mStems[i] = new Stem(
+                    STEM_TEXTURE_INDEX[i], 0, STEM_DIRECTION[i], STEM_FRAME[i], mStems[i].x);
+        }
     }
 
     // ---- bezier curve (exact original) ----
@@ -316,8 +393,7 @@ final class ForestScene {
         float mum13 = mum1 * mum1 * mum1;
         float mu3 = t * t * t;
         // p1=(0,0), p2=(frameH,0), p3=(FRAME_A-frameH,8), p4=(FRAME_A,8)
-        float y = 0 * mum13 + 3 * t * mum1 * mum1 * 0
-                + 3 * t * t * mum1 * 8.0f + 8.0f * mu3;
+        float y = 0 * mum13 + 3 * t * mum1 * mum1 * 0 + 3 * t * t * mum1 * 8.0f + 8.0f * mu3;
         return y;
     }
 }

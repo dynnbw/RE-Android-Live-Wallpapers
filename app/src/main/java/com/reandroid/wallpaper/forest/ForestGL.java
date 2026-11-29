@@ -1,6 +1,7 @@
 package com.reandroid.wallpaper.forest;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.opengl.GLES30;
 import android.opengl.GLUtils;
@@ -118,6 +119,11 @@ public class ForestGL extends GLESScene {
     @Override
     public void setOffset(float xOffset, float yOffset, int xPixels, int yPixels) {
         mScene.setOffset(xOffset, isPreview());
+    }
+
+    /** 插件设置注入（引擎按方法名反射调用）。 */
+    public void setPluginPrefs(SharedPreferences prefs) {
+        mScene.applyPrefs(prefs);
     }
 
     @Override
@@ -273,7 +279,7 @@ public class ForestGL extends GLESScene {
     private void drawBackground() {
         // bg layer (tex 0) — opaque, disable blend
         GLES30.glDisable(GLES30.GL_BLEND);
-        bindTexture(mTexIndex[0]);
+        bindTexture(mTexIndex[mScene.mNightBackground ? 2 : 0]);
         setAlpha(1.0f);
         Matrix.setIdentityM(mModelMatrix, 0);
         Matrix.translateM(mModelMatrix, 0, 0, mScene.mLandscapeY, -100);
@@ -283,7 +289,7 @@ public class ForestGL extends GLESScene {
         GLES30.glEnable(GLES30.GL_BLEND);
         GLES30.glBlendFunc(GLES30.GL_SRC_ALPHA, GLES30.GL_ONE);
         bindTexture(mTexIndex[1]);
-        setAlpha(mScene.mOverlayOutTime);
+        setAlpha(mScene.mOverlayOutTime * mScene.mOverlayScale);
         Matrix.setIdentityM(mModelMatrix, 0);
         Matrix.translateM(mModelMatrix, 0, 30 + mScene.mXOffset, mScene.mLandscapeY, -100);
         drawQuad(mVertexOverlay);
@@ -298,7 +304,7 @@ public class ForestGL extends GLESScene {
         bindVertex(mVertexStem);
         bindTexCoord(mTexCoordDefault);
 
-        for (int i = 0; i < ForestScene.MAX_STEM; i++) {
+        for (int i = 0; i < mScene.mVisibleStemCount; i++) {
             ForestScene.Stem s = mScene.mStems[i];
             bindTexture(mTexIndex[s.texIndex]);
             setAlpha(1.0f);

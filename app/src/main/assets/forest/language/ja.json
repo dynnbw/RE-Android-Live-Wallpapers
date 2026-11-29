@@ -1,3 +1,13 @@
 {
-  "title": "森"
+  "title": "森",
+  "forest_bg_theme": "背景",
+  "forest_bg_theme_label_warm": "暖かい日差し",
+  "forest_bg_theme_label_night": "夜",
+  "forest_overlay_strength": "光の強さ",
+  "forest_overlay_strength_label_0": "オフ",
+  "forest_overlay_strength_label_60": "やわらか",
+  "forest_overlay_strength_label_100": "標準",
+  "forest_overlay_strength_label_140": "明るい",
+  "forest_stem_count": "つるの本数",
+  "forest_touch_particles": "タッチ時の粒子"
 }

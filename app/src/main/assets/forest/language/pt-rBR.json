@@ -1,3 +1,13 @@
 {
-  "title": "Floresta"
+  "title": "Floresta",
+  "forest_bg_theme": "Fundo",
+  "forest_bg_theme_label_warm": "Sol quente",
+  "forest_bg_theme_label_night": "Noite",
+  "forest_overlay_strength": "Intensidade do brilho",
+  "forest_overlay_strength_label_0": "Desligado",
+  "forest_overlay_strength_label_60": "Suave",
+  "forest_overlay_strength_label_100": "Padrão",
+  "forest_overlay_strength_label_140": "Brilhante",
+  "forest_stem_count": "Número de trepadeiras",
+  "forest_touch_particles": "Partículas ao tocar"
 }

@@ -1,3 +1,13 @@
 {
-  "title": "Bosque"
+  "title": "Bosque",
+  "forest_bg_theme": "Fondo",
+  "forest_bg_theme_label_warm": "Sol cálido",
+  "forest_bg_theme_label_night": "Noche",
+  "forest_overlay_strength": "Intensidad del brillo",
+  "forest_overlay_strength_label_0": "Apagado",
+  "forest_overlay_strength_label_60": "Suave",
+  "forest_overlay_strength_label_100": "Estándar",
+  "forest_overlay_strength_label_140": "Brillante",
+  "forest_stem_count": "Número de lianas",
+  "forest_touch_particles": "Partículas al tocar"
 }

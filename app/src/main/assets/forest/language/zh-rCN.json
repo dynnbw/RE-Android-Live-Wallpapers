@@ -1,3 +1,13 @@
 {
-  "title": "森林"
+  "title": "森林",
+  "forest_bg_theme": "背景",
+  "forest_bg_theme_label_warm": "暖阳",
+  "forest_bg_theme_label_night": "夜色",
+  "forest_overlay_strength": "光晕强度",
+  "forest_overlay_strength_label_0": "关闭",
+  "forest_overlay_strength_label_60": "柔和",
+  "forest_overlay_strength_label_100": "标准",
+  "forest_overlay_strength_label_140": "明亮",
+  "forest_stem_count": "藤蔓数量",
+  "forest_touch_particles": "触摸粒子"
 }
