@@ -10,5 +10,6 @@
   "theme_label_waterbeam": "Water Beam (blue)",
   "phasebeam_recolor_color": "Color",
   "phasebeam_saturation": "Saturation",
-  "phasebeam_hue": "Color"
+  "phasebeam_hue": "Color",
+  "desc": "Soft beams and particles sweep across a vivid background."
 }

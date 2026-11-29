@@ -9,5 +9,6 @@
   "earth_clouds": "Clouds",
   "earth_clouds_summary": "Cloud layer drifting over the surface",
   "earth_halo": "Atmosphere glow",
-  "earth_halo_summary": "Blue halo around the edge of the Earth"
+  "earth_halo_summary": "Blue halo around the edge of the Earth",
+  "desc": "A slowly rotating Earth with clouds and city lights."
 }

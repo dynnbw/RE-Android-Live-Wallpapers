@@ -10,5 +10,6 @@
   "nightsky_time_accel_speed_label_360": "360x",
   "nightsky_time_accel_speed_label_540": "540x",
   "nightsky_time_accel_speed_label_720": "720x",
-  "nightsky_time_accel_speed_label_1440": "1440x"
+  "nightsky_time_accel_speed_label_1440": "1440x",
+  "desc": "基於真實星表的夜空，帶恆星週日運動、感測器聯動與星軌漸隱。"
 }

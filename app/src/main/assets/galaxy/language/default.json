@@ -16,5 +16,6 @@
   "galaxy_turbulence": "Turbulence (×100)",
   "galaxy_forbidden_radius": "Core forbidden radius (kpc ×100)",
   "galaxy_ellipse_ratio": "Ellipse ratio (×1000)",
-  "galaxy_ellipse_twist": "Ellipse twist (×1000)"
+  "galaxy_ellipse_twist": "Ellipse twist (×1000)",
+  "desc": "A classic star field with twinkling stars and a soft nebula glow."
 }

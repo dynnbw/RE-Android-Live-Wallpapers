@@ -4,5 +4,6 @@
   "nixie_audio_source": "音頻來源",
   "nixie_audio_source_label_0": "系統音頻",
   "nixie_audio_source_label_1": "麥克風",
-  "nixie_threshold_db": "觸發閾值（dBFS）"
+  "nixie_threshold_db": "觸發閾值（dBFS）",
+  "desc": "輝光管時鐘，帶輝光管音量表模式。"
 }

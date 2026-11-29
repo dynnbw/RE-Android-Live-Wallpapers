@@ -44,5 +44,6 @@
   "musicvis_beat_sensitivity_label_50": "0.5×",
   "musicvis_beat_sensitivity_label_100": "1×",
   "musicvis_beat_sensitivity_label_150": "1.5×",
-  "musicvis_beat_sensitivity_label_200": "2×"
+  "musicvis_beat_sensitivity_label_200": "2×",
+  "desc": "显示当前所播放任意曲目的频谱。"
 }

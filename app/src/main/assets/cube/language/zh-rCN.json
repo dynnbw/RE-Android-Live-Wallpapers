@@ -10,5 +10,6 @@
   "cube_shape_label_cuboctahedron": "立方八面体",
   "cube_shape_label_truncatedcube": "截断立方体",
   "cube_touch_rotate": "触摸旋转视角",
-  "cube_touch_rotate_summary": "滑动改变立体图形的视角，松手一段时间后恢复自动旋转"
+  "cube_touch_rotate_summary": "滑动改变立体图形的视角，松手一段时间后恢复自动旋转",
+  "desc": "旋转的 3D 线框立方体，随桌面滑动与触摸而变化。"
 }

@@ -41,5 +41,6 @@
   "pref_grass_light": "Backlit grass",
   "pref_grass_glow": "Glow",
   "pref_grass_firefly_light": "Firefly lighting",
-  "pref_grass_moon_glow": "Moon halo"
+  "pref_grass_moon_glow": "Moon halo",
+  "desc": "A field of grass sways in the wind beneath a sky that changes with the day."
 }

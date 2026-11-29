@@ -8,6 +8,7 @@ import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
+import android.widget.TextView;
 
 import androidx.customview.widget.ViewDragHelper;
 
@@ -23,8 +24,8 @@ import com.reandroid.wallpaper.R;
  */
 public class BottomSheetPanel extends FrameLayout {
 
-    /** 默认态高度：把手 44dp + 第一行设置项的完整高度（含卡片间距）。 */
-    private static final int PEEK_HEIGHT_DP = 140;
+    /** 默认态高度：把手 44dp + 壁纸描述 + 第一行设置项的完整高度（含卡片间距）。 */
+    private static final int PEEK_HEIGHT_DP = 180;
 
     private static final float EXPANDED_HEIGHT_RATIO = 0.75f;
     private static final float FLING_VELOCITY = 800f;
@@ -34,6 +35,7 @@ public class BottomSheetPanel extends FrameLayout {
     private final int mTouchSlop;
     private View mSheet;
     private View mHandle;
+    private TextView mDescription;
     private int mExpandedTop; // 展开态时抽屉顶部 y
     private int mCollapsedTop; // 默认态时抽屉顶部 y
     private boolean mSheetMeasured;
@@ -67,6 +69,7 @@ public class BottomSheetPanel extends FrameLayout {
         super.onFinishInflate();
         mSheet = findViewById(R.id.sheet_content);
         mHandle = findViewById(R.id.handle_area);
+        mDescription = findViewById(R.id.sheet_description);
     }
 
     @Override
@@ -77,6 +80,14 @@ public class BottomSheetPanel extends FrameLayout {
         int panelH = getHeight();
         if (panelH <= 0) return;
         int peekH = Math.round(PEEK_HEIGHT_DP * getResources().getDisplayMetrics().density);
+        // 描述多行时（例如官方三行文案）把多出来的高度补进 peek，
+        // 单行描述仍是 180dp，保证"设置壁纸"按钮始终完整可见。
+        if (mDescription != null && mDescription.getVisibility() == View.VISIBLE) {
+            int oneLine = mDescription.getLineHeight()
+                    + mDescription.getPaddingTop()
+                    + mDescription.getPaddingBottom();
+            peekH += Math.max(0, mDescription.getHeight() - oneLine);
+        }
         mExpandedTop = Math.round(panelH * (1f - EXPANDED_HEIGHT_RATIO));
         mCollapsedTop = Math.max(mExpandedTop, panelH - peekH);
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) mSheet.getLayoutParams();

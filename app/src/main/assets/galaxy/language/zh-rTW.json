@@ -16,5 +16,6 @@
   "galaxy_turbulence": "湍流強度（×100）",
   "galaxy_forbidden_radius": "中心禁區半徑（kpc×100）",
   "galaxy_ellipse_ratio": "橢圓比率（×1000）",
-  "galaxy_ellipse_twist": "橢圓扭曲（×1000）"
+  "galaxy_ellipse_twist": "橢圓扭曲（×1000）",
+  "desc": "由緩慢旋轉的星星組成的銀河。"
 }

@@ -16,5 +16,6 @@
   "galaxy_turbulence": "湍流强度（×100）",
   "galaxy_forbidden_radius": "中心禁区半径（kpc×100）",
   "galaxy_ellipse_ratio": "椭圆比率（×1000）",
-  "galaxy_ellipse_twist": "椭圆扭曲（×1000）"
+  "galaxy_ellipse_twist": "椭圆扭曲（×1000）",
+  "desc": "由缓慢旋转的星体组成的星系。"
 }

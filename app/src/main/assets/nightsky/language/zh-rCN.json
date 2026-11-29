@@ -10,5 +10,6 @@
   "nightsky_time_accel_speed_label_360": "360x",
   "nightsky_time_accel_speed_label_540": "540x",
   "nightsky_time_accel_speed_label_720": "720x",
-  "nightsky_time_accel_speed_label_1440": "1440x"
+  "nightsky_time_accel_speed_label_1440": "1440x",
+  "desc": "基于真实星表的夜空，带恒星周日运动、传感器联动与星轨渐隐。"
 }

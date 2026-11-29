@@ -16,5 +16,6 @@
   "pattern_label_0": "None",
   "pattern_label_1": "Stripes",
   "pattern_label_2": "Blocks",
-  "pref_speed": "Speed"
+  "pref_speed": "Speed",
+  "desc": "Glowing dots drift and pulse across a dark background."
 }

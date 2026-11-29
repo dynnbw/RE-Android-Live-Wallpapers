@@ -1,5 +1,6 @@
 {
   "title": "See Through",
   "walkaround_use_front": "Use front camera",
-  "walkaround_mirror_front": "Mirror front camera"
+  "walkaround_mirror_front": "Mirror front camera",
+  "desc": "A parallax scene that shifts as you swipe the launcher."
 }

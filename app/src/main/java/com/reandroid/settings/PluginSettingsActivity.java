@@ -7,6 +7,7 @@ import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.widget.FrameLayout;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -78,6 +79,16 @@ public class PluginSettingsActivity extends AppCompatActivity
         mPreviewClass = info != null ? info.optString("previewClass", null) : null;
         mPluginVkClass = info != null ? info.optString("pluginVk", null) : null;
         setTitle(PluginResources.resolveLabel(this, mPluginId, info));
+
+        // 抽屉顶部的壁纸描述（来自该壁纸 language/<locale>.json 的 desc）
+        TextView description = findViewById(R.id.sheet_description);
+        if (description != null) {
+            JSONObject language = PluginResources.loadLanguageForLocale(this, mPluginId);
+            String text = language != null ? language.optString("desc", "") : "";
+            description.setText(text);
+            description.setVisibility(
+                    text.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
+        }
 
         mPreviewContainer = findViewById(R.id.preview_container);
         createPreviewView();

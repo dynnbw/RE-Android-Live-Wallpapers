@@ -6,5 +6,6 @@
   "geeklog_color_label_cyan": "Cyan",
   "geeklog_color_label_white": "White",
   "geeklog_highlight_errors": "Highlight errors",
-  "geeklog_max_lines": "Log lines kept"
+  "geeklog_max_lines": "Log lines kept",
+  "desc": "A scrolling system log with a retro terminal look."
 }

@@ -16,5 +16,6 @@
   "ring_thickness_label_screen": "跟隨螢幕",
   "ring_thickness_label_ref480": "粗",
   "ring_thickness_label_ref640": "經典",
-  "ring_thickness_label_ref720": "細"
+  "ring_thickness_label_ref720": "細",
+  "desc": "以順時針方向弧形顯示日期及時間：月、日、時、分以及秒。"
 }

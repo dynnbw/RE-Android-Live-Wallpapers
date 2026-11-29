@@ -30,5 +30,6 @@
   "musicvis_saturation": "Saturation",
   "musicvis_hue": "Hue",
   "musicvis_follow_volume": "Follow system volume",
-  "musicvis_follow_volume_summary": "Let the media volume change how large the visualization looks"
+  "musicvis_follow_volume_summary": "Let the media volume change how large the visualization looks",
+  "desc": "Draws the sound wave of any currently playing music track."
 }

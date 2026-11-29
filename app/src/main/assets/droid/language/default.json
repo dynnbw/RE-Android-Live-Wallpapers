@@ -12,5 +12,6 @@
   "color_hue": "Hue",
   "color_saturation": "Saturation",
   "color_brightness": "Brightness",
-  "droid_bg_color": "Background color"
+  "droid_bg_color": "Background color",
+  "desc": "Shake the device to scatter the droid figures across the screen."
 }

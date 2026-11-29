@@ -25,5 +25,6 @@
   "deepsea_custom_background_summary": "选择背景图片",
   "deepsea_custom_background_title": "自定义背景",
   "deepsea_reset_background_summary": "清除自定义背景并使用内置背景",
-  "deepsea_reset_background_title": "恢复默认背景"
+  "deepsea_reset_background_title": "恢复默认背景",
+  "desc": "半透明的水母在深海中游动。"
 }

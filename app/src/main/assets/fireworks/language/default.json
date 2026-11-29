@@ -19,5 +19,6 @@
   "pref_fireworks_grass_night_summary": "Night sky with stars and swaying grass; fireworks burst behind the grass",
   "pref_fireworks_grass_night_title": "Grass night scene",
   "pref_fireworks_reset_background_summary": "Remove the custom background and use the default one",
-  "pref_fireworks_reset_background_title": "Reset to default background"
+  "pref_fireworks_reset_background_title": "Reset to default background",
+  "desc": "Fireworks bloom across a night sky and respond to touch."
 }

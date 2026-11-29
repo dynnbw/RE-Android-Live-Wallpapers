@@ -16,5 +16,6 @@
   "ring_thickness_label_screen": "Follow the screen",
   "ring_thickness_label_ref480": "Thick",
   "ring_thickness_label_ref640": "Classic",
-  "ring_thickness_label_ref720": "Thin"
+  "ring_thickness_label_ref720": "Thin",
+  "desc": "A polar clock that tells the time with concentric arcs."
 }

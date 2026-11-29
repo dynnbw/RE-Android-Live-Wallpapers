@@ -10,5 +10,6 @@
   "cube_shape_label_cuboctahedron": "立方八面體",
   "cube_shape_label_truncatedcube": "截斷立方體",
   "cube_touch_rotate": "觸控旋轉視角",
-  "cube_touch_rotate_summary": "滑動改變立體圖形的視角，放手一段時間後恢復自動旋轉"
+  "cube_touch_rotate_summary": "滑動改變立體圖形的視角，放手一段時間後恢復自動旋轉",
+  "desc": "旋轉的 3D 線框立方體，隨桌面滑動與觸控而變化。"
 }

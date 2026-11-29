@@ -6,5 +6,6 @@
   "geeklog_color_label_cyan": "青色",
   "geeklog_color_label_white": "白色",
   "geeklog_highlight_errors": "错误高亮",
-  "geeklog_max_lines": "日志保留行数"
+  "geeklog_max_lines": "日志保留行数",
+  "desc": "以复古终端风格滚动显示系统日志。"
 }

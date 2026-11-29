@@ -4,5 +4,6 @@
   "nixie_audio_source": "Audio Source",
   "nixie_audio_source_label_0": "System Audio",
   "nixie_audio_source_label_1": "Microphone",
-  "nixie_threshold_db": "Trigger Threshold (dBFS)"
+  "nixie_threshold_db": "Trigger Threshold (dBFS)",
+  "desc": "A nixie tube clock with a glow tube VU meter mode."
 }

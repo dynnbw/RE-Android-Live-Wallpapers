@@ -16,5 +16,6 @@
   "holospiral_inner_radius": "內螺旋半徑",
   "holospiral_outer_radius": "外螺旋半徑",
   "holospiral_fov": "視野角度",
-  "holospiral_rotate_speed": "旋轉速度"
+  "holospiral_rotate_speed": "旋轉速度",
+  "desc": "全息風格的光之螺旋緩緩旋轉。"
 }

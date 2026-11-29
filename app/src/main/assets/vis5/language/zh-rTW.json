@@ -16,5 +16,6 @@
   "musicvis_bg_color_label_#F0FFFF": "淺綠",
   "musicvis_bg_color_label_#EDDEFF": "淺紫",
   "musicvis_follow_volume": "跟隨系統音量",
-  "musicvis_follow_volume_summary": "媒體音量將改變畫面的幅度大小"
+  "musicvis_follow_volume_summary": "媒體音量將改變畫面的幅度大小",
+  "desc": "以 3D 模式旋轉顯示所有音樂視覺效果。"
 }

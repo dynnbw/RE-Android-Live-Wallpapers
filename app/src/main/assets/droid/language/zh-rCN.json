@@ -12,5 +12,6 @@
   "color_hue": "色相",
   "color_saturation": "饱和度",
   "color_brightness": "亮度",
-  "droid_bg_color": "背景颜色"
+  "droid_bg_color": "背景颜色",
+  "desc": "摇晃设备，让机器人角色在屏幕中散开。"
 }

@@ -16,5 +16,6 @@
   "musicvis_bg_color_label_#F0FFFF": "Light green",
   "musicvis_bg_color_label_#EDDEFF": "Light purple",
   "musicvis_follow_volume": "Follow system volume",
-  "musicvis_follow_volume_summary": "Let the media volume change how large the visualization looks"
+  "musicvis_follow_volume_summary": "Let the media volume change how large the visualization looks",
+  "desc": "All music visualizations together, slowly revolving in 3D."
 }

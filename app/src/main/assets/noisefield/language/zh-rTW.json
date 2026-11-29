@@ -4,5 +4,6 @@
   "noisefield_dot_count": "粒子數量",
   "noisefield_speed": "移動速度",
   "noisefield_touch_force": "觸碰排斥力",
-  "noisefield_size": "粒子大小"
+  "noisefield_size": "粒子大小",
+  "desc": "發光氣泡在暗色背景中流動漂浮。"
 }

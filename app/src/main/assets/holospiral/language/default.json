@@ -16,5 +16,6 @@
   "holospiral_inner_radius": "Inner Radius",
   "holospiral_outer_radius": "Outer Radius",
   "holospiral_fov": "Field of View",
-  "holospiral_rotate_speed": "Rotation Speed"
+  "holospiral_rotate_speed": "Rotation Speed",
+  "desc": "A holo themed spiral of light rotates on screen."
 }

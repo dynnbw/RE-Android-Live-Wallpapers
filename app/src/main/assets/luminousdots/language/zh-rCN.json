@@ -16,5 +16,6 @@
   "pattern_label_0": "无",
   "pattern_label_1": "条纹",
   "pattern_label_2": "方块",
-  "pref_speed": "速度"
+  "pref_speed": "速度",
+  "desc": "发光点在暗色背景上漂浮、明灭。"
 }

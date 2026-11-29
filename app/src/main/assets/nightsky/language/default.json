@@ -10,5 +10,6 @@
   "nightsky_time_accel_speed_label_360": "360x",
   "nightsky_time_accel_speed_label_540": "540x",
   "nightsky_time_accel_speed_label_720": "720x",
-  "nightsky_time_accel_speed_label_1440": "1440x"
+  "nightsky_time_accel_speed_label_1440": "1440x",
+  "desc": "A real star catalogue sky with sidereal motion, sensor orientation and fading star trails."
 }

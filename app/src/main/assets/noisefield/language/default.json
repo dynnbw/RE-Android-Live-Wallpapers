@@ -4,5 +4,6 @@
   "noisefield_dot_count": "Particle Count",
   "noisefield_speed": "Movement Speed",
   "noisefield_touch_force": "Touch Repulsion",
-  "noisefield_size": "Particle Size"
+  "noisefield_size": "Particle Size",
+  "desc": "A flowing field of luminous bubbles drifts across a dark background."
 }

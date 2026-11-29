@@ -19,5 +19,6 @@
   "pref_fireworks_grass_night_summary": "星空與草地，煙花在草叢後綻放",
   "pref_fireworks_grass_night_title": "草地夜景",
   "pref_fireworks_reset_background_summary": "清除自訂背景，使用預設背景",
-  "pref_fireworks_reset_background_title": "恢復預設背景"
+  "pref_fireworks_reset_background_title": "恢復預設背景",
+  "desc": "煙花在夜空中綻放，並回應觸控。"
 }
