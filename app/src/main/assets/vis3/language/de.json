@@ -38,5 +38,11 @@
   "musicvis_follow_volume": "Systemlautstärke folgen",
   "musicvis_follow_volume_summary": "Die Medienlautstärke bestimmt, wie groß die Visualisierung aussieht",
   "vis3_retro": "Kaltes Leuchten",
-  "vis3_retro_summary": "Lässt die Eis-Highlights kalt aufglühen; die Färbung bleibt unverändert"
+  "vis3_retro_summary": "Lässt die Eis-Highlights kalt aufglühen; die Färbung bleibt unverändert",
+  "musicvis_beat_sensitivity": "Schlagempfindlichkeit",
+  "musicvis_beat_sensitivity_summary": "Gilt nur für den Beat-Rotationsmodus: höher folgt mehr Schlägen, niedriger ignoriert leise Audiopassagen.",
+  "musicvis_beat_sensitivity_label_50": "0.5×",
+  "musicvis_beat_sensitivity_label_100": "1×",
+  "musicvis_beat_sensitivity_label_150": "1.5×",
+  "musicvis_beat_sensitivity_label_200": "2×"
 }

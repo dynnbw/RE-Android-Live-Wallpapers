@@ -38,5 +38,11 @@
   "musicvis_follow_volume": "Следовать системной громкости",
   "musicvis_follow_volume_summary": "Громкость медиа определяет размер визуализации",
   "vis3_retro": "Холодное свечение",
-  "vis3_retro_summary": "Расплывает блики льда в холодное свечение; цвет не меняется"
+  "vis3_retro_summary": "Расплывает блики льда в холодное свечение; цвет не меняется",
+  "musicvis_beat_sensitivity": "Чувствительность к битам",
+  "musicvis_beat_sensitivity_summary": "Только в режиме поворота по битам: выше — больше битов, ниже — тихий звук игнорируется.",
+  "musicvis_beat_sensitivity_label_50": "0.5×",
+  "musicvis_beat_sensitivity_label_100": "1×",
+  "musicvis_beat_sensitivity_label_150": "1.5×",
+  "musicvis_beat_sensitivity_label_200": "2×"
 }

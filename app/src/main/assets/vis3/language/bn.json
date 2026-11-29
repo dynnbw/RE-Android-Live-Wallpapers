@@ -38,5 +38,11 @@
   "musicvis_follow_volume": "সিস্টেমের ভলিউম অনুসরণ করুন",
   "musicvis_follow_volume_summary": "মিডিয়া ভলিউম অনুযায়ী ভিজ্যুয়ালাইজেশনের আকার বদলাবে",
   "vis3_retro": "ঠান্ডা আভা",
-  "vis3_retro_summary": "বরফের উজ্জ্বলতা ঠান্ডা আভায় ছড়িয়ে দেয়; রঙ বদলায় না"
+  "vis3_retro_summary": "বরফের উজ্জ্বলতা ঠান্ডা আভায় ছড়িয়ে দেয়; রঙ বদলায় না",
+  "musicvis_beat_sensitivity": "বিট সংবেদনশীলতা",
+  "musicvis_beat_sensitivity_summary": "শুধুমাত্র বিট রোটেশন মোডে: বেশি হলে বেশি বিট অনুসরণ করে, কম হলে নিচু শব্দ উপেক্ষা করে।",
+  "musicvis_beat_sensitivity_label_50": "0.5×",
+  "musicvis_beat_sensitivity_label_100": "1×",
+  "musicvis_beat_sensitivity_label_150": "1.5×",
+  "musicvis_beat_sensitivity_label_200": "2×"
 }

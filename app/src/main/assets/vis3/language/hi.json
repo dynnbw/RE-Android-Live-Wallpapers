@@ -38,5 +38,11 @@
   "musicvis_follow_volume": "सिस्टम वॉल्यूम का पालन करें",
   "musicvis_follow_volume_summary": "मीडिया वॉल्यूम तय करेगा कि विज़ुअलाइज़ेशन कितना बड़ा दिखे",
   "vis3_retro": "ठंडी चमक",
-  "vis3_retro_summary": "बर्फ़ की चमक को ठंडी आभा में फैलाता है; रंग नहीं बदलता"
+  "vis3_retro_summary": "बर्फ़ की चमक को ठंडी आभा में फैलाता है; रंग नहीं बदलता",
+  "musicvis_beat_sensitivity": "बीट संवेदनशीलता",
+  "musicvis_beat_sensitivity_summary": "केवल बीट रोटेशन मोड में: अधिक होने पर अधिक बीट्स का पालन, कम होने पर धीमी आवाज़ को अनदेखा करता है।",
+  "musicvis_beat_sensitivity_label_50": "0.5×",
+  "musicvis_beat_sensitivity_label_100": "1×",
+  "musicvis_beat_sensitivity_label_150": "1.5×",
+  "musicvis_beat_sensitivity_label_200": "2×"
 }

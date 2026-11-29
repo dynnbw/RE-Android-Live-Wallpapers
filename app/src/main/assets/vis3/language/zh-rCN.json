@@ -38,5 +38,11 @@
   "musicvis_follow_volume": "跟随系统音量",
   "musicvis_follow_volume_summary": "媒体音量将改变画面的幅度大小",
   "vis3_retro": "冷光外溢",
-  "vis3_retro_summary": "让冰晶高光向外洇开成冷光；不影响调色"
+  "vis3_retro_summary": "让冰晶高光向外洇开成冷光；不影响调色",
+  "musicvis_beat_sensitivity": "节拍灵敏度",
+  "musicvis_beat_sensitivity_summary": "只在「随节奏跳变」模式下生效：越高越容易跟随节拍，越低越不容易被轻声触发。",
+  "musicvis_beat_sensitivity_label_50": "0.5×",
+  "musicvis_beat_sensitivity_label_100": "1×",
+  "musicvis_beat_sensitivity_label_150": "1.5×",
+  "musicvis_beat_sensitivity_label_200": "2×"
 }

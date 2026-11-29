@@ -20,6 +20,11 @@ public final class BeatDetector {
     /** 判定阈值：当前通量高于平均值的倍数。 */
     private static final float RATIO = 1.35f;
 
+    /** 灵敏度档位范围：0.5 = 更难触发，2 = 更容易触发。 */
+    private static final float MIN_SENSITIVITY = 0.25f;
+
+    private static final float MAX_SENSITIVITY = 4f;
+
     /** 强度归一化上限：达到平均值的这个倍数时记为 1。 */
     private static final float MAX_RATIO = 4.0f;
 
@@ -41,6 +46,8 @@ public final class BeatDetector {
 
     private final Random mRandom;
     private float mAverage = -1f;
+    /** 灵敏度系数：阈值 = {@link #RATIO} / 灵敏度。 */
+    private float mSensitivity = 1f;
     /** 最近 {@code MAX_BEATS_PER_WINDOW} 拍的时刻，用于滑动窗口限速。 */
     private final long[] mRecentBeats = new long[MAX_BEATS_PER_WINDOW];
 
@@ -55,6 +62,11 @@ public final class BeatDetector {
     BeatDetector(Random random) {
         mRandom = random;
         java.util.Arrays.fill(mRecentBeats, Long.MIN_VALUE);
+    }
+
+    /** 设置灵敏度档位：1 = 默认阈值，越大越容易触发。 */
+    public void setSensitivity(float sensitivity) {
+        mSensitivity = Math.max(MIN_SENSITIVITY, Math.min(MAX_SENSITIVITY, sensitivity));
     }
 
     /**
@@ -73,8 +85,10 @@ public final class BeatDetector {
             oldestRecent = Math.min(oldestRecent, time);
         }
         boolean windowElapsed = oldestRecent == Long.MIN_VALUE || nowMs - oldestRecent >= WINDOW_MS;
-        boolean beat =
-                energy >= MIN_ENERGY && energy > mAverage * RATIO && gapElapsed && windowElapsed;
+        boolean beat = energy >= MIN_ENERGY
+                && energy > mAverage * (RATIO / mSensitivity)
+                && gapElapsed
+                && windowElapsed;
         float strength = -1f;
         if (beat) {
             long gap = MIN_GAP_MS + (long) (mRandom.nextFloat() * (MAX_GAP_MS - MIN_GAP_MS));

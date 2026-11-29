@@ -107,6 +107,16 @@ public abstract class AudioVisBase {
         }
     }
 
+    /** 字符串偏好读取: 旧版本可能把它存成了别的类型, 此时退回默认值。 */
+    protected static String safeGetString(SharedPreferences p, String k, String d) {
+        try {
+            return p.getString(k, d);
+        } catch (ClassCastException e) {
+            Object stored = p.getAll().get(k);
+            return stored != null ? String.valueOf(stored) : d;
+        }
+    }
+
     /**
      * 横向比例基准：每个模型单位占多少归一化宽度。
      *

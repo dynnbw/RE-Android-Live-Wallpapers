@@ -103,6 +103,24 @@ public class BeatDetectorTest {
     }
 
     @Test
+    public void sensitivityScalesTheThreshold() {
+        // 2 倍平均值的脉冲: 默认阈值 1.35 算拍, 低灵敏度(阈值 2.7)不算
+        BeatDetector normal = detector(0f);
+        BeatDetector dull = detector(0f);
+        dull.setSensitivity(0.5f);
+        normal.onEnergy(10f, T0);
+        dull.onEnergy(10f, T0);
+        assertTrue(beat(normal.onEnergy(20f, T0 + 500L)));
+        assertTrue(dull.onEnergy(20f, T0 + 500L) < 0f);
+
+        // 1.2 倍平均值的脉冲: 高灵敏度(阈值 0.84)也算拍
+        BeatDetector keen = detector(0f);
+        keen.setSensitivity(1.6f);
+        keen.onEnergy(10f, T0);
+        assertTrue(beat(keen.onEnergy(12f, T0 + 500L)));
+    }
+
+    @Test
     public void strongerSpikesGiveStrongerBeats() {
         BeatDetector weak = detector(0f);
         BeatDetector strong = detector(0f);

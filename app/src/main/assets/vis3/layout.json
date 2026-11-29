@@ -74,6 +74,26 @@
             "musicvis_page_rotation_mode_label_per_page",
             "musicvis_page_rotation_mode_label_beat"
           ]
+        },
+        {
+          "type": "list",
+          "key": "musicvis_beat_sensitivity",
+          "title": "musicvis_beat_sensitivity",
+          "summary": "musicvis_beat_sensitivity_summary",
+          "default": "100",
+          "values": [
+            "50",
+            "100",
+            "150",
+            "200"
+          ],
+          "labels": [
+            "musicvis_beat_sensitivity_label_50",
+            "musicvis_beat_sensitivity_label_100",
+            "musicvis_beat_sensitivity_label_150",
+            "musicvis_beat_sensitivity_label_200"
+          ],
+          "dependency": "musicvis_page_rotation_mode=beat"
         }
       ]
     },

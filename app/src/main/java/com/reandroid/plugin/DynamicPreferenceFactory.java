@@ -66,7 +66,7 @@ public final class DynamicPreferenceFactory {
 
         /** 这个 key 是否是本项的依赖父项。 */
         boolean dependsOn(String key) {
-            return key.equals(dependency) || key.equals(disableOn);
+            return key.equals(dependencyKey(dependency)) || key.equals(disableOn);
         }
 
         void evaluate(SharedPreferences prefs) {
@@ -363,16 +363,59 @@ public final class DynamicPreferenceFactory {
         pref.setSelectable(satisfied);
     }
 
-    /** 依赖条件：dependency 父项为 true 且 disableOn 父项不为 true。 */
+    /** 键存在但类型和控件不匹配时删掉它, 避免 AndroidX 读取时崩溃。 */
+    private static void clearMismatchedValue(SharedPreferences prefs, String key, String type) {
+        Object stored = prefs.getAll().get(key);
+        if (stored == null) return;
+        boolean matches;
+        switch (type) {
+            case "switch":
+                matches = stored instanceof Boolean;
+                break;
+            case "seekbar":
+                matches = stored instanceof Integer;
+                break;
+            case "list":
+            case "color":
+                matches = stored instanceof String;
+                break;
+            default:
+                return;
+        }
+        if (!matches) prefs.edit().remove(key).apply();
+    }
+
+    /**
+     * 依赖条件：dependency 父项为 true 且 disableOn 父项不为 true。
+     *
+     * <p>dependency 支持 {@code key=value} 形式，用于依赖列表项的具体取值，
+     * 例如 {@code "musicvis_page_rotation_mode=beat"}：只有当前值等于它时才启用。
+     */
     private static boolean dependencySatisfied(
             SharedPreferences prefs,
             String dep,
             String dk,
             boolean depDefTrue,
             boolean dkDefFalse) {
-        if (dep != null && !dep.isEmpty() && !prefs.getBoolean(dep, depDefTrue)) return false;
+        if (dep != null && !dep.isEmpty()) {
+            int eq = dep.indexOf('=');
+            if (eq > 0) {
+                String key = dep.substring(0, eq);
+                String value = dep.substring(eq + 1);
+                if (!value.equals(prefs.getString(key, ""))) return false;
+            } else if (!prefs.getBoolean(dep, depDefTrue)) {
+                return false;
+            }
+        }
         if (dk != null && !dk.isEmpty() && prefs.getBoolean(dk, dkDefFalse)) return false;
         return true;
+    }
+
+    /** {@code key=value} 形式里的 key 部分；普通布尔依赖原样返回。 */
+    private static String dependencyKey(String dep) {
+        if (dep == null) return null;
+        int eq = dep.indexOf('=');
+        return eq > 0 ? dep.substring(0, eq) : dep;
     }
 
     /**
@@ -449,6 +492,9 @@ public final class DynamicPreferenceFactory {
         title = resolveStringRef(context, title);
         if (!summary.isEmpty()) summary = resolveStringRef(context, summary);
         if (key.isEmpty()) return null;
+        // 控件类型改过（例如 seekbar → list）时, 旧值的类型和新控件不匹配会直接让
+        // AndroidX 的 getString/getInt 抛 ClassCastException; 先清掉, 走控件默认值。
+        clearMismatchedValue(prefs, key, type);
 
         switch (type) {
             case "switch": {

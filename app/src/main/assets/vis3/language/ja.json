@@ -38,5 +38,11 @@
   "musicvis_follow_volume": "システム音量に追従",
   "musicvis_follow_volume_summary": "メディア音量に応じて画面の振幅が変わります",
   "vis3_retro": "コールドブルーム",
-  "vis3_retro_summary": "氷のハイライトを冷たい光としてにじませます。色は変わりません"
+  "vis3_retro_summary": "氷のハイライトを冷たい光としてにじませます。色は変わりません",
+  "musicvis_beat_sensitivity": "ビート感度",
+  "musicvis_beat_sensitivity_summary": "ビート回転モードのみ有効。高いほど多くのビートに追従し、低いほど小さな音を無視します。",
+  "musicvis_beat_sensitivity_label_50": "0.5×",
+  "musicvis_beat_sensitivity_label_100": "1×",
+  "musicvis_beat_sensitivity_label_150": "1.5×",
+  "musicvis_beat_sensitivity_label_200": "2×"
 }

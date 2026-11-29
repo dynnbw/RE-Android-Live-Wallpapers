@@ -38,5 +38,11 @@
   "musicvis_follow_volume": "Suivre le volume du système",
   "musicvis_follow_volume_summary": "Le volume multimédia détermine la taille de la visualisation",
   "vis3_retro": "Halo froid",
-  "vis3_retro_summary": "Diffuse les hautes lumières de la glace en un halo froid ; la couleur reste inchangée"
+  "vis3_retro_summary": "Diffuse les hautes lumières de la glace en un halo froid ; la couleur reste inchangée",
+  "musicvis_beat_sensitivity": "Sensibilité au rythme",
+  "musicvis_beat_sensitivity_summary": "Utilisé uniquement en mode rotation au rythme : plus élevé suit plus de battements, plus bas ignore les passages discrets.",
+  "musicvis_beat_sensitivity_label_50": "0.5×",
+  "musicvis_beat_sensitivity_label_100": "1×",
+  "musicvis_beat_sensitivity_label_150": "1.5×",
+  "musicvis_beat_sensitivity_label_200": "2×"
 }

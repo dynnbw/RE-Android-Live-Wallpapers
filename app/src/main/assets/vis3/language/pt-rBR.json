@@ -38,5 +38,11 @@
   "musicvis_follow_volume": "Seguir o volume do sistema",
   "musicvis_follow_volume_summary": "O volume de mídia define o tamanho da visualização",
   "vis3_retro": "Brilho frio",
-  "vis3_retro_summary": "Espalha os realces do gelo em um brilho frio; a cor não muda"
+  "vis3_retro_summary": "Espalha os realces do gelo em um brilho frio; a cor não muda",
+  "musicvis_beat_sensitivity": "Sensibilidade de batida",
+  "musicvis_beat_sensitivity_summary": "Usada apenas no modo de rotação por batida: maior segue mais batidas, menor ignora áudio baixo.",
+  "musicvis_beat_sensitivity_label_50": "0.5×",
+  "musicvis_beat_sensitivity_label_100": "1×",
+  "musicvis_beat_sensitivity_label_150": "1.5×",
+  "musicvis_beat_sensitivity_label_200": "2×"
 }

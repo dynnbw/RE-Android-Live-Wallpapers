@@ -38,5 +38,11 @@
   "musicvis_follow_volume": "시스템 볼륨 따르기",
   "musicvis_follow_volume_summary": "미디어 볼륨에 따라 화면의 진폭이 달라집니다",
   "vis3_retro": "차가운 빛 번짐",
-  "vis3_retro_summary": "얼음 하이라이트를 차가운 빛으로 번지게 합니다. 색은 바뀌지 않습니다"
+  "vis3_retro_summary": "얼음 하이라이트를 차가운 빛으로 번지게 합니다. 색은 바뀌지 않습니다",
+  "musicvis_beat_sensitivity": "비트 감도",
+  "musicvis_beat_sensitivity_summary": "비트 회전 모드에서만 사용됩니다. 높을수록 더 많은 비트를 따르고, 낮을수록 조용한 소리를 무시합니다.",
+  "musicvis_beat_sensitivity_label_50": "0.5×",
+  "musicvis_beat_sensitivity_label_100": "1×",
+  "musicvis_beat_sensitivity_label_150": "1.5×",
+  "musicvis_beat_sensitivity_label_200": "2×"
 }
