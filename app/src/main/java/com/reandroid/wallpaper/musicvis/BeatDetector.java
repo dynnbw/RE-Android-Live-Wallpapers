@@ -9,8 +9,9 @@ import java.util.Random;
  * 慢速漂移，节拍帧本身不会立刻把阈值抬高，所以同一段鼓点不会被平均吃掉。
  *
  * <p>节奏控制：每次跳变后随机等 {@link #MIN_GAP_MS}..{@link #MAX_GAP_MS} 毫秒，避免
- * 固定 500ms 的机械感；同时用 1 秒滑动窗口硬限制最多 4 拍，画面不会来回乱晃。
- * 上限取 4 拍是因为快节奏音乐常有 150-200 BPM（2.5-3.3 拍/秒），只放 2 拍会明显跟不上。
+ * 固定 500ms 的机械感；同时用 1 秒滑动窗口硬限制最多 3 拍，画面不会来回乱晃。
+ * 上限取 3 拍: 快节奏音乐常有 150-180 BPM（2.5-3 拍/秒），2 拍明显跟不上；
+ * 放到 4 拍实测会有乱晃感，所以取中间值。
  *
  * <p>纯逻辑，不依赖 Android；调用方负责每帧传入通量和时间戳。
  */
@@ -23,7 +24,7 @@ public final class BeatDetector {
     private static final float MAX_RATIO = 4.0f;
 
     /** 1 秒滑动窗口内最多允许的节拍数。 */
-    private static final int MAX_BEATS_PER_WINDOW = 4;
+    private static final int MAX_BEATS_PER_WINDOW = 3;
 
     private static final long WINDOW_MS = 1000L;
 
