@@ -7,8 +7,8 @@ import android.opengl.GLUtils;
 import android.opengl.Matrix;
 import android.view.MotionEvent;
 
-import com.reandroid.utils.AssetLoader;
 import com.reandroid.gles.GLESScene;
+import com.reandroid.utils.AssetLoader;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -42,21 +42,46 @@ public class ForestGL extends GLESScene {
     private boolean mGlReady;
     private long mLastFrameMs;
 
+    /**
+     * 一个世界单位在竖直方向比水平方向多占的像素倍数。
+     *
+     * <p>240x320 的世界按整块屏幕拉伸：竖直 2400/320 = 7.5 px/单位，水平 1080/240 =
+     * 4.5 px/单位。藤蔓和粒子按世界尺寸是正方形/正常比例，但上屏后被拉成竖椭圆；
+     * 绘制时把宽度乘上这个倍数即可抵消。
+     */
+    private float mSpriteAspect = 1f;
+
     private static final float[] VERTEX_BG = {
-        0,0,0, ForestScene.SCREEN_H,0,0, 0,ForestScene.SCREEN_H,0, ForestScene.SCREEN_H,ForestScene.SCREEN_H,0
+        0,
+        0,
+        0,
+        ForestScene.SCREEN_H,
+        0,
+        0,
+        0,
+        ForestScene.SCREEN_H,
+        0,
+        ForestScene.SCREEN_H,
+        ForestScene.SCREEN_H,
+        0
     };
     private static final float[] VERTEX_OVERLAY = {
-        0,0,0, ForestScene.SCREEN_H,0,0, 0,ForestScene.SCREEN_H,0, ForestScene.SCREEN_H,ForestScene.SCREEN_H,0
+        0,
+        0,
+        0,
+        ForestScene.SCREEN_H,
+        0,
+        0,
+        0,
+        ForestScene.SCREEN_H,
+        0,
+        ForestScene.SCREEN_H,
+        ForestScene.SCREEN_H,
+        0
     };
-    private static final float[] VERTEX_PARTICLE = {
-        0,0,0, 20,0,0, 0,20,0, 20,20,0
-    };
-    private static final float[] VERTEX_STEM = {
-        0,0,0, 36,0,0, 0,320,0, 36,320,0
-    };
-    private static final float[] TEX_COORD_DEFAULT = {
-        0,1, 1,1, 0,0, 1,0
-    };
+    private static final float[] VERTEX_PARTICLE = {0, 0, 0, 20, 0, 0, 0, 20, 0, 20, 20, 0};
+    private static final float[] VERTEX_STEM = {0, 0, 0, 36, 0, 0, 0, 320, 0, 36, 320, 0};
+    private static final float[] TEX_COORD_DEFAULT = {0, 1, 1, 1, 0, 0, 1, 0};
 
     public ForestGL(int width, int height, Context context) {
         super(width, height);
@@ -100,10 +125,17 @@ public class ForestGL extends GLESScene {
         if (event == null) return;
         int action;
         switch (event.getActionMasked()) {
-            case MotionEvent.ACTION_DOWN: action = ForestScene.ACTION_DOWN; break;
-            case MotionEvent.ACTION_UP:   action = ForestScene.ACTION_UP; break;
-            case MotionEvent.ACTION_MOVE: action = ForestScene.ACTION_MOVE; break;
-            default: return;
+            case MotionEvent.ACTION_DOWN:
+                action = ForestScene.ACTION_DOWN;
+                break;
+            case MotionEvent.ACTION_UP:
+                action = ForestScene.ACTION_UP;
+                break;
+            case MotionEvent.ACTION_MOVE:
+                action = ForestScene.ACTION_MOVE;
+                break;
+            default:
+                return;
         }
         // Scale touch coords from screen space to 240x320 reference
         float sx = ForestScene.SCREEN_W / mWidth;
@@ -141,8 +173,25 @@ public class ForestGL extends GLESScene {
     // ---- GL init ----
 
     private void initGL() {
-        String vs = "#version 300 es\nin vec4 aPosition;\nin vec2 aTexCoord;\nout vec2 vTexCoord;\nuniform mat4 uMVPMatrix;\nvoid main() {\n  gl_Position = uMVPMatrix * aPosition;\n  vTexCoord = aTexCoord;\n}";
-        String fs = "#version 300 es\nprecision mediump float;\nout vec4 fragColor;\nin vec2 vTexCoord;\nuniform sampler2D uTexture;\nuniform float uAlpha;\nvoid main() {\n  vec4 c = texture(uTexture, vTexCoord);\n  fragColor = vec4(c.rgb, c.a * uAlpha);\n}";
+        String vs = "#version 300 es\n"
+                + "in vec4 aPosition;\n"
+                + "in vec2 aTexCoord;\n"
+                + "out vec2 vTexCoord;\n"
+                + "uniform mat4 uMVPMatrix;\n"
+                + "void main() {\n"
+                + "  gl_Position = uMVPMatrix * aPosition;\n"
+                + "  vTexCoord = aTexCoord;\n"
+                + "}";
+        String fs = "#version 300 es\n"
+                + "precision mediump float;\n"
+                + "out vec4 fragColor;\n"
+                + "in vec2 vTexCoord;\n"
+                + "uniform sampler2D uTexture;\n"
+                + "uniform float uAlpha;\n"
+                + "void main() {\n"
+                + "  vec4 c = texture(uTexture, vTexCoord);\n"
+                + "  fragColor = vec4(c.rgb, c.a * uAlpha);\n"
+                + "}";
 
         mProgram = createProgram(vs, fs);
         mAPosition = GLES30.glGetAttribLocation(mProgram, "aPosition");
@@ -163,7 +212,11 @@ public class ForestGL extends GLESScene {
 
     private void setupProjection(int width, int height) {
         GLES30.glViewport(0, 0, width, height);
-        Matrix.orthoM(mProjectionMatrix, 0, 0, ForestScene.SCREEN_W, 0, ForestScene.SCREEN_H, -10, 1000);
+        Matrix.orthoM(
+                mProjectionMatrix, 0, 0, ForestScene.SCREEN_W, 0, ForestScene.SCREEN_H, -10, 1000);
+        mSpriteAspect = width > 0
+                ? (height * ForestScene.SCREEN_W) / ((float) width * ForestScene.SCREEN_H)
+                : 1f;
     }
 
     private void initBuffers() {
@@ -176,7 +229,8 @@ public class ForestGL extends GLESScene {
 
     private FloatBuffer makeBuffer(float[] data) {
         FloatBuffer fb = ByteBuffer.allocateDirect(data.length * 4)
-                .order(ByteOrder.nativeOrder()).asFloatBuffer();
+                .order(ByteOrder.nativeOrder())
+                .asFloatBuffer();
         fb.put(data).position(0);
         return fb;
     }
@@ -184,9 +238,16 @@ public class ForestGL extends GLESScene {
     // ---- texture loading ----
 
     private void loadTextures() {
-        String[] assetNames = {"forest_bg_16_16", "forest_bg_overlay_256_512", "forest_bg2_16_16",
-                "forest_particle_32_32", "forest_stem_a_64_512", "forest_stem_b_01_64_512",
-                "forest_stem_c_64_512", "forest_stem_b_02_64_512"};
+        String[] assetNames = {
+            "forest_bg_16_16",
+            "forest_bg_overlay_256_512",
+            "forest_bg2_16_16",
+            "forest_particle_32_32",
+            "forest_stem_a_64_512",
+            "forest_stem_b_01_64_512",
+            "forest_stem_c_64_512",
+            "forest_stem_b_02_64_512"
+        };
 
         mTexIndex = new int[assetNames.length];
         GLES30.glGenTextures(assetNames.length, mTexIndex, 0);
@@ -194,10 +255,14 @@ public class ForestGL extends GLESScene {
             String assetPath = "forest/drawable/" + assetNames[i] + ".png";
             Bitmap bmp = AssetLoader.decodeBitmap(mContext, assetPath);
             GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, mTexIndex[i]);
-            GLES30.glTexParameterf(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MIN_FILTER, GLES30.GL_LINEAR);
-            GLES30.glTexParameterf(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MAG_FILTER, GLES30.GL_LINEAR);
-            GLES30.glTexParameterf(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_S, GLES30.GL_CLAMP_TO_EDGE);
-            GLES30.glTexParameterf(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_T, GLES30.GL_CLAMP_TO_EDGE);
+            GLES30.glTexParameterf(
+                    GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MIN_FILTER, GLES30.GL_LINEAR);
+            GLES30.glTexParameterf(
+                    GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MAG_FILTER, GLES30.GL_LINEAR);
+            GLES30.glTexParameterf(
+                    GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_S, GLES30.GL_CLAMP_TO_EDGE);
+            GLES30.glTexParameterf(
+                    GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_T, GLES30.GL_CLAMP_TO_EDGE);
             GLUtils.texImage2D(GLES30.GL_TEXTURE_2D, 0, bmp, 0);
             bmp.recycle();
         }
@@ -242,7 +307,14 @@ public class ForestGL extends GLESScene {
             Matrix.translateM(mModelMatrix, 0, mScene.mXOffset + s.x, mScene.mLandscapeY, 0);
             Matrix.translateM(mModelMatrix, 0, ForestScene.STEM_WIDTH, ForestScene.STEM_HEIGHT, 0);
             Matrix.rotateM(mModelMatrix, 0, s.angle, 0, 0, 1);
-            Matrix.translateM(mModelMatrix, 0, -ForestScene.STEM_WIDTH, -ForestScene.STEM_HEIGHT, 0);
+            // 右边缘保持不动, 向左加宽, 抵消屏幕的横向压缩
+            Matrix.translateM(
+                    mModelMatrix,
+                    0,
+                    -ForestScene.STEM_WIDTH * mSpriteAspect,
+                    -ForestScene.STEM_HEIGHT,
+                    0);
+            Matrix.scaleM(mModelMatrix, 0, mSpriteAspect, 1.0f, 1.0f);
 
             computeMVP();
             GLES30.glUniformMatrix4fv(mUMVPMatrix, 1, false, mMVPMatrix, 0);
@@ -265,8 +337,9 @@ public class ForestGL extends GLESScene {
             Matrix.setIdentityM(mModelMatrix, 0);
             Matrix.translateM(mModelMatrix, 0, p.x, p.y, 0);
             Matrix.translateM(mModelMatrix, 0, p.moveX, p.moveY, 0);
-            Matrix.scaleM(mModelMatrix, 0, p.scaleWeight, p.scaleWeight, 0);
-            Matrix.translateM(mModelMatrix, 0, -ForestScene.PARTICLE_GAP_X, -ForestScene.PARTICLE_GAP_Y, 1);
+            Matrix.scaleM(mModelMatrix, 0, p.scaleWeight * mSpriteAspect, p.scaleWeight, 0);
+            Matrix.translateM(
+                    mModelMatrix, 0, -ForestScene.PARTICLE_GAP_X, -ForestScene.PARTICLE_GAP_Y, 1);
 
             setAlpha(p.outTime);
             computeMVP();
@@ -308,6 +381,4 @@ public class ForestGL extends GLESScene {
     private void computeMVP() {
         Matrix.multiplyMM(mMVPMatrix, 0, mProjectionMatrix, 0, mModelMatrix, 0);
     }
-
-
 }

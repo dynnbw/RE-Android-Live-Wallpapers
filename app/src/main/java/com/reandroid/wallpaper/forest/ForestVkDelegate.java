@@ -329,12 +329,17 @@ final class ForestVkDelegate extends VkPassRendererDelegate {
         writeQuad(buffer, 0, left, bottom, right, top, alpha);
     }
 
+    /** 竖直方向每个世界单位比水平方向多占的像素倍数（见 ForestGL.mSpriteAspect）。 */
+    private float spriteAspect() {
+        return mWidth > 0 ? (mHeight * SCREEN_W) / ((float) mWidth * SCREEN_H) : 1f;
+    }
+
     private void appendParticle(ForestScene.Particle particle) {
         if (mParticleCount >= MAX_PARTICLES) return;
-        // GLES: translate(p) * translate(move) * scale(scaleWeight) * translate(-gap)
+        // GLES: translate(p) * translate(move) * scale(scaleWeight * aspect, scaleWeight)
         float centerX = particle.x + particle.moveX;
         float centerY = particle.y + particle.moveY;
-        float halfX = ForestScene.PARTICLE_GAP_X * particle.scaleWeight;
+        float halfX = ForestScene.PARTICLE_GAP_X * particle.scaleWeight * spriteAspect();
         float halfY = ForestScene.PARTICLE_GAP_Y * particle.scaleWeight;
 
         float left = (centerX - halfX) / (SCREEN_W * 0.5f) - 1.0f;
@@ -355,11 +360,14 @@ final class ForestVkDelegate extends VkPassRendererDelegate {
         float originX = mScene.mXOffset + stem.x;
         float originY = mScene.mLandscapeY;
 
-        float tx = originX + STEM_W - STEM_W * cos + STEM_H * sin;
-        float ty = originY + STEM_H - STEM_W * sin - STEM_H * cos;
+        // 右边缘为锚点向左加宽, 抵消屏幕横向压缩
+        float aspect = spriteAspect();
+        float wideW = STEM_W * aspect;
+        float tx = originX + STEM_W - wideW * cos + STEM_H * sin;
+        float ty = originY + STEM_H - wideW * sin - STEM_H * cos;
 
-        mModelMatrix[0] = cos;
-        mModelMatrix[1] = sin;
+        mModelMatrix[0] = aspect * cos;
+        mModelMatrix[1] = aspect * sin;
         mModelMatrix[2] = 0.0f;
         mModelMatrix[3] = 0.0f;
         mModelMatrix[4] = -sin;
