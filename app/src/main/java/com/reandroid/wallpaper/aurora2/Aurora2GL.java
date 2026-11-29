@@ -302,6 +302,7 @@ public class Aurora2GL extends GLESScene {
         mProceduralTimeHandle = GLES30.glGetUniformLocation(mProceduralProgram, "uTime");
         mProceduralEnvelopeHandle = GLES30.glGetUniformLocation(mProceduralProgram, "uEnvelope");
         mProceduralPaletteHandle = GLES30.glGetUniformLocation(mProceduralProgram, "uPalette");
+        mProceduralSeedHandle = GLES30.glGetUniformLocation(mProceduralProgram, "uSeed");
     }
 
     private void initTextures() {

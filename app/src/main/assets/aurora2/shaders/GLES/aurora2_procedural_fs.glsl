@@ -95,11 +95,14 @@ void main() {
     vec3 avg = vec3(0.0);
     for (int i = 0; i < 12; i++) {
         float fi = float(i);
-        float of = 0.006 * hash21(vec2(dir.x, dir.y) * 64.0) * smoothstep(0.0, 5.0, fi);
+        float of = 0.006 * hash21(vec2(dir.x, dir.y) * 64.0 + uSeed)
+                * smoothstep(0.0, 5.0, fi);
         // 视线到第 i 层帘幕的交点, p = bpos.zx
         float pt = STEP_PT[i] / max(dir.y * 2.0 + 0.8, 0.8) - of;
         // 横向放大采样频率: 单场在高频下会分成多条帘, 左右更均匀
-        vec2 p = vec2(-6.7 + pt * dir.z, pt * dir.x * 2.0);
+        // 种子同时平移采样区域, 否则每次启动只是细节不同
+        vec2 p = vec2(-6.7 + pt * dir.z + sin(uSeed) * 3.0,
+                      pt * dir.x * 2.0 + cos(uSeed) * 3.0);
         float n = surNoise(p, ct, st);
         avg = mix(avg, STEP_TINT[i] * n, 0.5);
         color += avg * STEP_W[i];
