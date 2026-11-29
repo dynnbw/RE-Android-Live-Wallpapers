@@ -73,6 +73,25 @@
       "title": "pref_fall_group_sky",
       "prefs": [
         {
+          "type": "list",
+          "key": "fall_sky_choice",
+          "title": "fall_sky",
+          "default": "dusk",
+          "values": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ],
+          "labels": [
+            "fall_sky_choice_label_dawn",
+            "fall_sky_choice_label_day",
+            "fall_sky_choice_label_dusk",
+            "fall_sky_choice_label_night"
+          ],
+          "disableOn": "pref_fall_day_night"
+        },
+        {
           "type": "switch",
           "key": "pref_fall_day_night",
           "title": "pref_fall_day_night",

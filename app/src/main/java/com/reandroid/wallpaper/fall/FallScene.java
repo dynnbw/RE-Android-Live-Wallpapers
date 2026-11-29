@@ -639,16 +639,12 @@ final class FallScene {
      */
     private void updateSkyWeights() {
         if (!isDayNightEnabled()) {
-            // 关掉时：天空只留黄昏那一条、发光体不画、落叶不染色 —— 与加这套之前一致
-            mDayNightSystem.resetToDusk();
-            mEmitterWeight = 0.0f;
-            mLeafTintAmount = 0.0f;
-            mLeafTintValue = 1.0f;
-            mStarAmount = 0.0f;
-            mAlgaeAmount = 0.0f;
-            return;
+            // 关掉时：天空固定到用户选的那一档；叶子染色、星空、蓝藻、太阳光晕
+            // 都按这一档算，等价于"手动指定当前时段"。
+            mDayNightSystem.resetToSky(skyIndex());
+        } else {
+            mDayNightSystem.updateWeights(sceneClockMs());
         }
-        mDayNightSystem.updateWeights(sceneClockMs());
         float[] weights = mDayNightSystem.getWeights();
         mEmitterWeight = mDayNightSystem.emitterWeight();
         mLeafTintAmount = FallDayNightSystem.computeLeafTint(weights, mLeafTint);
@@ -1158,6 +1154,22 @@ final class FallScene {
     }
 
     /** 日夜变换开关（默认关：原版是一片固定的黄昏水面）。 */
+    /** 手动选择的天空档位：0=夜, 1=晨, 2=昏, 3=昼；默认黄昏（原版画面）。 */
+    private int skyIndex() {
+        Object raw = mPrefs != null ? mPrefs.getAll().get("fall_sky_choice") : null;
+        String value = raw instanceof String ? (String) raw : "dusk";
+        switch (value) {
+            case "night":
+                return 0;
+            case "dawn":
+                return 1;
+            case "day":
+                return 3;
+            default:
+                return 2;
+        }
+    }
+
     private boolean isDayNightEnabled() {
         if (mPrefs != null) return mPrefs.getBoolean(WallpaperSettings.KEY_FALL_DAY_NIGHT, false);
         return WallpaperSettings.isFallDayNightEnabled(false);

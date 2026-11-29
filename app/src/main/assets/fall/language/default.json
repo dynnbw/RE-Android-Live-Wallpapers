@@ -15,5 +15,10 @@
   "pref_fall_day_night": "Day and night sky",
   "pref_fall_day_night_desc": "Tint the sky to match the time of day",
   "pref_fall_glow": "Glow",
-  "pref_fall_glow_desc": "Make the brightest parts of the picture bloom"
+  "pref_fall_glow_desc": "Make the brightest parts of the picture bloom",
+  "fall_sky": "Sky",
+  "fall_sky_choice_label_dawn": "Dawn",
+  "fall_sky_choice_label_day": "Day",
+  "fall_sky_choice_label_dusk": "Dusk",
+  "fall_sky_choice_label_night": "Night"
 }

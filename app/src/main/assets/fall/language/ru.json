@@ -15,5 +15,10 @@
   "pref_fall_day_night": "Небо днём и ночью",
   "pref_fall_day_night_desc": "Небо меняется в зависимости от времени суток",
   "pref_fall_glow": "Свечение",
-  "pref_fall_glow_desc": "Самые яркие участки растекаются"
+  "pref_fall_glow_desc": "Самые яркие участки растекаются",
+  "fall_sky": "Небо",
+  "fall_sky_choice_label_dawn": "Рассвет",
+  "fall_sky_choice_label_day": "День",
+  "fall_sky_choice_label_dusk": "Закат",
+  "fall_sky_choice_label_night": "Ночь"
 }

@@ -15,5 +15,10 @@
   "pref_fall_day_night": "낮과 밤 하늘",
   "pref_fall_day_night_desc": "시간대에 따라 하늘 색이 바뀝니다",
   "pref_fall_glow": "글로우",
-  "pref_fall_glow_desc": "가장 밝은 부분이 번지도록 합니다"
+  "pref_fall_glow_desc": "가장 밝은 부분이 번지도록 합니다",
+  "fall_sky": "하늘",
+  "fall_sky_choice_label_dawn": "새벽",
+  "fall_sky_choice_label_day": "낮",
+  "fall_sky_choice_label_dusk": "황혼",
+  "fall_sky_choice_label_night": "밤"
 }

@@ -15,5 +15,10 @@
   "pref_fall_day_night": "Tag- und Nachthimmel",
   "pref_fall_day_night_desc": "Der Himmel folgt der Tageszeit",
   "pref_fall_glow": "Leuchten",
-  "pref_fall_glow_desc": "Lässt die hellsten Partien ausblühen"
+  "pref_fall_glow_desc": "Lässt die hellsten Partien ausblühen",
+  "fall_sky": "Himmel",
+  "fall_sky_choice_label_dawn": "Morgendämmerung",
+  "fall_sky_choice_label_day": "Tag",
+  "fall_sky_choice_label_dusk": "Abenddämmerung",
+  "fall_sky_choice_label_night": "Nacht"
 }

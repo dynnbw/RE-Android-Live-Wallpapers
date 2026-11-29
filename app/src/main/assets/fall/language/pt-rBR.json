@@ -15,5 +15,10 @@
   "pref_fall_day_night": "Céu de dia e de noite",
   "pref_fall_day_night_desc": "O céu muda conforme a hora do dia",
   "pref_fall_glow": "Brilho",
-  "pref_fall_glow_desc": "Faz as áreas mais claras se espalharem"
+  "pref_fall_glow_desc": "Faz as áreas mais claras se espalharem",
+  "fall_sky": "Céu",
+  "fall_sky_choice_label_dawn": "Amanhecer",
+  "fall_sky_choice_label_day": "Dia",
+  "fall_sky_choice_label_dusk": "Crepúsculo",
+  "fall_sky_choice_label_night": "Noite"
 }

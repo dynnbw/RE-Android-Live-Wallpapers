@@ -15,5 +15,10 @@
   "pref_fall_day_night": "日夜变换",
   "pref_fall_day_night_desc": "天空随一天中的时刻变化",
   "pref_fall_glow": "辉光",
-  "pref_fall_glow_desc": "让画面最亮的部分洇开"
+  "pref_fall_glow_desc": "让画面最亮的部分洇开",
+  "fall_sky": "天空",
+  "fall_sky_choice_label_dawn": "清晨",
+  "fall_sky_choice_label_day": "白天",
+  "fall_sky_choice_label_dusk": "黄昏",
+  "fall_sky_choice_label_night": "夜晚"
 }

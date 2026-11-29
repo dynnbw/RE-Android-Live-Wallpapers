@@ -15,5 +15,10 @@
   "pref_fall_day_night": "Ciel jour et nuit",
   "pref_fall_day_night_desc": "Le ciel suit l’heure de la journée",
   "pref_fall_glow": "Halo lumineux",
-  "pref_fall_glow_desc": "Fait déborder les zones les plus lumineuses"
+  "pref_fall_glow_desc": "Fait déborder les zones les plus lumineuses",
+  "fall_sky": "Ciel",
+  "fall_sky_choice_label_dawn": "Aube",
+  "fall_sky_choice_label_day": "Jour",
+  "fall_sky_choice_label_dusk": "Crépuscule",
+  "fall_sky_choice_label_night": "Nuit"
 }

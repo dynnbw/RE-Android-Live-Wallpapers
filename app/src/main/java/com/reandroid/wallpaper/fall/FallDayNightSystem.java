@@ -83,12 +83,16 @@ final class FallDayNightSystem {
         return mResolver.compressedClockMs(realMs, cycleMs);
     }
 
-    /** 回到"只有黄昏"这一档 —— 日夜开关关掉时的画面。 */
+    /** 把权重钉在指定的一档：0=夜, 1=晨, 2=昏, 3=昼。 */
+    void resetToSky(int index) {
+        for (int i = 0; i < mWeights.length; i++) {
+            mWeights[i] = i == index ? 1.0f : 0.0f;
+        }
+    }
+
+    /** 回到"只有黄昏"这一档 —— 日夜开关关掉时的默认画面。 */
     void resetToDusk() {
-        mWeights[0] = 0.0f;
-        mWeights[1] = 0.0f;
-        mWeights[2] = 1.0f;
-        mWeights[3] = 0.0f;
+        resetToSky(2);
     }
 
     /** 按需重算四档权重：实机 60 秒一次，预览每帧。 */
