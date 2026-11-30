@@ -320,7 +320,7 @@ final class ForestVkDelegate extends VkPassRendererDelegate {
         mScene.update(timeMs);
 
         // 背景
-        writeScreenQuad(mBgVertices, 0.0f, mScene.mLandscapeY, 1.0f);
+        writeScreenQuad(mBgVertices, 0.0f, mScene.mLandscapeY, SCREEN_H, 1.0f);
         frame.upload(BUF_BG, mBgVertices, VERTICES_PER_QUAD * STRIDE_BYTES);
         boolean dayNight = mScene.mDayNightEnabled;
         boolean night = mScene.mNightBackground;
@@ -329,7 +329,7 @@ final class ForestVkDelegate extends VkPassRendererDelegate {
         boolean drawNight = nightAlpha > 0.001f;
         frame.setVertexCount(mBgPass, drawDay ? VERTICES_PER_QUAD : 0);
         frame.pushConstants(mBgPass, CLIP_CORRECTION);
-        writeScreenQuad(mBgNightVertices, 0.0f, mScene.mLandscapeY, nightAlpha);
+        writeScreenQuad(mBgNightVertices, 0.0f, mScene.mLandscapeY, SCREEN_H, nightAlpha);
         frame.upload(BUF_BG_NIGHT, mBgNightVertices, VERTICES_PER_QUAD * STRIDE_BYTES);
         frame.setVertexCount(mBgNightPass, drawNight ? VERTICES_PER_QUAD : 0);
         frame.pushConstants(mBgNightPass, CLIP_CORRECTION);
@@ -339,6 +339,7 @@ final class ForestVkDelegate extends VkPassRendererDelegate {
                 mOverlayVertices,
                 30.0f + mScene.mXOffset,
                 mScene.mLandscapeY,
+                mScene.mLandscapeY + SCREEN_H,
                 mScene.mOverlayOutTime * mScene.mOverlayScale);
         frame.upload(BUF_OVERLAY, mOverlayVertices, VERTICES_PER_QUAD * STRIDE_BYTES);
         frame.setVertexCount(mOverlayPass, VERTICES_PER_QUAD);
@@ -370,11 +371,11 @@ final class ForestVkDelegate extends VkPassRendererDelegate {
 
     /** 屏幕四边形：world 坐标经 GL ortho 变成 NDC，y 翻转交给 CLIP_CORRECTION。 */
     private static void writeScreenQuad(
-            ByteBuffer buffer, float worldLeft, float worldBottom, float alpha) {
+            ByteBuffer buffer, float worldLeft, float worldBottom, float worldTop, float alpha) {
         float left = worldLeft / (SCREEN_W * 0.5f) - 1.0f;
         float right = (worldLeft + SCREEN_W) / (SCREEN_W * 0.5f) - 1.0f;
         float bottom = worldBottom / (SCREEN_H * 0.5f) - 1.0f;
-        float top = (worldBottom + SCREEN_H) / (SCREEN_H * 0.5f) - 1.0f;
+        float top = worldTop / (SCREEN_H * 0.5f) - 1.0f;
         writeQuad(buffer, 0, left, bottom, right, top, alpha);
     }
 

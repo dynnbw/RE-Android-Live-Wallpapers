@@ -279,11 +279,16 @@ public class ForestGL extends GLESScene {
     private void drawBackground() {
         // 底图：日夜变换开启时固定用暖阳，再叠夜色；关闭时按设置二选一。
         boolean dayNight = mScene.mDayNightEnabled;
+        // 横屏时整个场景下移 mLandscapeY，底图仍从下往上铺满到屏幕顶部，
+        // 否则被下移让出来的顶部会是没画过的黑边。
+        float shift = mScene.mLandscapeY;
+        float stretch = (ForestScene.SCREEN_H - shift) / ForestScene.SCREEN_H;
         GLES30.glDisable(GLES30.GL_BLEND);
         bindTexture(mTexIndex[dayNight || !mScene.mNightBackground ? 0 : 2]);
         setAlpha(1.0f);
         Matrix.setIdentityM(mModelMatrix, 0);
-        Matrix.translateM(mModelMatrix, 0, 0, mScene.mLandscapeY, -100);
+        Matrix.translateM(mModelMatrix, 0, 0, shift, -100);
+        if (stretch > 1.0f) Matrix.scaleM(mModelMatrix, 0, 1.0f, stretch, 1.0f);
         drawQuad(mVertexBG);
 
         float nightAlpha = dayNight ? 1.0f - mScene.mDayFactor : 0.0f;
@@ -293,7 +298,8 @@ public class ForestGL extends GLESScene {
             bindTexture(mTexIndex[2]);
             setAlpha(nightAlpha);
             Matrix.setIdentityM(mModelMatrix, 0);
-            Matrix.translateM(mModelMatrix, 0, 0, mScene.mLandscapeY, -100);
+            Matrix.translateM(mModelMatrix, 0, 0, shift, -100);
+            if (stretch > 1.0f) Matrix.scaleM(mModelMatrix, 0, 1.0f, stretch, 1.0f);
             drawQuad(mVertexBG);
         }
 
