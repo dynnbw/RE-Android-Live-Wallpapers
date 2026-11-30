@@ -22,6 +22,17 @@ public class WildWorldGL extends GLESScene {
 
     // ---- 场景逻辑层 ----
     private final Context mContext;
+
+    /** 场景比画布大时，取景窗口的左上角在场景坐标里的位置。 */
+    private float mViewLeft;
+
+    private float mViewTop;
+
+    private static final float BASE_WIDTH = 480.0f;
+    private static final float BASE_HEIGHT = 800.0f;
+    /** 横屏取景带的中心（基准坐标），比山脚略高一点。 */
+    private static final float LANDSCAPE_FOCUS_Y = 430.0f;
+
     private final WildWorldScene mScene;
 
     // ---- OpenGL 状态 ----
@@ -87,6 +98,7 @@ public class WildWorldGL extends GLESScene {
     @Override
     protected void onCreate() {
         mScene.initState(mWidth, mHeight);
+        updateViewOffsets();
         if (isPreview()) {
             mScene.mXOffsetPixels = 0.5f;
         }
@@ -132,9 +144,18 @@ public class WildWorldGL extends GLESScene {
     public void resize(int width, int height) {
         super.resize(width, height);
         mScene.initState(width, height);
+        updateViewOffsets();
         if (mGLInitialized) {
             GLES30.glViewport(0, 0, mWidth, mHeight);
-            Matrix.orthoM(mProjectionMatrix, 0, 0, mWidth, mHeight, 0, -1.0f, 1.0f);
+            Matrix.orthoM(
+                    mProjectionMatrix,
+                    0,
+                    mViewLeft,
+                    mViewLeft + mWidth,
+                    mViewTop + mHeight,
+                    mViewTop,
+                    -1.0f,
+                    1.0f);
         }
     }
 
@@ -329,6 +350,28 @@ public class WildWorldGL extends GLESScene {
     // ---- OpenGL 初始化 ----
 
     /**
+     * 等比放大后场景可能比画布大：横向居中裁切；纵向横屏对准山脚/森林（略偏上），
+     * 竖屏（含 4:3/3:2 老屏幕）居中裁切。
+     */
+    private void updateViewOffsets() {
+        mViewLeft = 0f;
+        mViewTop = 0f;
+        float sceneW = mScene.mScreenWidth;
+        float sceneH = mScene.mScreenHeight;
+        if (sceneW > mWidth) mViewLeft = (sceneW - mWidth) * 0.5f;
+        if (sceneH > mHeight) {
+            if (mWidth > mHeight) {
+                float scaleY = sceneH / BASE_HEIGHT;
+                float visibleBase = mHeight / scaleY;
+                float topBase = Math.max(0f, LANDSCAPE_FOCUS_Y - visibleBase * 0.5f);
+                mViewTop = topBase * scaleY;
+            } else {
+                mViewTop = (sceneH - mHeight) * 0.5f;
+            }
+        }
+    }
+
+    /**
      * 初始化 OpenGL 环境（着色器 / 纹理 / 投影矩阵）
      */
     private void initGL() {
@@ -337,7 +380,15 @@ public class WildWorldGL extends GLESScene {
         GLES30.glEnable(GLES30.GL_BLEND);
         GLES30.glViewport(0, 0, mWidth, mHeight);
 
-        Matrix.orthoM(mProjectionMatrix, 0, 0, mWidth, mHeight, 0, -1.0f, 1.0f);
+        Matrix.orthoM(
+                mProjectionMatrix,
+                0,
+                mViewLeft,
+                mViewLeft + mWidth,
+                mViewTop + mHeight,
+                mViewTop,
+                -1.0f,
+                1.0f);
 
         String vs = AssetLoader.readText(mContext, "wildworld/shaders/GLES/wildworld_vs.glsl");
         String fs = AssetLoader.readText(mContext, "wildworld/shaders/GLES/wildworld_fs.glsl");

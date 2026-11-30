@@ -131,6 +131,16 @@ final class WildWorldVkDelegate extends VkPassRendererDelegate {
     private int mWidth;
     private int mHeight;
 
+    /** 场景比画布大时，取景窗口的左上角在场景坐标里的位置。 */
+    private float mViewLeft;
+
+    private float mViewTop;
+
+    private static final float BASE_WIDTH = 480.0f;
+    private static final float BASE_HEIGHT = 800.0f;
+    /** 横屏取景带的中心（基准坐标），比山脚略高一点。 */
+    private static final float LANDSCAPE_FOCUS_Y = 430.0f;
+
     private VkPass[] mPasses;
     private String[] mBufferNames;
     private ByteBuffer[] mVertexBuffers;
@@ -172,6 +182,27 @@ final class WildWorldVkDelegate extends VkPassRendererDelegate {
         } else {
             // GLES 的 resize() 也会重新 initState，保持同样的重置行为。
             mScene.initState(width, height);
+        }
+        updateViewOffsets();
+    }
+
+    /** 与 WildWorldGL.updateViewOffsets() 相同：横向居中，纵向横屏对准风景、竖屏居中。 */
+    private void updateViewOffsets() {
+        if (mScene == null) return;
+        mViewLeft = 0f;
+        mViewTop = 0f;
+        float sceneW = mScene.mScreenWidth;
+        float sceneH = mScene.mScreenHeight;
+        if (sceneW > mWidth) mViewLeft = (sceneW - mWidth) * 0.5f;
+        if (sceneH > mHeight) {
+            if (mWidth > mHeight) {
+                float scaleY = sceneH / BASE_HEIGHT;
+                float visibleBase = mHeight / scaleY;
+                float topBase = Math.max(0f, LANDSCAPE_FOCUS_Y - visibleBase * 0.5f);
+                mViewTop = topBase * scaleY;
+            } else {
+                mViewTop = (sceneH - mHeight) * 0.5f;
+            }
         }
     }
 
@@ -359,6 +390,11 @@ final class WildWorldVkDelegate extends VkPassRendererDelegate {
 
         ByteBuffer buffer = mVertexBuffers[pass];
         int offset = sprites * VERTICES_PER_SPRITE * FLOATS_PER_VERTEX;
+
+        x0 -= mViewLeft;
+        x1 -= mViewLeft;
+        y0 -= mViewTop;
+        y1 -= mViewTop;
 
         // GL 的 ortho(0, w, h, 0)：x 线性映射，y 翻转；再交给 CLIP_CORRECTION。
         float ndcLeft = x0 / mWidth * 2.0f - 1.0f;

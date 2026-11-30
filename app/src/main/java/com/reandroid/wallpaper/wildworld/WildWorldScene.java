@@ -197,8 +197,11 @@ final class WildWorldScene {
      * @param height 当前高度
      */
     void initState(int width, int height) {
-        mScreenWidth = Math.min(width, height);
-        mScreenHeight = Math.max(width, height);
+        // 按 MTK 原版的 480x800 排版比例等比放大到覆盖屏幕（scaleX == scaleY），
+        // 超出画布的方向由渲染层居中裁切，贴图比例与旧版完全一致。
+        float scale = Math.max(width / BASE_WIDTH, height / BASE_HEIGHT);
+        mScreenWidth = Math.round(BASE_WIDTH * scale);
+        mScreenHeight = Math.round(BASE_HEIGHT * scale);
         mAnimation = 1;
         mDayNight = 1;
         mGenTime = 0;

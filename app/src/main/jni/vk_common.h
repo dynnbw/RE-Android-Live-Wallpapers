@@ -350,7 +350,16 @@ public:
         sci.imageExtent = extent;
         sci.imageArrayLayers = 1;
         sci.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
-        sci.preTransform = caps.currentTransform;
+        /*
+         * 优先用 IDENTITY：pre-transform 要求应用把画面反向旋转后再画，而所有
+         * 渲染器都按 surface 自己的坐标绘制，横屏时画面会整体转 90°（野生世界的
+         * 天空/地面跑到左右两侧就是这个原因）。面板支持 IDENTITY 时就不让系统转；
+         * 只有驱动强制要求某个旋转时才退回 currentTransform。
+         */
+        sci.preTransform =
+                (caps.supportedTransforms & VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR)
+                        ? VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR
+                        : caps.currentTransform;
         sci.compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
         sci.presentMode = VK_PRESENT_MODE_FIFO_KHR;
         sci.clipped = VK_TRUE;
