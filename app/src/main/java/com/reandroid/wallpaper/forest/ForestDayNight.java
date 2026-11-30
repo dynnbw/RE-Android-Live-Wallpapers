@@ -53,7 +53,10 @@ final class ForestDayNight {
     void update(long nowMs) {
         long realNowMs = System.currentTimeMillis();
         long interval = mPreview ? PREVIEW_UPDATE_INTERVAL_MS : UPDATE_INTERVAL_MS;
-        if (mLastUpdateMs != 0L && realNowMs - mLastUpdateMs < interval) {
+        // 时间被手动调回时差值为负，不能当成"还没到下一次" —— 否则会一直卡在
+        // 上一次算出的昼夜状态里，直到墙上时钟重新追上旧时间点。
+        long elapsed = realNowMs - mLastUpdateMs;
+        if (mLastUpdateMs != 0L && elapsed >= 0L && elapsed < interval) {
             return;
         }
         mLastUpdateMs = realNowMs;

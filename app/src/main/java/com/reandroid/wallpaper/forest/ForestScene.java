@@ -161,10 +161,20 @@ final class ForestScene {
         mOverlayScale = Math.max(0, Math.min(150, overlay)) / 100f;
         int stems = prefInt(prefs, PREF_STEM_COUNT, MAX_STEM);
         mVisibleStemCount = Math.max(3, Math.min(MAX_STEM, stems));
-        Object particles = prefs.getAll().get(PREF_TOUCH_PARTICLES);
-        mTouchParticles = !(particles instanceof Boolean) || (Boolean) particles;
-        Object dayNight = prefs.getAll().get(PREF_DAYNIGHT);
-        mDayNightEnabled = dayNight instanceof Boolean && (Boolean) dayNight;
+        mTouchParticles = prefBool(prefs, PREF_TOUCH_PARTICLES, true);
+        mDayNightEnabled = prefBool(prefs, PREF_DAYNIGHT, false);
+    }
+
+    /** 布尔设置：兼容旧版本把它存成字符串的情况。 */
+    private static boolean prefBool(SharedPreferences prefs, String key, boolean def) {
+        Object value = prefs.getAll().get(key);
+        if (value instanceof Boolean) {
+            return (Boolean) value;
+        }
+        if (value instanceof String) {
+            return Boolean.parseBoolean((String) value);
+        }
+        return def;
     }
 
     void setPreview(boolean preview) {
@@ -249,19 +259,22 @@ final class ForestScene {
 
     /** Called by GL each frame. Returns true if stems changed position. */
     boolean update(long nowMs) {
-        updateDayNight(nowMs);
+        updateDayNight();
         updateOverlay();
         updateStems();
         updateParticles();
         return true;
     }
 
-    private void updateDayNight(long nowMs) {
+    private void updateDayNight() {
         if (!mDayNightEnabled) {
             mDayFactor = 1.0f;
             return;
         }
-        long clockMs = mPreview ? mDayNight.compressedClockMs(nowMs) : nowMs;
+        // 日夜判定只认墙上时钟。渲染时钟在 GL 下是 currentTimeMillis，在 VK 下
+        // 却是 uptimeMillis；拿后者当日历会把时刻算到 1970 年，白天/夜晚就永远不对。
+        long wallMs = System.currentTimeMillis();
+        long clockMs = mPreview ? mDayNight.compressedClockMs(wallMs) : wallMs;
         mDayNight.update(clockMs);
         mDayFactor = mDayNight.dayFactor();
     }
