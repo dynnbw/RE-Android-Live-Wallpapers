@@ -488,7 +488,9 @@ final class FireworksScene {
             p.hue = baseHue;
             // 随机初始位置（屏幕宽度2倍范围内）
             p.posX = (int) randf(mSceneWidth * 2.0f);
-            p.posY = (int) mSceneHeight; // 初始在屏幕底部
+            // 增强模式的火箭带一圈外辉，停在屏幕底部会露出半个光点；
+            // 未发射时把它停到画面外，起飞时再从下面升上来。
+            p.posY = (int) (mEnhanced ? rocketParkY() : mSceneHeight);
             p.dx = 0.0f;
             p.dy = 0.0f;
             // 创建下一个粒子实例（最后一个粒子不需要）
@@ -760,6 +762,11 @@ final class FireworksScene {
      * 设定一发火箭：从屏幕底部缓动飞向 (tx, ty)，抵达即炸。
      * 同时把组首粒子摆到起点（渲染层照旧只认粒子的 posX/posY）。
      */
+    /** 未发射的火箭停在屏幕下方，外辉整个落在画面外。 */
+    private float rocketParkY() {
+        return mSceneHeight + getRocketGlowSize() * 0.5f + 8.0f * mScale;
+    }
+
     private void launchRocket(FireworkParticle[] arr, int index, int slot,
                               float tx, float ty, boolean isTap) {
         FireworkParticle p = arr[index];
@@ -770,7 +777,7 @@ final class FireworksScene {
         }
         r.tx = tx;
         r.ty = ty;
-        r.sy = mSceneHeight + 12.0f;
+        r.sy = rocketParkY();
         r.t = 0.0f;
         if (isTap) {
             // 起点在点击点附近；时长随距离，全程速度大致恒定
