@@ -19,6 +19,8 @@ final class WildWorldScene {
     static final long PTERO_DT = 2400;
     private static final long GEN_TIME = 4000;
     private static final float GEN_RANDOM = 0.4f;
+    /** 翼龙渲染尺寸追上目标缩放的时间常数（秒）。 */
+    private static final float PTERO_SCALE_TAU = 0.8f;
 
     static final int UP = 0;
     static final int DOWN = 1;
@@ -54,7 +56,11 @@ final class WildWorldScene {
         float y;
         float w;
         float h;
+        /** 状态机每 PTERO_DT 切换一次的目标缩放。 */
         float scale;
+        /** 实际用于绘制和速度的缩放，向 {@link #scale} 平滑逼近。 */
+        float drawScale;
+
         int duration;
         int alive;
         long time;
@@ -257,6 +263,7 @@ final class WildWorldScene {
         mPterosaurW = Math.round(270 * mScaleX);
         mPterosaurH = Math.round(215 * mScaleY);
         mPterosaur.scale = 1.0f;
+        mPterosaur.drawScale = 1.0f;
         mPterosaurSpeed = 64;
 
         mDinosaur[UP].distance = DINOSAUR1_DISTANCE;
@@ -363,7 +370,9 @@ final class WildWorldScene {
             float random = randf(GEN_RANDOM);
 
             if (mPterosaur.alive == 0 && random > 0.04f && random < 0.14f) {
-                mPterosaur.time = uptimeMillis();
+                // 时间戳必须与 mCurTime 同一时钟：原来用 uptimeMillis()，和引擎喂进来的
+                // 墙钟混在一起，落地后第一帧就会被当成「超时」提前跑一次状态机。
+                mPterosaur.time = mCurTime;
                 mPterosaur.alive = 1;
                 mPterosaur.x = -mScreenWidth;
                 mPterosaur.y = 32 + mScreenHeight * randf(0.2f);
@@ -371,14 +380,15 @@ final class WildWorldScene {
 
             if (random < 0.1f) {
                 if (mDinosaur[UP].alive == 0) {
-                    mDinosaur[UP].time = uptimeMillis();
+                    mDinosaur[UP].time = mCurTime;
                     mDinosaur[UP].alive = 1;
                     mDinosaur[UP].x = mScreenWidth * 3;
                     mDinosaur[UP].stepY = 0;
                 }
             } else if (random < 0.18f) {
                 if (mDinosaur[DOWN].alive == 0) {
-                    mDinosaur[UP].time = uptimeMillis();
+                    // 原来误写成了 [UP].time，会让正在行走的上层恐龙平白重置步态。
+                    mDinosaur[DOWN].time = mCurTime;
                     mDinosaur[DOWN].alive = 1;
                     mDinosaur[DOWN].x = mScreenWidth * 3;
                     mDinosaur[DOWN].stepY = 0;
@@ -428,10 +438,16 @@ final class WildWorldScene {
                         mPterosaur.duration = 1;
                     }
                 }
-                mPterosaur.w = mPterosaurW * mPterosaur.scale;
-                mPterosaur.h = mPterosaurH * mPterosaur.scale;
             }
-            mPterosaur.x += mPterosaurSpeed * mDT * mPterosaur.scale;
+
+            // 原版每 PTERO_DT 把绘制尺寸直接换成新值，高分屏上一跳就是几十像素。
+            // 目标缩放仍按原节奏切换，渲染尺寸用指数平滑追上去。
+            float dt = Math.max(0.0f, mDT);
+            float blend = 1.0f - (float) Math.exp(-dt / PTERO_SCALE_TAU);
+            mPterosaur.drawScale += (mPterosaur.scale - mPterosaur.drawScale) * blend;
+            mPterosaur.w = mPterosaurW * mPterosaur.drawScale;
+            mPterosaur.h = mPterosaurH * mPterosaur.drawScale;
+            mPterosaur.x += mPterosaurSpeed * mDT * mPterosaur.drawScale;
 
             // 翼龙移出屏幕后标记为死亡
             if (mPterosaur.x + mXOffset > mScreenWidth) {
@@ -447,12 +463,16 @@ final class WildWorldScene {
     private void updateDinosaur(int ud) {
         Dinosaur d = mDinosaur[ud];
         if (d.alive != 0) {
-            if (mCurTime - d.time > DINO_DT) {
+            long elapsed = mCurTime - d.time;
+            if (elapsed < 0L || elapsed >= DINO_DT) {
                 d.time = mCurTime;
-                d.stepY = 0;
-            } else {
-                d.stepY += mDinosaurSpeedY * (1.7f - d.distance) * mDT;
+                elapsed = 0L;
             }
+            // 原版在 1 秒窗口里累加 stepY、到点直接清零，清零那一下是硬跳。
+            // 改成同周期同幅度的正弦：两端都是 0，接缝处连续。
+            float amplitude = mDinosaurSpeedY * (1.7f - d.distance) * (DINO_DT / 1000.0f);
+            d.stepY = amplitude * (float) Math.sin(Math.PI * elapsed / DINO_DT);
+
             d.x -= mDinosaurSpeedX * (1.7f - d.distance) * mDT;
 
             // 恐龙移出屏幕后标记为死亡
