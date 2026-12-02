@@ -45,5 +45,7 @@
   "musicvis_beat_sensitivity_label_100": "1×",
   "musicvis_beat_sensitivity_label_150": "1.5×",
   "musicvis_beat_sensitivity_label_200": "2×",
+  "musicvis_beat_tween_ms": "轉換時間",
+  "musicvis_beat_tween_ms_summary": "僅用於節拍旋轉模式：角度轉到新位置所需的毫秒數（0 為立即切換）。",
   "desc": "顯示目前播放音樂曲目的頻譜。"
 }

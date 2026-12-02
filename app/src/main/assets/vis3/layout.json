@@ -94,6 +94,16 @@
             "musicvis_beat_sensitivity_label_200"
           ],
           "dependency": "musicvis_page_rotation_mode=beat"
+        },
+        {
+          "type": "seekbar",
+          "key": "musicvis_beat_tween_ms",
+          "title": "musicvis_beat_tween_ms",
+          "summary": "musicvis_beat_tween_ms_summary",
+          "default": "200",
+          "min": 0,
+          "max": 1000,
+          "dependency": "musicvis_page_rotation_mode=beat"
         }
       ]
     },

@@ -44,5 +44,7 @@
   "musicvis_beat_sensitivity_label_50": "0.5×",
   "musicvis_beat_sensitivity_label_100": "1×",
   "musicvis_beat_sensitivity_label_150": "1.5×",
-  "musicvis_beat_sensitivity_label_200": "2×"
+  "musicvis_beat_sensitivity_label_200": "2×",
+  "musicvis_beat_tween_ms": "전환 시간",
+  "musicvis_beat_tween_ms_summary": "비트 회전 모드에서만 사용: 각도가 새 위치에 도달하는 데 걸리는 시간(밀리초, 0 = 즉시)."
 }

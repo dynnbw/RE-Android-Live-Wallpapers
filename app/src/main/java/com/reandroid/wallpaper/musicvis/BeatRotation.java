@@ -8,8 +8,8 @@ package com.reandroid.wallpaper.musicvis;
  * 由于过渡走最短路径, 相邻两个强拍的实际转动仍是 120°。每一拍至少摆一档（60°），
  * 这样高灵敏度下的大量弱拍也是看得见的；久未收到节拍时缓慢回到 0°（正对屏幕）。
  *
- * <p>每次换目标用 {@link #TWEEN_MS} 毫秒沿最短路径过渡，观感仍然是"跳"，但不会单帧
- * 闪一下。纯逻辑，不依赖 Android。
+ * <p>每次换目标沿最短路径过渡，时长可配置（默认 {@link #DEFAULT_TWEEN_MS} 毫秒），
+ * 观感仍然是"跳"，但不会单帧闪一下。纯逻辑，不依赖 Android。
  */
 public final class BeatRotation {
 
@@ -21,8 +21,11 @@ public final class BeatRotation {
 
     private static final float HALF_DEGREES = 180f;
 
-    /** 跳变过渡时长。 */
-    private static final long TWEEN_MS = 200L;
+    /** 跳变过渡时长的默认值。 */
+    public static final long DEFAULT_TWEEN_MS = 200L;
+
+    /** 跳变过渡时长；0 表示立即到位。 */
+    private long mTweenMs = DEFAULT_TWEEN_MS;
 
     /** 超过这个时间没有节拍就缓慢回到 0°。 */
     private static final long RELAX_AFTER_MS = 1500L;
@@ -54,10 +57,15 @@ public final class BeatRotation {
         mLastBeatMs = nowMs;
     }
 
+    /** 设置跳变过渡时长；0 表示立即到位。 */
+    public void setTweenMs(long tweenMs) {
+        mTweenMs = Math.max(0L, tweenMs);
+    }
+
     /** 每帧推进过渡，返回当前角度。 */
     public float update(long nowMs) {
         if (mTweenStartMs != Long.MIN_VALUE) {
-            float progress = (nowMs - mTweenStartMs) / (float) TWEEN_MS;
+            float progress = mTweenMs <= 0L ? 1f : (nowMs - mTweenStartMs) / (float) mTweenMs;
             if (progress >= 1f) {
                 mCurrent = mTarget;
             } else if (progress > 0f) {

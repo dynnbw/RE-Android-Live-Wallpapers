@@ -164,6 +164,9 @@ public final class WaveScene extends AudioVisBase {
         else mIdleMode = IDLE_WAVE;
         int sensitivity = safeParseInt(safeGetString(p, "musicvis_beat_sensitivity", "100"), 100);
         mBeatDetector.setSensitivity(sensitivity / 100f);
+        int tweenMs = safeParseInt(safeGetString(p, "musicvis_beat_tween_ms", "200"), (int)
+                BeatRotation.DEFAULT_TWEEN_MS);
+        mBeatRotation.setTweenMs(tweenMs);
         String mode = p.getString("musicvis_page_rotation_mode", PageRotation.MODE_LEGACY);
         if (PageRotation.MODE_BEAT.equals(mode) && !PageRotation.MODE_BEAT.equals(mRotationMode)) {
             mFluxPrimed = false;

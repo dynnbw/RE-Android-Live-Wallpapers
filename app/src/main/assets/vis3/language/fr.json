@@ -44,5 +44,7 @@
   "musicvis_beat_sensitivity_label_50": "0.5×",
   "musicvis_beat_sensitivity_label_100": "1×",
   "musicvis_beat_sensitivity_label_150": "1.5×",
-  "musicvis_beat_sensitivity_label_200": "2×"
+  "musicvis_beat_sensitivity_label_200": "2×",
+  "musicvis_beat_tween_ms": "Durée de transition",
+  "musicvis_beat_tween_ms_summary": "Utilisé uniquement en mode rotation au rythme : durée en millisecondes pour atteindre la nouvelle position (0 = instantané)."
 }

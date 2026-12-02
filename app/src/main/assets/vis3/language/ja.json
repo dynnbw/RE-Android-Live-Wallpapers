@@ -44,5 +44,7 @@
   "musicvis_beat_sensitivity_label_50": "0.5×",
   "musicvis_beat_sensitivity_label_100": "1×",
   "musicvis_beat_sensitivity_label_150": "1.5×",
-  "musicvis_beat_sensitivity_label_200": "2×"
+  "musicvis_beat_sensitivity_label_200": "2×",
+  "musicvis_beat_tween_ms": "変化時間",
+  "musicvis_beat_tween_ms_summary": "ビート回転モードでのみ使用：角度が新しい位置に到達するまでの時間（ミリ秒、0 で即時）。"
 }

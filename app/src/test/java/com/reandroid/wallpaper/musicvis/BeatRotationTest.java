@@ -91,6 +91,23 @@ public class BeatRotationTest {
     }
 
     @Test
+    public void tweenLengthIsConfigurable() {
+        BeatRotation r = new BeatRotation();
+        r.setTweenMs(400L);
+        r.onBeat(1f, T0); // 0 -> 120
+        assertEquals(60f, r.update(T0 + 200L), EPS);
+        assertEquals(120f, r.update(T0 + 400L), EPS);
+    }
+
+    @Test
+    public void zeroTweenSnapsImmediately() {
+        BeatRotation r = new BeatRotation();
+        r.setTweenMs(0L);
+        r.onBeat(1f, T0);
+        assertEquals(120f, r.update(T0), EPS);
+    }
+
+    @Test
     public void shortestDeltaWrapsAt180() {
         assertEquals(20f, BeatRotation.shortestDelta(350f, 10f), EPS);
         assertEquals(-20f, BeatRotation.shortestDelta(10f, 350f), EPS);

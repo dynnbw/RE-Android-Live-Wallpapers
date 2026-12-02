@@ -44,5 +44,7 @@
   "musicvis_beat_sensitivity_label_50": "0.5×",
   "musicvis_beat_sensitivity_label_100": "1×",
   "musicvis_beat_sensitivity_label_150": "1.5×",
-  "musicvis_beat_sensitivity_label_200": "2×"
+  "musicvis_beat_sensitivity_label_200": "2×",
+  "musicvis_beat_tween_ms": "संक्रमण समय",
+  "musicvis_beat_tween_ms_summary": "केवल बीट रोटेशन मोड में: कोण को नई स्थिति तक पहुँचने में लगने वाला समय, मिलीसेकंड में (0 = तुरंत)।"
 }
