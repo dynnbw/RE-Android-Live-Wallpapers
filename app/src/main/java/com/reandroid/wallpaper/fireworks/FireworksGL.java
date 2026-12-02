@@ -1,5 +1,7 @@
 package com.reandroid.wallpaper.fireworks;
 
+import static com.reandroid.wallpaper.fireworks.FireworksScene.*;
+
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -9,16 +11,14 @@ import android.opengl.Matrix;
 import android.os.SystemClock;
 import android.view.MotionEvent;
 
+import com.reandroid.gles.GLESScene;
 import com.reandroid.utils.AssetLoader;
 import com.reandroid.utils.MathUtils;
-import com.reandroid.gles.GLESScene;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import java.nio.ShortBuffer;
-
-import static com.reandroid.wallpaper.fireworks.FireworksScene.*;
 
 /**
  * 烟花壁纸的OpenGL渲染核心类
@@ -66,11 +66,12 @@ public class FireworksGL extends GLESScene {
      * drawRect 每帧调用次数与烟花/图层数量同阶，模板复用避免每次重新分配。
      */
     private static final float[] QUAD_TEMPLATE = {
-            0f, 0f, 0.0f, 0.0f,
-            0f, 0f, 0.0f, 1.0f,
-            0f, 0f, 1.0f, 1.0f,
-            0f, 0f, 1.0f, 0.0f
+        0f, 0f, 0.0f, 0.0f,
+        0f, 0f, 0.0f, 1.0f,
+        0f, 0f, 1.0f, 1.0f,
+        0f, 0f, 1.0f, 0.0f
     };
+
     private final float[] mQuadVerts = QUAD_TEMPLATE.clone();
 
     // X轴偏移量（适配壁纸滚动）
@@ -104,6 +105,7 @@ public class FireworksGL extends GLESScene {
     private static final String PALETTE_VIVID = "vivid";
     /** 主线程写、GL 线程读,故为 volatile。 */
     private volatile boolean mPrefEnhanced = false;
+
     private volatile boolean mPrefVivid = false;
     // 已应用的设置(只在 GL 线程读写)。初值 -1 保证首帧一定应用一次:
     // 以数量 10 启动的壁纸必须立刻用 10,不能等到设置变更才生效。
@@ -120,6 +122,7 @@ public class FireworksGL extends GLESScene {
     private static final int PARTICLE_FLOATS = 8;
     /** 增强模式光尾的等效曝光时长(秒):拉长量 = 速度 × 它。嫌尾短/尾长改这里。 */
     private static final float TRAIL_SECONDS = 0.12f;
+
     private static final int VERTS_PER_PARTICLE = 4;
     private static final int INDICES_PER_PARTICLE = 6;
     // 上限 = 场景最大槽位 + 尾迹池 = (30+45)×75 + 500 = 6125
@@ -175,8 +178,10 @@ public class FireworksGL extends GLESScene {
         boolean tails = mPrefTails;
         boolean enhanced = mPrefEnhanced;
         boolean vivid = mPrefVivid;
-        if (count == mAppliedCount && tails == mAppliedTails
-                && enhanced == mAppliedEnhanced && vivid == mAppliedVivid) {
+        if (count == mAppliedCount
+                && tails == mAppliedTails
+                && enhanced == mAppliedEnhanced
+                && vivid == mAppliedVivid) {
             return;
         }
         mAppliedCount = count;
@@ -209,7 +214,7 @@ public class FireworksGL extends GLESScene {
     @Override
     public void release() {
         // 释放纹理资源
-        int[] tex = new int[] { mTexBackground, mTexStar };
+        int[] tex = new int[] {mTexBackground, mTexStar};
         GLES30.glDeleteTextures(tex.length, tex, 0);
         mTexBackground = 0;
         mTexStar = 0;
@@ -411,9 +416,12 @@ public class FireworksGL extends GLESScene {
             android.content.SharedPreferences p = mPluginPrefsProvider.forPlugin("grass");
             if (p == null) return;
             int bladeCount = p.getInt("pref_grass_count", 200);
-            float heightScale = MathUtils.clamp(p.getInt("pref_grass_height", 100) / 100.0f, 0.1f, 10.0f);
-            float widthScale = MathUtils.clamp(p.getInt("pref_grass_width", 100) / 100.0f, 0.1f, 10.0f);
-            float hardnessScale = MathUtils.clamp(p.getInt("pref_grass_hardness", 100) / 100.0f, 0.3f, 10.0f);
+            float heightScale =
+                    MathUtils.clamp(p.getInt("pref_grass_height", 100) / 100.0f, 0.1f, 10.0f);
+            float widthScale =
+                    MathUtils.clamp(p.getInt("pref_grass_width", 100) / 100.0f, 0.1f, 10.0f);
+            float hardnessScale =
+                    MathUtils.clamp(p.getInt("pref_grass_hardness", 100) / 100.0f, 0.3f, 10.0f);
             int starCount = p.getInt("pref_grass_star_count", 2048);
             mBackdrop.setConfig(bladeCount, heightScale, widthScale, hardnessScale, starCount);
         } catch (Exception e) {
@@ -453,7 +461,8 @@ public class FireworksGL extends GLESScene {
 
         // 创建四边形顶点缓冲（用于绘制纹理矩形）
         mQuadBuffer = ByteBuffer.allocateDirect(4 * 4 * 4)
-                .order(ByteOrder.nativeOrder()).asFloatBuffer();
+                .order(ByteOrder.nativeOrder())
+                .asFloatBuffer();
 
         // 尝试加载自定义背景纹理
         if (mContext != null) {
@@ -476,8 +485,10 @@ public class FireworksGL extends GLESScene {
         }
 
         // 批量粒子的着色器程序
-        String pvs = AssetLoader.readText(mContext, "fireworks/shaders/GLES/fireworks_particle_vs.glsl");
-        String pfs = AssetLoader.readText(mContext, "fireworks/shaders/GLES/fireworks_particle_fs.glsl");
+        String pvs =
+                AssetLoader.readText(mContext, "fireworks/shaders/GLES/fireworks_particle_vs.glsl");
+        String pfs =
+                AssetLoader.readText(mContext, "fireworks/shaders/GLES/fireworks_particle_fs.glsl");
         mParticleProgram = createProgram(pvs, pfs);
         mParticlePositionHandle = GLES30.glGetAttribLocation(mParticleProgram, "aPosition");
         mParticleTexHandle = GLES30.glGetAttribLocation(mParticleProgram, "aTexCoord");
@@ -496,11 +507,12 @@ public class FireworksGL extends GLESScene {
     private void initParticleBatch() {
         int maxVerts = MAX_PARTICLES * VERTS_PER_PARTICLE;
         mParticleBuffer = ByteBuffer.allocateDirect(maxVerts * PARTICLE_FLOATS * 4)
-                .order(ByteOrder.nativeOrder()).asFloatBuffer();
+                .order(ByteOrder.nativeOrder())
+                .asFloatBuffer();
 
-        ShortBuffer indices = ByteBuffer
-                .allocateDirect(MAX_PARTICLES * INDICES_PER_PARTICLE * 2)
-                .order(ByteOrder.nativeOrder()).asShortBuffer();
+        ShortBuffer indices = ByteBuffer.allocateDirect(MAX_PARTICLES * INDICES_PER_PARTICLE * 2)
+                .order(ByteOrder.nativeOrder())
+                .asShortBuffer();
         for (int p = 0; p < MAX_PARTICLES; p++) {
             short base = (short) (p * VERTS_PER_PARTICLE);
             indices.put(base).put((short) (base + 1)).put((short) (base + 2));
@@ -521,14 +533,15 @@ public class FireworksGL extends GLESScene {
             String currentUri = getCustomBackgroundUri();
 
             // 检查URI是否发生变化
-            if ((mLastBackgroundUri == null && currentUri != null) ||
-                (mLastBackgroundUri != null && !mLastBackgroundUri.equals(currentUri))) {
+            if ((mLastBackgroundUri == null && currentUri != null)
+                    || (mLastBackgroundUri != null && !mLastBackgroundUri.equals(currentUri))) {
 
-                android.util.Log.d("FireworksGL", "背景URI变化: " + mLastBackgroundUri + " -> " + currentUri);
+                android.util.Log.d(
+                        "FireworksGL", "背景URI变化: " + mLastBackgroundUri + " -> " + currentUri);
 
                 // 删除旧纹理（释放资源）
                 if (mTexBackground != 0) {
-                    int[] tex = new int[]{mTexBackground};
+                    int[] tex = new int[] {mTexBackground};
                     GLES30.glDeleteTextures(1, tex, 0);
                     mTexBackground = 0;
                 }
@@ -538,7 +551,8 @@ public class FireworksGL extends GLESScene {
                 if (mTexBackground == 0) {
                     android.util.Log.d("FireworksGL", "自定义背景加载失败，使用默认背景");
                     // 加载默认背景
-                    Bitmap bmp = AssetLoader.decodeBitmap(mContext, "fireworks/drawable/background.jpg");
+                    Bitmap bmp =
+                            AssetLoader.decodeBitmap(mContext, "fireworks/drawable/background.jpg");
                     if (bmp != null) {
                         mBackgroundAspect = bmp.getWidth() / (float) bmp.getHeight();
                         mTexBackground = loadTexture(bmp, false);
@@ -610,11 +624,15 @@ public class FireworksGL extends GLESScene {
             GLES30.glGenTextures(1, tex, 0);
             GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, tex[0]);
             // 设置纹理过滤模式
-            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MIN_FILTER, GLES30.GL_LINEAR);
-            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MAG_FILTER, GLES30.GL_LINEAR);
+            GLES30.glTexParameteri(
+                    GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MIN_FILTER, GLES30.GL_LINEAR);
+            GLES30.glTexParameteri(
+                    GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MAG_FILTER, GLES30.GL_LINEAR);
             // 设置纹理环绕模式（边缘夹紧）
-            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_S, GLES30.GL_CLAMP_TO_EDGE);
-            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_T, GLES30.GL_CLAMP_TO_EDGE);
+            GLES30.glTexParameteri(
+                    GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_S, GLES30.GL_CLAMP_TO_EDGE);
+            GLES30.glTexParameteri(
+                    GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_T, GLES30.GL_CLAMP_TO_EDGE);
             // 将位图数据上传到纹理
             android.opengl.GLUtils.texImage2D(GLES30.GL_TEXTURE_2D, 0, bmp, 0);
             // 释放位图资源
@@ -627,20 +645,25 @@ public class FireworksGL extends GLESScene {
     }
 
     /**
-     * 绘制背景
-     * 绘制双背景以实现滚动无缝衔接
+     * 绘制背景（只画一张，不拼接）
      * @param width 屏幕宽度
      * @param height 屏幕高度
      * @param offsetX X轴偏移量
      */
     private void drawBackground(int width, int height, float offsetX) {
-        // 计算背景宽度（保持宽高比）
+        // 这张图左右不对称（月亮、树叶、人物），不能平铺第二张。
+        // 按高度定宽；横屏时等比放大到宽高都盖住屏幕，多出的部分居中裁掉。
         float bgWidth = height * mBackgroundAspect;
-        float startX = -offsetX;
-        // 绘制第一个背景
-        drawRect(mTexBackground, startX, 0.0f, startX + bgWidth, height);
-        // 绘制第二个背景（衔接第一个）
-        drawRect(mTexBackground, startX + bgWidth, 0.0f, startX + bgWidth * 2.0f, height);
+        float bgHeight = height;
+        float scale = Math.max(width / bgWidth, height / bgHeight);
+        if (scale > 1.0f) {
+            bgWidth *= scale;
+            bgHeight *= scale;
+        }
+        // 滚动只在图片比屏幕多出来的宽度内生效，避免露出边缘。
+        float shift = Math.min(offsetX, Math.max(0.0f, bgWidth - width));
+        float y0 = (height - bgHeight) * 0.5f;
+        drawRect(mTexBackground, -shift, y0, -shift + bgWidth, y0 + bgHeight);
     }
 
     /**
@@ -675,8 +698,15 @@ public class FireworksGL extends GLESScene {
             float x = leader.posX - offsetX;
             float y = leader.posY;
             float glow = mScene.getRocketGlowSize();
-            putParticle(x - glow * 0.5f, y - glow * 0.5f, x + glow * 0.5f, y + glow * 0.5f,
-                    1.0f, 0.686f, 0.275f, 0.32f);
+            putParticle(
+                    x - glow * 0.5f,
+                    y - glow * 0.5f,
+                    x + glow * 0.5f,
+                    y + glow * 0.5f,
+                    1.0f,
+                    0.686f,
+                    0.275f,
+                    0.32f);
             // 核心同样沿速度拉长 → 上升的火箭是一道彗尾
             putStreak(leader, x, y, mScene.getRocketCoreSize(), 1.0f);
         }
@@ -714,9 +744,15 @@ public class FireworksGL extends GLESScene {
         } else if (tail.type == 1) {
             // 闪光:纯白、全不透明,直径随屏高等比缩放
             float size = mScene.getFlareSize();
-            putParticle(tail.posX - offsetX - size * 0.5f, tail.posY - size * 0.5f,
-                    tail.posX - offsetX + size * 0.5f, tail.posY + size * 0.5f,
-                    1.0f, 1.0f, 1.0f, 1.0f);
+            putParticle(
+                    tail.posX - offsetX - size * 0.5f,
+                    tail.posY - size * 0.5f,
+                    tail.posX - offsetX + size * 0.5f,
+                    tail.posY + size * 0.5f,
+                    1.0f,
+                    1.0f,
+                    1.0f,
+                    1.0f);
             // 闪光绘制后重置拖尾
             mScene.initTails(tail);
         }
@@ -731,8 +767,8 @@ public class FireworksGL extends GLESScene {
     /**
      * 往批次里追加一颗粒子(4 顶点 6 索引)。顶点与 UV 顺序和 drawRect 完全一致。
      */
-    private void putParticle(float x0, float y0, float x1, float y1,
-                             float r, float g, float b, float a) {
+    private void putParticle(
+            float x0, float y0, float x1, float y1, float r, float g, float b, float a) {
         // 轴对齐四边形就是"沿 y"的特例,和拉伸四边形共用同一条写入路径
         putQuadCorners(x0, y0, x0, y1, x1, y1, x1, y0, r, g, b, a);
     }
@@ -741,9 +777,19 @@ public class FireworksGL extends GLESScene {
      * 写一个任意四边形的粒子（顶点按周长顺序，UV 的 u 轴沿"尾→头"方向）。
      * 供轴对齐的普通粒子和沿速度拉伸的光尾共用。
      */
-    private void putQuadCorners(float x0, float y0, float x1, float y1,
-                                float x2, float y2, float x3, float y3,
-                                float r, float g, float b, float a) {
+    private void putQuadCorners(
+            float x0,
+            float y0,
+            float x1,
+            float y1,
+            float x2,
+            float y2,
+            float x3,
+            float y3,
+            float r,
+            float g,
+            float b,
+            float a) {
         if (mParticleCount >= MAX_PARTICLES) {
             // 上限已按场景最大配置算出,正常不会触发;留作防御
             return;
@@ -767,9 +813,15 @@ public class FireworksGL extends GLESScene {
         float vy = p.dy;
         float speed = (float) Math.hypot(vx, vy);
         if (!mScene.mTailsEnabled || speed < 1.0f) {
-            putParticle(x - size * 0.5f, y - size * 0.5f,
-                    x + size * 0.5f, y + size * 0.5f,
-                    p.r / 255.0f, p.g / 255.0f, p.b / 255.0f, a);
+            putParticle(
+                    x - size * 0.5f,
+                    y - size * 0.5f,
+                    x + size * 0.5f,
+                    y + size * 0.5f,
+                    p.r / 255.0f,
+                    p.g / 255.0f,
+                    p.b / 255.0f,
+                    a);
             return;
         }
         float ux = vx / speed;
@@ -785,24 +837,29 @@ public class FireworksGL extends GLESScene {
         float g = p.g / 255.0f;
         float b = p.b / 255.0f;
         putQuadCorners(
-                x - ux * halfLen - nx * halfWid, y - uy * halfLen - ny * halfWid,
-                x - ux * halfLen + nx * halfWid, y - uy * halfLen + ny * halfWid,
-                x + ux * halfLen + nx * halfWid, y + uy * halfLen + ny * halfWid,
-                x + ux * halfLen - nx * halfWid, y + uy * halfLen - ny * halfWid,
-                r, g, b, a);
+                x - ux * halfLen - nx * halfWid,
+                y - uy * halfLen - ny * halfWid,
+                x - ux * halfLen + nx * halfWid,
+                y - uy * halfLen + ny * halfWid,
+                x + ux * halfLen + nx * halfWid,
+                y + uy * halfLen + ny * halfWid,
+                x + ux * halfLen - nx * halfWid,
+                y + uy * halfLen - ny * halfWid,
+                r,
+                g,
+                b,
+                a);
     }
 
     /**
      * 追加一颗"烟花粒子"(带自身颜色,透明度走 sqrt(|life|),与旧的 setParticleColor 一致)。
      */
-    private void putFireworkParticle(FireworkParticle p, float life,
-                                     float x, float y, float size) {
+    private void putFireworkParticle(FireworkParticle p, float life, float x, float y, float size) {
         float a = (float) Math.sqrt(Math.abs(life));
         float r = p != null ? p.r / 255.0f : 1.0f;
         float g = p != null ? p.g / 255.0f : 1.0f;
         float b = p != null ? p.b / 255.0f : 1.0f;
-        putParticle(x - size * 0.5f, y - size * 0.5f, x + size * 0.5f, y + size * 0.5f,
-                r, g, b, a);
+        putParticle(x - size * 0.5f, y - size * 0.5f, x + size * 0.5f, y + size * 0.5f, r, g, b, a);
     }
 
     /** 一次 draw call 提交本帧所有粒子。 */
@@ -819,20 +876,23 @@ public class FireworksGL extends GLESScene {
         int stride = PARTICLE_FLOATS * 4;
         mParticleBuffer.position(0);
         GLES30.glEnableVertexAttribArray(mParticlePositionHandle);
-        GLES30.glVertexAttribPointer(mParticlePositionHandle, 2, GLES30.GL_FLOAT,
-                false, stride, mParticleBuffer);
+        GLES30.glVertexAttribPointer(
+                mParticlePositionHandle, 2, GLES30.GL_FLOAT, false, stride, mParticleBuffer);
         mParticleBuffer.position(2);
         GLES30.glEnableVertexAttribArray(mParticleTexHandle);
-        GLES30.glVertexAttribPointer(mParticleTexHandle, 2, GLES30.GL_FLOAT,
-                false, stride, mParticleBuffer);
+        GLES30.glVertexAttribPointer(
+                mParticleTexHandle, 2, GLES30.GL_FLOAT, false, stride, mParticleBuffer);
         mParticleBuffer.position(4);
         GLES30.glEnableVertexAttribArray(mParticleColorHandle);
-        GLES30.glVertexAttribPointer(mParticleColorHandle, 4, GLES30.GL_FLOAT,
-                false, stride, mParticleBuffer);
+        GLES30.glVertexAttribPointer(
+                mParticleColorHandle, 4, GLES30.GL_FLOAT, false, stride, mParticleBuffer);
 
         mParticleIndexBuffer.position(0);
-        GLES30.glDrawElements(GLES30.GL_TRIANGLES, mParticleCount * INDICES_PER_PARTICLE,
-                GLES30.GL_UNSIGNED_SHORT, mParticleIndexBuffer);
+        GLES30.glDrawElements(
+                GLES30.GL_TRIANGLES,
+                mParticleCount * INDICES_PER_PARTICLE,
+                GLES30.GL_UNSIGNED_SHORT,
+                mParticleIndexBuffer);
 
         GLES30.glDisableVertexAttribArray(mParticlePositionHandle);
         GLES30.glDisableVertexAttribArray(mParticleTexHandle);
@@ -872,10 +932,14 @@ public class FireworksGL extends GLESScene {
     private void drawRect(int texture, float x0, float y0, float x1, float y1) {
         // 构建四边形顶点数据（XY坐标 + 纹理坐标）
         float[] verts = mQuadVerts;
-        verts[0] = x0; verts[1] = y0;
-        verts[4] = x0; verts[5] = y1;
-        verts[8] = x1; verts[9] = y1;
-        verts[12] = x1; verts[13] = y0;
+        verts[0] = x0;
+        verts[1] = y0;
+        verts[4] = x0;
+        verts[5] = y1;
+        verts[8] = x1;
+        verts[9] = y1;
+        verts[12] = x1;
+        verts[13] = y0;
 
         // 填充顶点缓冲
         mQuadBuffer.clear();
@@ -924,13 +988,19 @@ public class FireworksGL extends GLESScene {
         GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, tex[0]);
 
         // 设置纹理过滤模式（最近邻过滤）
-        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MIN_FILTER, GLES30.GL_LINEAR);
-        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MAG_FILTER, GLES30.GL_LINEAR);
+        GLES30.glTexParameteri(
+                GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MIN_FILTER, GLES30.GL_LINEAR);
+        GLES30.glTexParameteri(
+                GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MAG_FILTER, GLES30.GL_LINEAR);
 
         // 设置纹理环绕模式
-        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_S,
+        GLES30.glTexParameteri(
+                GLES30.GL_TEXTURE_2D,
+                GLES30.GL_TEXTURE_WRAP_S,
                 repeat ? GLES30.GL_REPEAT : GLES30.GL_CLAMP_TO_EDGE);
-        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_T,
+        GLES30.glTexParameteri(
+                GLES30.GL_TEXTURE_2D,
+                GLES30.GL_TEXTURE_WRAP_T,
                 repeat ? GLES30.GL_REPEAT : GLES30.GL_CLAMP_TO_EDGE);
 
         // 上传位图数据到纹理

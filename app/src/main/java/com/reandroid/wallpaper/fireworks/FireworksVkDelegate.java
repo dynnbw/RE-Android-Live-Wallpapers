@@ -37,8 +37,8 @@ import java.nio.ByteOrder;
  * （每颗粒子 4 顶点 6 索引）。通用 pass 渲染器没有索引缓冲，这里在 CPU 侧按同样的
  * 索引顺序（0,1,2 与 0,2,3）展开成 6 个顶点。顶点顺序不变，加法混合的结果与逐次绘制一致。
  *
- * <p>背景的滚动偏移、贴图宽高比与两张拼接的铺法都与 {@code FireworksGL.drawBackground}
- * 相同；触摸仍走 {@link #onCommand}（桌面）与 {@link #onTouchEvent}（预览，只在按下时）。
+ * <p>背景的滚动偏移与贴图宽高比处理都与 {@code FireworksGL.drawBackground} 相同；
+ * 触摸仍走 {@link #onCommand}（桌面）与 {@link #onTouchEvent}（预览，只在按下时）。
  *
  * <p>草地夜景变种（{@code pref_fireworks_grass_night}）没有移植：那一套是夜空渐变、
  * 星空与随风摆动的草叶，属于另一整个渲染器，不在本渲染器的范围内。
@@ -75,8 +75,8 @@ final class FireworksVkDelegate extends VkPassRendererDelegate {
     // 背景：x, y, u, v（裁剪坐标在 CPU 侧算好）
     private static final int BG_FLOATS_PER_VERTEX = 4;
     private static final int BG_STRIDE_BYTES = BG_FLOATS_PER_VERTEX * 4;
-    /** 背景横向铺两张，每张展开成两个三角形。 */
-    private static final int BG_QUADS = 2;
+    /** 背景只有一张，展开成两个三角形。 */
+    private static final int BG_QUADS = 1;
 
     private static final int BG_VERTICES = BG_QUADS * VERTICES_PER_QUAD;
 
@@ -397,15 +397,21 @@ final class FireworksVkDelegate extends VkPassRendererDelegate {
     /* ==================== 背景 ==================== */
 
     /**
-     * 与 {@code FireworksGL.drawBackground} 相同：按宽高比铺两张，第二张接在第一张右边。
-     * 偏移为 0 时正好铺满屏宽（或按比例超出），滚动时跟着平移。
+     * 与 {@code FireworksGL.drawBackground} 相同：只画一张，横屏时等比放大到宽高都盖住
+     * 屏幕，多出的部分居中裁切；滚动只在图片多出来的宽度内生效。
      */
     private void buildBackground(float offsetX) {
         float bgWidth = mHeight * mBackgroundAspect;
-        float startX = -offsetX;
+        float bgHeight = mHeight;
+        float scale = Math.max((float) mWidth / bgWidth, (float) mHeight / bgHeight);
+        if (scale > 1.0f) {
+            bgWidth *= scale;
+            bgHeight *= scale;
+        }
+        float shift = Math.min(offsetX, Math.max(0.0f, bgWidth - mWidth));
+        float y0 = (mHeight - bgHeight) * 0.5f;
         mBgVertices.clear();
-        putBackgroundQuad(startX, 0.0f, startX + bgWidth, mHeight);
-        putBackgroundQuad(startX + bgWidth, 0.0f, startX + bgWidth * 2.0f, mHeight);
+        putBackgroundQuad(-shift, y0, -shift + bgWidth, y0 + bgHeight);
     }
 
     /** 一个纹理矩形：4 个角按 GLES 的 TRIANGLE_FAN 顺序，再展开成两个三角形。 */
