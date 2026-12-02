@@ -346,7 +346,6 @@ final class OceanWeatherVkDelegate extends VkPassRendererDelegate {
                 nightWeight,
                 frameCnt,
                 offset,
-                landscape,
                 mCloudA01,
                 mCloudA02,
                 mCloudA03,
@@ -800,10 +799,11 @@ final class OceanWeatherVkDelegate extends VkPassRendererDelegate {
         addSlot(mCloudLightB2, 20);
         addSlot(mCloudLightB3, 20);
 
-        addSlot(mWaveBack);
+        // 横屏把海浪/沙滩镜像并排铺多份（见 ScreenSprite.drawMirrored）；
+        // 20:9 下海浪 3 份、沙滩 2 份，海浪交叉淡入时再乘 2。
+        addSlot(mWaveBack, 2);
         for (int i = 0; i < MAX_WAVES; i++) {
-            // 交叉淡入时同一帧可能被画两次，留两个位置。
-            addSlot(mWave[i], 2);
+            addSlot(mWave[i], 8);
         }
 
         addSlot(mSun4);

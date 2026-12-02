@@ -14,10 +14,7 @@ public class PrecipitationRenderer {
         }
     }
 
-    public interface Drawer {
-        void drawSprite(int texture, float x, float y, float z,
-                        float scaleX, float scaleY, float rotation, float alpha);
-    }
+    public interface Drawer extends ScreenSprite.Drawer {}
 
     private int mSnowCount1 = 10;
     private int mSnowCount2 = 150;
@@ -77,21 +74,57 @@ public class PrecipitationRenderer {
         mSnow3Scale = new float[mSnowCount3];
     }
 
-    public boolean drawRain(Drawer drawer,
-                     WeatherCondition condition,
-                     int frameCnt,
-                     float landscape,
-                     float fillScaleY,
-                     int rain1,
-                     int rain2,
-                     int rain3,
-                     int rain4,
-                     int cloudcover,
-                     int waterdrop,
-                     int[] raindrop1,
-                     int[] raindrop2,
-                     boolean rainOn) {
-                return drawRain(
+    public boolean drawRain(
+            Drawer drawer,
+            WeatherCondition condition,
+            int frameCnt,
+            float landscape,
+            float fillScaleY,
+            int rain1,
+            int rain2,
+            int rain3,
+            int rain4,
+            int cloudcover,
+            int waterdrop,
+            int[] raindrop1,
+            int[] raindrop2,
+            boolean rainOn) {
+        return drawRain(
+                drawer,
+                condition,
+                frameCnt,
+                landscape,
+                fillScaleY,
+                rain1,
+                rain2,
+                rain3,
+                rain4,
+                cloudcover,
+                waterdrop,
+                raindrop1,
+                raindrop2,
+                rainOn,
+                Config.OCEAN);
+    }
+
+    public boolean drawRain(
+            Drawer drawer,
+            WeatherCondition condition,
+            int frameCnt,
+            float landscape,
+            float fillScaleY,
+            int rain1,
+            int rain2,
+            int rain3,
+            int rain4,
+            int cloudcover,
+            int waterdrop,
+            int[] raindrop1,
+            int[] raindrop2,
+            boolean rainOn,
+            Config config) {
+        if (config != null && config.mWindmill) {
+            return drawWindmillRain(
                     drawer,
                     condition,
                     frameCnt,
@@ -101,80 +134,44 @@ public class PrecipitationRenderer {
                     rain2,
                     rain3,
                     rain4,
-                    cloudcover,
                     waterdrop,
                     raindrop1,
                     raindrop2,
-                    rainOn,
-                    Config.OCEAN
-                );
-                }
+                    rainOn);
+        }
 
-                public boolean drawRain(Drawer drawer,
-                            WeatherCondition condition,
-                            int frameCnt,
-                            float landscape,
-                            float fillScaleY,
-                            int rain1,
-                            int rain2,
-                            int rain3,
-                            int rain4,
-                            int cloudcover,
-                            int waterdrop,
-                            int[] raindrop1,
-                            int[] raindrop2,
-                            boolean rainOn,
-                            Config config) {
-                if (config != null && config.mWindmill) {
-                    return drawWindmillRain(
-                        drawer,
-                        condition,
-                        frameCnt,
-                        landscape,
-                        fillScaleY,
-                        rain1,
-                        rain2,
-                        rain3,
-                        rain4,
-                        waterdrop,
-                        raindrop1,
-                        raindrop2,
-                        rainOn
-                    );
-                }
+        return drawOceanRain(
+                drawer,
+                condition,
+                frameCnt,
+                landscape,
+                fillScaleY,
+                rain1,
+                rain2,
+                rain3,
+                rain4,
+                cloudcover,
+                waterdrop,
+                raindrop1,
+                raindrop2,
+                rainOn);
+    }
 
-                return drawOceanRain(
-                    drawer,
-                    condition,
-                    frameCnt,
-                    landscape,
-                    fillScaleY,
-                    rain1,
-                    rain2,
-                    rain3,
-                    rain4,
-                    cloudcover,
-                    waterdrop,
-                    raindrop1,
-                    raindrop2,
-                    rainOn
-                );
-                }
-
-                private boolean drawOceanRain(Drawer drawer,
-                              WeatherCondition condition,
-                              int frameCnt,
-                              float landscape,
-                              float fillScaleY,
-                              int rain1,
-                              int rain2,
-                              int rain3,
-                              int rain4,
-                              int cloudcover,
-                              int waterdrop,
-                              int[] raindrop1,
-                              int[] raindrop2,
-                              boolean rainOn) {
+    private boolean drawOceanRain(
+            Drawer drawer,
+            WeatherCondition condition,
+            int frameCnt,
+            float landscape,
+            float fillScaleY,
+            int rain1,
+            int rain2,
+            int rain3,
+            int rain4,
+            int cloudcover,
+            int waterdrop,
+            int[] raindrop1,
+            int[] raindrop2,
+            boolean rainOn) {
         if (condition != WeatherCondition.D5_RAIN_SHOWERS
                 && condition != WeatherCondition.D6_THUNDERSTORMS
                 && condition != WeatherCondition.D9_SLEET) {
@@ -195,11 +192,21 @@ public class PrecipitationRenderer {
             default:
                 break;
         }
-        drawer.drawSprite(rainTex, 0.0f, 0.0f, -20.5f, 1.5f * landscape, 1.5f, 0.0f, 1.0f);
-        drawer.drawSprite(cloudcover, 0.0f, 7.2f, -25.0f, 2.0f * landscape, 2.0f, 0.0f, 1.0f);
+        ScreenSprite.drawCover(drawer, rainTex, 0.0f, 0.0f, -20.5f, 1.5f, 1.5f, 1.0f, landscape);
+        ScreenSprite.drawCover(drawer, cloudcover, 0.0f, 7.2f, -25.0f, 2.0f, 2.0f, 1.0f, landscape);
 
-        if (condition == WeatherCondition.D5_RAIN_SHOWERS || condition == WeatherCondition.D9_SLEET) {
-            drawer.drawSprite(waterdrop, -0.15f, -0.3f, -20.0f, 0.6f * landscape, 1.1f * fillScaleY, 0.0f, 1.0f);
+        if (condition == WeatherCondition.D5_RAIN_SHOWERS
+                || condition == WeatherCondition.D9_SLEET) {
+            ScreenSprite.drawCover(
+                    drawer,
+                    waterdrop,
+                    -0.15f,
+                    -0.3f,
+                    -20.0f,
+                    0.6f,
+                    1.1f * fillScaleY,
+                    1.0f,
+                    landscape);
             if (rainOn || frameCnt % 400 == 0) {
                 for (int i = 1; i < 8; i++) {
                     mRaindrop1Start[i] = (int) ((Math.random() * 300.0d) + 50.0d);
@@ -224,15 +231,31 @@ public class PrecipitationRenderer {
             // 图集播放速度对齐原版：窗口 25 帧、每渲染帧推进一帧。
             // 之前窗口 100 帧 + 索引 /4，水滴下滑被人为放慢 4 倍，观感卡顿。
             for (int i = 0; i < 8; i++) {
-                if (frameCnt % 400 > mRaindrop1Start[i] && frameCnt % 400 < mRaindrop1Start[i] + 25) {
+                if (frameCnt % 400 > mRaindrop1Start[i]
+                        && frameCnt % 400 < mRaindrop1Start[i] + 25) {
                     int idx = ((frameCnt % 400) - mRaindrop1Start[i]);
-                    drawer.drawSprite(raindrop1[idx], mRaindrop1X[i], mRaindrop1Y[i], -19.5f,
-                            mRaindrop1Scale[i] * 0.11f * landscape, mRaindrop1Scale[i] * 0.45f, 0.0f, 1.0f);
+                    drawer.drawSprite(
+                            raindrop1[idx],
+                            mRaindrop1X[i],
+                            mRaindrop1Y[i],
+                            -19.5f,
+                            mRaindrop1Scale[i] * 0.11f * landscape,
+                            mRaindrop1Scale[i] * 0.45f,
+                            0.0f,
+                            1.0f);
                 }
-                if (frameCnt % 400 > mRaindrop2Start[i] && frameCnt % 400 < mRaindrop2Start[i] + 25) {
+                if (frameCnt % 400 > mRaindrop2Start[i]
+                        && frameCnt % 400 < mRaindrop2Start[i] + 25) {
                     int idx = ((frameCnt % 400) - mRaindrop2Start[i]);
-                    drawer.drawSprite(raindrop2[idx], mRaindrop2X[i], mRaindrop2Y[i], -19.5f,
-                            mRaindrop2Scale[i] * 0.11f * landscape, mRaindrop2Scale[i] * 0.9f, 0.0f, 1.0f);
+                    drawer.drawSprite(
+                            raindrop2[idx],
+                            mRaindrop2X[i],
+                            mRaindrop2Y[i],
+                            -19.5f,
+                            mRaindrop2Scale[i] * 0.11f * landscape,
+                            mRaindrop2Scale[i] * 0.9f,
+                            0.0f,
+                            1.0f);
                 }
             }
         }
@@ -240,32 +263,43 @@ public class PrecipitationRenderer {
         return rainOn;
     }
 
-    private boolean drawWindmillRain(Drawer drawer,
-                                     WeatherCondition condition,
-                                     int frameCnt,
-                                     float landscape,
-                                     float fillScaleY,
-                                     int rain1,
-                                     int rain2,
-                                     int rain3,
-                                     int rain4,
-                                     int waterdrop,
-                                     int[] raindrop1,
-                                     int[] raindrop2,
-                                     boolean rainOn) {
+    private boolean drawWindmillRain(
+            Drawer drawer,
+            WeatherCondition condition,
+            int frameCnt,
+            float landscape,
+            float fillScaleY,
+            int rain1,
+            int rain2,
+            int rain3,
+            int rain4,
+            int waterdrop,
+            int[] raindrop1,
+            int[] raindrop2,
+            boolean rainOn) {
         if (condition != WeatherCondition.D5_RAIN_SHOWERS
                 && condition != WeatherCondition.D6_THUNDERSTORMS
                 && condition != WeatherCondition.D9_SLEET) {
             return rainOn;
         }
 
-        int rainTex = (frameCnt % 4 == 0) ? rain1
-                : (frameCnt % 4 == 1) ? rain2
-                : (frameCnt % 4 == 2) ? rain3 : rain4;
-        drawer.drawSprite(rainTex, 0.0f, 0.0f, -20.5f, 0.75f * landscape, 1.5f, 0.0f, 1.0f);
+        int rainTex = (frameCnt % 4 == 0)
+                ? rain1
+                : (frameCnt % 4 == 1) ? rain2 : (frameCnt % 4 == 2) ? rain3 : rain4;
+        ScreenSprite.drawCover(drawer, rainTex, 0.0f, 0.0f, -20.5f, 0.75f, 1.5f, 1.0f, landscape);
 
-        if (condition == WeatherCondition.D5_RAIN_SHOWERS || condition == WeatherCondition.D9_SLEET) {
-            drawer.drawSprite(waterdrop, -0.15f, -0.3f, -20.0f, 0.6f * landscape, 1.1f * fillScaleY, 0.0f, 1.0f);
+        if (condition == WeatherCondition.D5_RAIN_SHOWERS
+                || condition == WeatherCondition.D9_SLEET) {
+            ScreenSprite.drawCover(
+                    drawer,
+                    waterdrop,
+                    -0.15f,
+                    -0.3f,
+                    -20.0f,
+                    0.6f,
+                    1.1f * fillScaleY,
+                    1.0f,
+                    landscape);
             if (rainOn || frameCnt % 400 == 0) {
                 for (int i = 1; i < 8; i++) {
                     mRaindrop1Start[i] = (int) ((Math.random() * 300.0d) + 50.0d);
@@ -288,18 +322,34 @@ public class PrecipitationRenderer {
                 rainOn = false;
             }
             for (int i = 0; i < 8; i++) {
-                if (frameCnt % 400 > mRaindrop1Start[i] && frameCnt % 400 < mRaindrop1Start[i] + 100) {
+                if (frameCnt % 400 > mRaindrop1Start[i]
+                        && frameCnt % 400 < mRaindrop1Start[i] + 100) {
                     int idx = ((frameCnt % 400) - mRaindrop1Start[i]) / 4;
                     if (idx >= 0 && idx < raindrop1.length) {
-                        drawer.drawSprite(raindrop1[idx], mRaindrop1X[i], mRaindrop1Y[i], -19.5f,
-                                mRaindrop1Scale[i] * 0.11f * landscape, mRaindrop1Scale[i] * 0.45f, 0.0f, 1.0f);
+                        drawer.drawSprite(
+                                raindrop1[idx],
+                                mRaindrop1X[i],
+                                mRaindrop1Y[i],
+                                -19.5f,
+                                mRaindrop1Scale[i] * 0.11f * landscape,
+                                mRaindrop1Scale[i] * 0.45f,
+                                0.0f,
+                                1.0f);
                     }
                 }
-                if (frameCnt % 400 > mRaindrop2Start[i] && frameCnt % 400 < mRaindrop2Start[i] + 100) {
+                if (frameCnt % 400 > mRaindrop2Start[i]
+                        && frameCnt % 400 < mRaindrop2Start[i] + 100) {
                     int idx = ((frameCnt % 400) - mRaindrop2Start[i]) / 4;
                     if (idx >= 0 && idx < raindrop2.length) {
-                        drawer.drawSprite(raindrop2[idx], mRaindrop2X[i], mRaindrop2Y[i], -19.5f,
-                                mRaindrop2Scale[i] * 0.11f * landscape, mRaindrop2Scale[i] * 0.9f, 0.0f, 1.0f);
+                        drawer.drawSprite(
+                                raindrop2[idx],
+                                mRaindrop2X[i],
+                                mRaindrop2Y[i],
+                                -19.5f,
+                                mRaindrop2Scale[i] * 0.11f * landscape,
+                                mRaindrop2Scale[i] * 0.9f,
+                                0.0f,
+                                1.0f);
                     }
                 }
             }
@@ -308,16 +358,17 @@ public class PrecipitationRenderer {
         return rainOn;
     }
 
-    public boolean drawSnow(Drawer drawer,
-                     WeatherCondition condition,
-                     int frameCnt,
-                     float offset,
-                     float landscape,
-                     int snow1,
-                     int snow2,
-                     int snow3,
-                     int snow4,
-                     boolean snowOn) {
+    public boolean drawSnow(
+            Drawer drawer,
+            WeatherCondition condition,
+            int frameCnt,
+            float offset,
+            float landscape,
+            int snow1,
+            int snow2,
+            int snow3,
+            int snow4,
+            boolean snowOn) {
         return drawSnow(
                 drawer,
                 condition,
@@ -329,38 +380,42 @@ public class PrecipitationRenderer {
                 snow3,
                 snow4,
                 snowOn,
-                Config.OCEAN
-        );
+                Config.OCEAN);
     }
 
-    public boolean drawSnow(Drawer drawer,
-                            WeatherCondition condition,
-                            int frameCnt,
-                            float offset,
-                            float landscape,
-                            int snow1,
-                            int snow2,
-                            int snow3,
-                            int snow4,
-                            boolean snowOn,
-                            Config config) {
+    public boolean drawSnow(
+            Drawer drawer,
+            WeatherCondition condition,
+            int frameCnt,
+            float offset,
+            float landscape,
+            int snow1,
+            int snow2,
+            int snow3,
+            int snow4,
+            boolean snowOn,
+            Config config) {
         if (config != null && config.mWindmill) {
-            return drawWindmillSnow(drawer, condition, frameCnt, offset, landscape, snow1, snow2, snow3, snow4, snowOn);
+            return drawWindmillSnow(
+                    drawer, condition, frameCnt, offset, landscape, snow1, snow2, snow3, snow4,
+                    snowOn);
         }
 
-        return drawOceanSnow(drawer, condition, frameCnt, offset, landscape, snow1, snow2, snow3, snow4, snowOn);
+        return drawOceanSnow(
+                drawer, condition, frameCnt, offset, landscape, snow1, snow2, snow3, snow4, snowOn);
     }
 
-    private boolean drawOceanSnow(Drawer drawer,
-                                  WeatherCondition condition,
-                                  int frameCnt,
-                                  float offset,
-                                  float landscape,
-                                  int snow1,
-                                  int snow2,
-                                  int snow3,
-                                  int snow4,
-                                  boolean snowOn) {
+    private boolean drawOceanSnow(
+            Drawer drawer,
+            WeatherCondition condition,
+            int frameCnt,
+            float offset,
+            float landscape,
+            int snow1,
+            int snow2,
+            int snow3,
+            int snow4,
+            boolean snowOn) {
         if (condition != WeatherCondition.D7_FLURRIES_SNOW
                 && condition != WeatherCondition.D9_SLEET) {
             return snowOn;
@@ -412,9 +467,17 @@ public class PrecipitationRenderer {
                 mSnow1Y[i] -= 0.04f;
             }
             float z = condition == WeatherCondition.D9_SLEET ? -22.0f : -20.0f;
-            float alpha = condition == WeatherCondition.D9_SLEET ? mSnow1Scale[i] / 2.0f : mSnow1Scale[i];
-            drawer.drawSprite(snow1, (mSnow1X[i] + ((1.5f - offset) * 5.0f)) - 1.0f, mSnow1Y[i], z,
-                    mSnow1Scale[i] * 0.1f * landscape, mSnow1Scale[i] * 0.1f, frameCnt * 0.225f, alpha);
+            float alpha =
+                    condition == WeatherCondition.D9_SLEET ? mSnow1Scale[i] / 2.0f : mSnow1Scale[i];
+            drawer.drawSprite(
+                    snow1,
+                    (mSnow1X[i] + ((1.5f - offset) * 5.0f)) - 1.0f,
+                    mSnow1Y[i],
+                    z,
+                    mSnow1Scale[i] * 0.1f * landscape,
+                    mSnow1Scale[i] * 0.1f,
+                    frameCnt * 0.225f,
+                    alpha);
         }
 
         for (int i = 0; i < mSnowCount2; i++) {
@@ -433,12 +496,27 @@ public class PrecipitationRenderer {
                 mSnow2Y[i] -= 0.02f;
             }
             float z = condition == WeatherCondition.D9_SLEET ? -22.5f : -20.0f;
-            float alpha = condition == WeatherCondition.D9_SLEET ? mSnow2Scale[i] / 2.0f : mSnow2Scale[i];
-            drawer.drawSprite(snow2, (mSnow2X[i] + ((1.5f - offset) * 5.0f)) - 1.0f, mSnow2Y[i], z,
-                    mSnow2Scale[i] * 0.02f * landscape, mSnow2Scale[i] * 0.02f, 0.0f, alpha);
+            float alpha =
+                    condition == WeatherCondition.D9_SLEET ? mSnow2Scale[i] / 2.0f : mSnow2Scale[i];
+            drawer.drawSprite(
+                    snow2,
+                    (mSnow2X[i] + ((1.5f - offset) * 5.0f)) - 1.0f,
+                    mSnow2Y[i],
+                    z,
+                    mSnow2Scale[i] * 0.02f * landscape,
+                    mSnow2Scale[i] * 0.02f,
+                    0.0f,
+                    alpha);
             if ((i & 273) == 1 && condition != WeatherCondition.D9_SLEET) {
-                drawer.drawSprite(snow4, (mSnow2X[i] + ((1.5f - offset) * 5.0f)) - 1.0f, mSnow2Y[i] + 1.0f, -21.0f,
-                        0.35f, 0.35f, 0.0f, 0.8f);
+                drawer.drawSprite(
+                        snow4,
+                        (mSnow2X[i] + ((1.5f - offset) * 5.0f)) - 1.0f,
+                        mSnow2Y[i] + 1.0f,
+                        -21.0f,
+                        0.35f,
+                        0.35f,
+                        0.0f,
+                        0.8f);
             }
         }
 
@@ -460,24 +538,33 @@ public class PrecipitationRenderer {
                 mSnow3Y[i] -= 0.01f;
             }
             float z = condition == WeatherCondition.D9_SLEET ? -23.0f : -20.0f;
-            float alpha = condition == WeatherCondition.D9_SLEET ? mSnow3Scale[i] / 2.0f : mSnow3Scale[i];
-            drawer.drawSprite(snow3, (mSnow3X[i] + ((1.5f - offset) * 5.0f)) - 1.0f, mSnow3Y[i], z,
-                    mSnow3Scale[i] * 0.01f * landscape, mSnow3Scale[i] * 0.01f, 0.0f, alpha);
+            float alpha =
+                    condition == WeatherCondition.D9_SLEET ? mSnow3Scale[i] / 2.0f : mSnow3Scale[i];
+            drawer.drawSprite(
+                    snow3,
+                    (mSnow3X[i] + ((1.5f - offset) * 5.0f)) - 1.0f,
+                    mSnow3Y[i],
+                    z,
+                    mSnow3Scale[i] * 0.01f * landscape,
+                    mSnow3Scale[i] * 0.01f,
+                    0.0f,
+                    alpha);
         }
 
         return snowOn;
     }
 
-    private boolean drawWindmillSnow(Drawer drawer,
-                                     WeatherCondition condition,
-                                     int frameCnt,
-                                     float offset,
-                                     float landscape,
-                                     int snow1,
-                                     int snow2,
-                                     int snow3,
-                                     int snow4,
-                                     boolean snowOn) {
+    private boolean drawWindmillSnow(
+            Drawer drawer,
+            WeatherCondition condition,
+            int frameCnt,
+            float offset,
+            float landscape,
+            int snow1,
+            int snow2,
+            int snow3,
+            int snow4,
+            boolean snowOn) {
         if (condition != WeatherCondition.D7_FLURRIES_SNOW
                 && condition != WeatherCondition.D9_SLEET) {
             return snowOn;
@@ -500,7 +587,8 @@ public class PrecipitationRenderer {
                 mSnow3X[i] = ((float) (Math.random() * 20.0d)) - 10.0f;
                 mSnow3Y[i] = ((float) (Math.random() * 16.0d)) - 8.0f;
                 int scale3 = ((int) (Math.random() * 100.0d)) % 4;
-                mSnow3Scale[i] = scale3 == 0 ? 1.0f : scale3 == 1 ? 0.5f : scale3 == 2 ? 0.3f : 0.2f;
+                mSnow3Scale[i] =
+                        scale3 == 0 ? 1.0f : scale3 == 1 ? 0.5f : scale3 == 2 ? 0.3f : 0.2f;
             }
             return false;
         }
@@ -514,9 +602,17 @@ public class PrecipitationRenderer {
             } else {
                 mSnow1Y[i] -= 0.04f;
             }
-            drawer.drawSprite(snow1, (mSnow1X[i] + ((1.5f - offset) * 5.0f)) - 1.0f, mSnow1Y[i], -20.0f,
-                    mSnow1Scale[i] * 0.1f * landscape, mSnow1Scale[i] * 0.1f, frameCnt * 0.225f,
-                    condition == WeatherCondition.D9_SLEET ? mSnow1Scale[i] / 2.0f : mSnow1Scale[i]);
+            drawer.drawSprite(
+                    snow1,
+                    (mSnow1X[i] + ((1.5f - offset) * 5.0f)) - 1.0f,
+                    mSnow1Y[i],
+                    -20.0f,
+                    mSnow1Scale[i] * 0.1f * landscape,
+                    mSnow1Scale[i] * 0.1f,
+                    frameCnt * 0.225f,
+                    condition == WeatherCondition.D9_SLEET
+                            ? mSnow1Scale[i] / 2.0f
+                            : mSnow1Scale[i]);
         }
 
         for (int i = 0; i < mSnowCount2; i++) {
@@ -528,13 +624,28 @@ public class PrecipitationRenderer {
             } else {
                 mSnow2Y[i] -= 0.02f;
             }
-            drawer.drawSprite(snow2, (mSnow2X[i] + ((1.5f - offset) * 5.0f)) - 1.0f, mSnow2Y[i], -20.0f,
-                    mSnow2Scale[i] * 0.02f * landscape, mSnow2Scale[i] * 0.02f, 0.0f,
-                    condition == WeatherCondition.D9_SLEET ? mSnow2Scale[i] / 2.0f : mSnow2Scale[i]);
+            drawer.drawSprite(
+                    snow2,
+                    (mSnow2X[i] + ((1.5f - offset) * 5.0f)) - 1.0f,
+                    mSnow2Y[i],
+                    -20.0f,
+                    mSnow2Scale[i] * 0.02f * landscape,
+                    mSnow2Scale[i] * 0.02f,
+                    0.0f,
+                    condition == WeatherCondition.D9_SLEET
+                            ? mSnow2Scale[i] / 2.0f
+                            : mSnow2Scale[i]);
 
             if ((i & 273) == 1) {
-                drawer.drawSprite(snow4, (mSnow2X[i] + ((1.5f - offset) * 5.0f)) - 1.0f, mSnow2Y[i] + 1.0f, -21.0f,
-                        0.35f, 0.35f, 0.0f, 0.8f);
+                drawer.drawSprite(
+                        snow4,
+                        (mSnow2X[i] + ((1.5f - offset) * 5.0f)) - 1.0f,
+                        mSnow2Y[i] + 1.0f,
+                        -21.0f,
+                        0.35f,
+                        0.35f,
+                        0.0f,
+                        0.8f);
             }
         }
 
@@ -543,13 +654,22 @@ public class PrecipitationRenderer {
                 mSnow3X[i] = ((float) (Math.random() * 20.0d)) - 10.0f;
                 mSnow3Y[i] = 9.0f;
                 int scale3 = ((int) (Math.random() * 100.0d)) % 4;
-                mSnow3Scale[i] = scale3 == 0 ? 1.0f : scale3 == 1 ? 0.5f : scale3 == 2 ? 0.3f : 0.2f;
+                mSnow3Scale[i] =
+                        scale3 == 0 ? 1.0f : scale3 == 1 ? 0.5f : scale3 == 2 ? 0.3f : 0.2f;
             } else {
                 mSnow3Y[i] -= 0.01f;
             }
-            drawer.drawSprite(snow3, (mSnow3X[i] + ((1.5f - offset) * 5.0f)) - 1.0f, mSnow3Y[i], -20.0f,
-                    mSnow3Scale[i] * 0.01f * landscape, mSnow3Scale[i] * 0.01f, 0.0f,
-                    condition == WeatherCondition.D9_SLEET ? mSnow3Scale[i] / 2.0f : mSnow3Scale[i]);
+            drawer.drawSprite(
+                    snow3,
+                    (mSnow3X[i] + ((1.5f - offset) * 5.0f)) - 1.0f,
+                    mSnow3Y[i],
+                    -20.0f,
+                    mSnow3Scale[i] * 0.01f * landscape,
+                    mSnow3Scale[i] * 0.01f,
+                    0.0f,
+                    condition == WeatherCondition.D9_SLEET
+                            ? mSnow3Scale[i] / 2.0f
+                            : mSnow3Scale[i]);
         }
 
         return snowOn;

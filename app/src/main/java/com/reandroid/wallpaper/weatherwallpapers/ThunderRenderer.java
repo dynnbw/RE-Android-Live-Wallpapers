@@ -14,10 +14,7 @@ public class ThunderRenderer {
         }
     }
 
-    public interface Drawer {
-        void drawSprite(int texture, float x, float y, float z,
-                        float scaleX, float scaleY, float rotation, float alpha);
-    }
+    public interface Drawer extends ScreenSprite.Drawer {}
 
     private int[] mThunderStart;
     private int[] mThunderDuration;
@@ -35,17 +32,45 @@ public class ThunderRenderer {
         mThunderY = new float[40];
     }
 
-    public boolean drawThunder(Drawer drawer,
-                        WeatherCondition condition,
-                        int frameCnt,
-                        float offset,
-                        float landscape,
-                        int skyFlash,
-                        int lightning1,
-                        int lightning2,
-                        int lightning3,
-                        boolean thunderOn) {
-                return drawThunder(
+    public boolean drawThunder(
+            Drawer drawer,
+            WeatherCondition condition,
+            int frameCnt,
+            float offset,
+            float landscape,
+            int skyFlash,
+            int lightning1,
+            int lightning2,
+            int lightning3,
+            boolean thunderOn) {
+        return drawThunder(
+                drawer,
+                condition,
+                frameCnt,
+                offset,
+                landscape,
+                skyFlash,
+                lightning1,
+                lightning2,
+                lightning3,
+                thunderOn,
+                Config.OCEAN);
+    }
+
+    public boolean drawThunder(
+            Drawer drawer,
+            WeatherCondition condition,
+            int frameCnt,
+            float offset,
+            float landscape,
+            int skyFlash,
+            int lightning1,
+            int lightning2,
+            int lightning3,
+            boolean thunderOn,
+            Config config) {
+        if (config != null && config.mWindmill) {
+            return drawWindmillThunder(
                     drawer,
                     condition,
                     frameCnt,
@@ -55,41 +80,33 @@ public class ThunderRenderer {
                     lightning1,
                     lightning2,
                     lightning3,
-                    thunderOn,
-                    Config.OCEAN
-                );
-                }
+                    thunderOn);
+        }
 
-                public boolean drawThunder(Drawer drawer,
-                               WeatherCondition condition,
-                               int frameCnt,
-                               float offset,
-                               float landscape,
-                               int skyFlash,
-                               int lightning1,
-                               int lightning2,
-                               int lightning3,
-                               boolean thunderOn,
-                               Config config) {
-                if (config != null && config.mWindmill) {
-                    return drawWindmillThunder(drawer, condition, frameCnt, offset, landscape,
-                        skyFlash, lightning1, lightning2, lightning3, thunderOn);
-                }
+        return drawOceanThunder(
+                drawer,
+                condition,
+                frameCnt,
+                offset,
+                landscape,
+                skyFlash,
+                lightning1,
+                lightning2,
+                lightning3,
+                thunderOn);
+    }
 
-                return drawOceanThunder(drawer, condition, frameCnt, offset, landscape,
-                    skyFlash, lightning1, lightning2, lightning3, thunderOn);
-                }
-
-                private boolean drawOceanThunder(Drawer drawer,
-                                 WeatherCondition condition,
-                                 int frameCnt,
-                                 float offset,
-                                 float landscape,
-                                 int skyFlash,
-                                 int lightning1,
-                                 int lightning2,
-                                 int lightning3,
-                                 boolean thunderOn) {
+    private boolean drawOceanThunder(
+            Drawer drawer,
+            WeatherCondition condition,
+            int frameCnt,
+            float offset,
+            float landscape,
+            int skyFlash,
+            int lightning1,
+            int lightning2,
+            int lightning3,
+            boolean thunderOn) {
         if (condition != WeatherCondition.D6_THUNDERSTORMS) {
             return thunderOn;
         }
@@ -149,8 +166,16 @@ public class ThunderRenderer {
                 float alpha = (frameCnt % 400 < mThunderStart[i] + 4)
                         ? 0.8f + (((float) Math.random()) * 0.2f)
                         : 0.2f + (((float) Math.random()) * 0.2f);
-                drawer.drawSprite(skyFlash, (-0.5f) + ((1.5f - offset) * 5.0f), 0.0f, -19.0f,
-                        1.5f, 1.2f, 0.0f, alpha);
+                ScreenSprite.drawCover(
+                        drawer,
+                        skyFlash,
+                        (-0.5f) + ((1.5f - offset) * 5.0f),
+                        0.0f,
+                        -19.0f,
+                        1.5f,
+                        1.2f,
+                        alpha,
+                        landscape);
             }
             if (frameCnt % 400 > mThunderStart[i]
                     && frameCnt % 400 < mThunderStart[i] + mThunderDuration[i]) {
@@ -179,8 +204,15 @@ public class ThunderRenderer {
                         break;
                 }
                 if (tex != 0) {
-                    drawer.drawSprite(tex, mThunderX[i] + ((1.5f - offset) * 5.0f), mThunderY[i], -26.0f,
-                            mThunderScale[i] * landscape, mThunderScale[i], 0.0f, alpha);
+                    drawer.drawSprite(
+                            tex,
+                            mThunderX[i] + ((1.5f - offset) * 5.0f),
+                            mThunderY[i],
+                            -26.0f,
+                            mThunderScale[i],
+                            mThunderScale[i],
+                            0.0f,
+                            alpha);
                 }
             }
         }
@@ -188,16 +220,17 @@ public class ThunderRenderer {
         return thunderOn;
     }
 
-    private boolean drawWindmillThunder(Drawer drawer,
-                                        WeatherCondition condition,
-                                        int frameCnt,
-                                        float offset,
-                                        float landscape,
-                                        int skyFlash,
-                                        int lightning1,
-                                        int lightning2,
-                                        int lightning3,
-                                        boolean thunderOn) {
+    private boolean drawWindmillThunder(
+            Drawer drawer,
+            WeatherCondition condition,
+            int frameCnt,
+            float offset,
+            float landscape,
+            int skyFlash,
+            int lightning1,
+            int lightning2,
+            int lightning3,
+            boolean thunderOn) {
         if (condition != WeatherCondition.D6_THUNDERSTORMS) {
             return thunderOn;
         }
@@ -262,10 +295,19 @@ public class ThunderRenderer {
                 float alpha = (frameCnt % 400 < mThunderStart[i] + 4)
                         ? (0.8f + ((float) Math.random()) * 0.2f)
                         : (0.2f + ((float) Math.random()) * 0.2f);
-                drawer.drawSprite(skyFlash, (-0.5f) + ((1.5f - offset) * 5.0f), 0.0f, -19.0f,
-                        1.5f, 1.2f, 0.0f, alpha);
+                ScreenSprite.drawCover(
+                        drawer,
+                        skyFlash,
+                        (-0.5f) + ((1.5f - offset) * 5.0f),
+                        0.0f,
+                        -19.0f,
+                        1.5f,
+                        1.2f,
+                        alpha,
+                        landscape);
             }
-            if (frameCnt % 400 > mThunderStart[i] && frameCnt % 400 < mThunderStart[i] + mThunderDuration[i]) {
+            if (frameCnt % 400 > mThunderStart[i]
+                    && frameCnt % 400 < mThunderStart[i] + mThunderDuration[i]) {
                 float alpha;
                 if (frameCnt % 400 < mThunderStart[i] + (mThunderDuration[i] * 0.5d)) {
                     alpha = mThunderScale[i] > 0.75d
@@ -276,9 +318,18 @@ public class ThunderRenderer {
                             ? (0.3f + ((float) Math.random()) * 0.2f)
                             : (0.1f + ((float) Math.random()) * 0.2f);
                 }
-                int tex = mThunderNum[i] == 0 ? lightning1 : mThunderNum[i] == 1 ? lightning2 : lightning3;
-                drawer.drawSprite(tex, mThunderX[i] + ((1.5f - offset) * 5.0f), mThunderY[i], -26.0f,
-                        mThunderScale[i] * landscape, mThunderScale[i], 0.0f, alpha);
+                int tex = mThunderNum[i] == 0
+                        ? lightning1
+                        : mThunderNum[i] == 1 ? lightning2 : lightning3;
+                drawer.drawSprite(
+                        tex,
+                        mThunderX[i] + ((1.5f - offset) * 5.0f),
+                        mThunderY[i],
+                        -26.0f,
+                        mThunderScale[i],
+                        mThunderScale[i],
+                        0.0f,
+                        alpha);
             }
         }
 
