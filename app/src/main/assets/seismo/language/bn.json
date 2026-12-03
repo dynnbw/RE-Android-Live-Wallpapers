@@ -1,0 +1,15 @@
+{
+  "title": "সিসমো",
+  "desc": "ডিভাইসের বর্তমান ত্বরণের সিসমোগ্রাফ দেখায়।",
+  "seismo_group_measure": "পরিমাপ",
+  "seismo_group_color": "রং",
+  "seismo_filter": "ফিল্টারিং",
+  "seismo_filter_summary": "স্থির অভিকর্ষ বাদ দিয়ে শুধু নড়াচড়া দেখায়",
+  "seismo_axis": "অক্ষ",
+  "seismo_axis_summary": "যে ত্বরণ অক্ষটি আঁকা হবে",
+  "seismo_line_color": "রেখার রং",
+  "seismo_background_color": "পটভূমির রং",
+  "seismo_hue": "রং",
+  "seismo_saturation": "সম্পৃক্ততা",
+  "seismo_brightness": "উজ্জ্বলতা"
+}

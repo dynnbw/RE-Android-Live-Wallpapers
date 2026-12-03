@@ -1,0 +1,15 @@
+{
+  "title": "सीस्मो",
+  "desc": "डिवाइस के वर्तमान त्वरण का सिस्मोग्राफ दिखाता है।",
+  "seismo_group_measure": "मापन",
+  "seismo_group_color": "रंग",
+  "seismo_filter": "फ़िल्टरिंग",
+  "seismo_filter_summary": "स्थिर गुरुत्व हटाएँ ताकि केवल गति दिखे",
+  "seismo_axis": "अक्ष",
+  "seismo_axis_summary": "दिखाने के लिए एक्सेलेरोमीटर अक्ष",
+  "seismo_line_color": "रेखा का रंग",
+  "seismo_background_color": "पृष्ठभूमि का रंग",
+  "seismo_hue": "रंगत",
+  "seismo_saturation": "संतृप्ति",
+  "seismo_brightness": "चमक"
+}

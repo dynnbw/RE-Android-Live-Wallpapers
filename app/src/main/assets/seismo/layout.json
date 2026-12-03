@@ -1,0 +1,64 @@
+{
+  "prefs": [
+    {
+      "type": "group",
+      "key": "seismo_measure",
+      "title": "seismo_group_measure",
+      "prefs": [
+        {
+          "type": "switch",
+          "key": "seismo_filter",
+          "title": "seismo_filter",
+          "summary": "seismo_filter_summary",
+          "default": true
+        },
+        {
+          "type": "list",
+          "key": "seismo_axis",
+          "title": "seismo_axis",
+          "summary": "seismo_axis_summary",
+          "default": "2",
+          "values": [
+            "0",
+            "1",
+            "2"
+          ],
+          "labels": [
+            "x",
+            "y",
+            "z"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "key": "seismo_colors",
+      "title": "seismo_group_color",
+      "prefs": [
+        {
+          "type": "color",
+          "key": "seismo_line_color",
+          "title": "seismo_line_color",
+          "default": "#FF000000",
+          "labels": [
+            "seismo_hue",
+            "seismo_saturation",
+            "seismo_brightness"
+          ]
+        },
+        {
+          "type": "color",
+          "key": "seismo_background_color",
+          "title": "seismo_background_color",
+          "default": "#FFFFFFFF",
+          "labels": [
+            "seismo_hue",
+            "seismo_saturation",
+            "seismo_brightness"
+          ]
+        }
+      ]
+    }
+  ]
+}

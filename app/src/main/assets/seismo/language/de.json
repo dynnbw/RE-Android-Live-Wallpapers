@@ -1,0 +1,15 @@
+{
+  "title": "Seismo",
+  "desc": "Zeigt ein Seismogramm der aktuellen Beschleunigung des Geräts.",
+  "seismo_group_measure": "Messung",
+  "seismo_group_color": "Farben",
+  "seismo_filter": "Filterung",
+  "seismo_filter_summary": "Konstante Schwerkraft entfernen, sodass nur Bewegung sichtbar bleibt",
+  "seismo_axis": "Achse",
+  "seismo_axis_summary": "Achse des Beschleunigungssensors für die Darstellung",
+  "seismo_line_color": "Linienfarbe",
+  "seismo_background_color": "Hintergrundfarbe",
+  "seismo_hue": "Farbton",
+  "seismo_saturation": "Sättigung",
+  "seismo_brightness": "Helligkeit"
+}

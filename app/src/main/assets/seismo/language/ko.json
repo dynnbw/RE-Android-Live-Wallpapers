@@ -1,0 +1,15 @@
+{
+  "title": "사이스모",
+  "desc": "기기의 현재 가속도를 지진계 파형으로 표시합니다.",
+  "seismo_group_measure": "측정",
+  "seismo_group_color": "색상",
+  "seismo_filter": "필터링",
+  "seismo_filter_summary": "일정한 중력을 제거하고 움직임만 표시",
+  "seismo_axis": "축",
+  "seismo_axis_summary": "표시할 가속도 축",
+  "seismo_line_color": "파형 색상",
+  "seismo_background_color": "배경 색상",
+  "seismo_hue": "색조",
+  "seismo_saturation": "채도",
+  "seismo_brightness": "밝기"
+}

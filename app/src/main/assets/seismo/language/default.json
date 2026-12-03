@@ -1,0 +1,15 @@
+{
+  "title": "Seismo",
+  "desc": "A seismograph of your device's current acceleration.",
+  "seismo_group_measure": "Measurement",
+  "seismo_group_color": "Colors",
+  "seismo_filter": "Filtering",
+  "seismo_filter_summary": "Remove steady gravity so only movement shows",
+  "seismo_axis": "Axis",
+  "seismo_axis_summary": "Accelerometer axis to plot",
+  "seismo_line_color": "Line color",
+  "seismo_background_color": "Background color",
+  "seismo_hue": "Hue",
+  "seismo_saturation": "Saturation",
+  "seismo_brightness": "Brightness"
+}

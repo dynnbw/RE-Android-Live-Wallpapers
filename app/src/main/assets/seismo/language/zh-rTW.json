@@ -1,0 +1,15 @@
+{
+  "title": "地震波",
+  "desc": "用地震儀波形顯示裝置目前的加速度。",
+  "seismo_group_measure": "測量",
+  "seismo_group_color": "顏色",
+  "seismo_filter": "濾波",
+  "seismo_filter_summary": "移除恆定的重力，只顯示移動",
+  "seismo_axis": "座標軸",
+  "seismo_axis_summary": "選擇要繪製的加速度軸",
+  "seismo_line_color": "波形顏色",
+  "seismo_background_color": "背景顏色",
+  "seismo_hue": "色相",
+  "seismo_saturation": "飽和度",
+  "seismo_brightness": "亮度"
+}

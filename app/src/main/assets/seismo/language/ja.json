@@ -1,0 +1,15 @@
+{
+  "title": "サイスモ",
+  "desc": "端末の現在の加速度を地震計の波形で表示します。",
+  "seismo_group_measure": "測定",
+  "seismo_group_color": "色",
+  "seismo_filter": "フィルター",
+  "seismo_filter_summary": "一定の重力を除き、動きだけを表示します",
+  "seismo_axis": "軸",
+  "seismo_axis_summary": "描画する加速度の軸",
+  "seismo_line_color": "波形の色",
+  "seismo_background_color": "背景色",
+  "seismo_hue": "色相",
+  "seismo_saturation": "彩度",
+  "seismo_brightness": "明度"
+}

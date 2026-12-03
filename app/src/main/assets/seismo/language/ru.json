@@ -1,0 +1,15 @@
+{
+  "title": "Seismo",
+  "desc": "Показывает сейсмограмму текущего ускорения устройства.",
+  "seismo_group_measure": "Измерение",
+  "seismo_group_color": "Цвета",
+  "seismo_filter": "Фильтрация",
+  "seismo_filter_summary": "Убирает постоянную гравитацию, оставляя только движение",
+  "seismo_axis": "Ось",
+  "seismo_axis_summary": "Ось акселерометра для отображения",
+  "seismo_line_color": "Цвет линии",
+  "seismo_background_color": "Цвет фона",
+  "seismo_hue": "Оттенок",
+  "seismo_saturation": "Насыщенность",
+  "seismo_brightness": "Яркость"
+}

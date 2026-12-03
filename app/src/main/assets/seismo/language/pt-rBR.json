@@ -1,0 +1,15 @@
+{
+  "title": "Seismo",
+  "desc": "Mostra um sismógrafo da aceleração atual do dispositivo.",
+  "seismo_group_measure": "Medição",
+  "seismo_group_color": "Cores",
+  "seismo_filter": "Filtragem",
+  "seismo_filter_summary": "Remove a gravidade constante para mostrar apenas o movimento",
+  "seismo_axis": "Eixo",
+  "seismo_axis_summary": "Eixo do acelerômetro a desenhar",
+  "seismo_line_color": "Cor da linha",
+  "seismo_background_color": "Cor de fundo",
+  "seismo_hue": "Matiz",
+  "seismo_saturation": "Saturação",
+  "seismo_brightness": "Brilho"
+}

@@ -1,0 +1,5 @@
+{
+  "plugin": "com.reandroid.wallpaper.seismo.SeismoPlugin",
+  "previewClass": "com.reandroid.wallpaper.seismo.SeismoGL",
+  "permissions": []
+}
