@@ -1,24 +1,22 @@
 package com.reandroid.settings;
 
-import android.content.Context;
-import android.content.SharedPreferences;
+import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 
-import com.reandroid.gles.GLESPreviewView;
 import com.reandroid.gles.GLESScene;
-import com.reandroid.plugin.PluginPrefsInjector;
 import com.reandroid.plugin.PluginResources;
 import com.reandroid.plugin.PluginSettingsFragment;
 import com.reandroid.plugin.ProxyWallpaperService;
-import com.reandroid.plugin.WallpaperPlugin;
-import com.reandroid.plugin.WallpaperPreview;
 import com.reandroid.wallpaper.R;
 
 import org.json.JSONObject;
@@ -30,8 +28,6 @@ import org.json.JSONObject;
 public class PluginSettingsActivity extends AppCompatActivity
         implements PluginSettingsFragment.PreviewHost {
 
-    private static final String TAG = "PluginSettingsActivity";
-
     public static final String EXTRA_PLUGIN_ID = "plugin_id";
 
     private String mPluginId;
@@ -42,12 +38,14 @@ public class PluginSettingsActivity extends AppCompatActivity
     /** 与之配套的渲染控制（GL 与 VK 两种实现）。 */
     private com.reandroid.plugin.WallpaperPreview mPreview;
 
-    private String mPreviewClass;
-    /** 这个插件的 Vulkan 插件类名；没有 VK 版时为 null。 */
-    private String mPluginVkClass;
+    /** 预览的构建器；设置页与全屏预览页共用同一套规则。 */
+    private PluginPreviewFactory mPreviewFactory;
 
     private boolean mPreviewStopped;
     private SettingsToolbarHelper mToolbarHelper;
+
+    /** 标题栏里的壁纸名，长按时用来拼「全屏预览（壁纸名）」。 */
+    private String mWallpaperTitle;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -75,10 +73,14 @@ public class PluginSettingsActivity extends AppCompatActivity
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
 
+        mPreviewFactory = PluginPreviewFactory.create(this, mPluginId);
         JSONObject info = PluginResources.loadInfo(this, mPluginId);
-        mPreviewClass = info != null ? info.optString("previewClass", null) : null;
-        mPluginVkClass = info != null ? info.optString("pluginVk", null) : null;
-        setTitle(PluginResources.resolveLabel(this, mPluginId, info));
+        mWallpaperTitle = PluginResources.resolveLabel(this, mPluginId, info);
+        setTitle(mWallpaperTitle);
+        if (!attachTitleLongPress(toolbar)) {
+            // 标题 View 由 Toolbar 在 setTitle 时创建，个别版本要等一次布局才挂得上。
+            toolbar.post(() -> attachTitleLongPress(toolbar));
+        }
 
         // 抽屉顶部的壁纸描述（来自该壁纸 language/<locale>.json 的 desc）
         TextView description = findViewById(R.id.sheet_description);
@@ -173,11 +175,64 @@ public class PluginSettingsActivity extends AppCompatActivity
         super.onBackPressed();
     }
 
+    // ==================== 标题长按：全屏预览 ====================
+
+    /**
+     * 给工具栏标题挂长按。AppCompat 的 Toolbar 不暴露标题 View，只能按文本找它。
+     *
+     * @return 找到并挂上返回 true；标题还没建出来时返回 false，由调用方 post 重试一次
+     */
+    private boolean attachTitleLongPress(Toolbar toolbar) {
+        if (mWallpaperTitle == null || mWallpaperTitle.isEmpty()) {
+            return true;
+        }
+        for (int i = 0; i < toolbar.getChildCount(); i++) {
+            View child = toolbar.getChildAt(i);
+            if (child instanceof TextView) {
+                TextView text = (TextView) child;
+                if (mWallpaperTitle.contentEquals(text.getText())) {
+                    text.setOnLongClickListener(v -> {
+                        showFullscreenPreviewDialog();
+                        return true;
+                    });
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** 长按壁纸名：选横屏或竖屏，交给独立的全屏预览页。 */
+    private void showFullscreenPreviewDialog() {
+        if (isFinishing()) {
+            return;
+        }
+        String[] items = {
+            getString(R.string.preview_fullscreen_landscape),
+            getString(R.string.preview_fullscreen_portrait),
+        };
+        new AlertDialog.Builder(this, R.style.ThemeOverlay_WallpaperSettings_AppCompatDialog)
+                .setTitle(getString(R.string.preview_fullscreen_title, mWallpaperTitle))
+                .setItems(
+                        items,
+                        (dialog, which) -> openFullscreenPreview(
+                                which == 0
+                                        ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+                                        : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT))
+                .show();
+    }
+
+    private void openFullscreenPreview(int orientation) {
+        startActivity(new Intent(this, FullscreenPreviewActivity.class)
+                .putExtra(FullscreenPreviewActivity.EXTRA_PLUGIN_ID, mPluginId)
+                .putExtra(FullscreenPreviewActivity.EXTRA_ORIENTATION, orientation));
+    }
+
     // ==================== PreviewHost ====================
 
     @Override
     public GLESScene createScene(int width, int height) {
-        return createPreviewScene(mPreviewClass, width, height);
+        return mPreviewFactory != null ? mPreviewFactory.createScene(width, height) : null;
     }
 
     @Override
@@ -190,36 +245,7 @@ public class PluginSettingsActivity extends AppCompatActivity
         runOnUiThread(this::createPreviewView);
     }
 
-    /**
-     * 建预览。渲染器跟随「使用 Vulkan」开关 —— 打开且这个插件有 VK 预览时用 VK，
-     * 否则退回 OpenGL ES。
-     *
-     * <p>不跟随的话，用户在预览里看到的和实际应用后的渲染器就是两回事：VK 在设备上跑不起来
-     * 也看不出来，只能等应用完壁纸才发现画面是空的。
-     */
-    /**
-     * 开关打开时让插件交出它的 VK 预览；否则返回 null。
-     *
-     * <p>「能不能用 Vulkan」由插件自己判断 —— 预览视图与那个壁纸的 {@code nIsVulkanSupported()}
-     * 同一个包，只有它够得着。这里只负责读开关、实例化插件类。
-     */
-    private WallpaperPreview createVulkanPreview() {
-        if (mPluginVkClass == null) return null;
-        // 与 ProxyWallpaperService.loadPlugin 读的是同一份偏好（插件作用域）
-        SharedPreferences prefs = getSharedPreferences("plugin_" + mPluginId, Context.MODE_PRIVATE);
-        if (!prefs.getBoolean("use_vulkan", false)) return null;
-        try {
-            WallpaperPlugin plugin = (WallpaperPlugin)
-                    Class.forName(mPluginVkClass).getDeclaredConstructor().newInstance();
-            android.view.View view = plugin.createVulkanPreview(this, prefs);
-            if (view instanceof WallpaperPreview) return (WallpaperPreview) view;
-            if (view != null) Log.w(TAG, "VK 预览视图没有实现 WallpaperPreview，忽略");
-        } catch (Exception e) {
-            Log.w(TAG, "VK 预览建不起来，退回 OpenGL ES", e);
-        }
-        return null;
-    }
-
+    /** 建预览。绑定哪套渲染器、场景怎么造，统一交给 {@link PluginPreviewFactory}。 */
     private void createPreviewView() {
         if (mPreviewContainer == null) return;
         if (mPreviewView != null) {
@@ -229,50 +255,9 @@ public class PluginSettingsActivity extends AppCompatActivity
             mPreview = null;
         }
 
-        WallpaperPreview vk = createVulkanPreview();
-        if (vk != null) {
-            mPreview = vk;
-            mPreviewView = (android.view.View) vk;
-        } else {
-            if (mPreviewClass == null) return;
-            GLESPreviewView gl = new GLESPreviewView(this, this::createScene);
-            mPreview = gl;
-            mPreviewView = gl;
-        }
-        mPreviewView.setLayoutParams(new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
-        mPreviewContainer.addView(mPreviewView);
+        if (mPreviewFactory == null) return;
+        mPreview = mPreviewFactory.attach(mPreviewContainer);
+        mPreviewView = mPreview != null ? (android.view.View) mPreview : null;
         mPreviewStopped = false;
-    }
-
-    private GLESScene createPreviewScene(String className, int w, int h) {
-        if (className == null) return null;
-        try {
-            Class<?> clz = Class.forName(className);
-            GLESScene scene = null;
-            try {
-                scene = (GLESScene) clz.getConstructor(int.class, int.class, Context.class)
-                        .newInstance(w, h, this);
-            } catch (NoSuchMethodException e1) {
-                try {
-                    scene = (GLESScene) clz.getConstructor(Context.class, int.class, int.class)
-                            .newInstance(this, w, h);
-                } catch (NoSuchMethodException e2) {
-                    scene = (GLESScene) clz.getConstructor(int.class, int.class).newInstance(w, h);
-                }
-            }
-            injectPluginPrefs(scene);
-            return scene;
-        } catch (Exception e) {
-            Log.w(TAG, "Failed to create preview scene", e);
-            return null;
-        }
-    }
-
-    private void injectPluginPrefs(GLESScene scene) {
-        PluginPrefsInjector.inject(
-                scene,
-                getSharedPreferences("plugin_" + mPluginId, Context.MODE_PRIVATE),
-                pluginId -> getSharedPreferences("plugin_" + pluginId, Context.MODE_PRIVATE));
     }
 }

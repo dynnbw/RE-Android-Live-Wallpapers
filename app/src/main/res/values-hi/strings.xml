@@ -131,6 +131,9 @@
     <string name="pref_weather_source_openweather_note">API कुंजी आवश्यक</string>
     <string name="pref_weather_source_title">मौसम डेटा स्रोत</string>
     <string name="pref_weather_update_interval">मौसम अद्यतन अंतराल</string>
+    <string name="preview_fullscreen_landscape">लैंडस्केप</string>
+    <string name="preview_fullscreen_portrait">पोर्ट्रेट</string>
+    <string name="preview_fullscreen_title">फ़ुल-स्क्रीन पूर्वावलोकन %1$s</string>
     <string name="reset_action_confirm">पुनर्स्थापित करें</string>
     <string name="reset_all_settings_done">सभी सेटिंग्स डिफ़ॉल्ट पर पुनर्स्थापित</string>
     <string name="reset_all_settings_message">सभी वॉलपेपर और वैश्विक सेटिंग्स को उनके डिफ़ॉल्ट मानों पर पुनर्स्थापित करें?</string>

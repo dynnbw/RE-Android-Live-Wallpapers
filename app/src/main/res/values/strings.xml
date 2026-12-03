@@ -131,6 +131,9 @@
     <string name="pref_weather_source_openweather_note">Requires an API key</string>
     <string name="pref_weather_source_title">Weather data source</string>
     <string name="pref_weather_update_interval">Weather update interval</string>
+    <string name="preview_fullscreen_landscape">Landscape</string>
+    <string name="preview_fullscreen_portrait">Portrait</string>
+    <string name="preview_fullscreen_title">Full-screen preview %1$s</string>
     <string name="reset_action_confirm">Restore</string>
     <string name="reset_all_settings_done">All settings restored to defaults</string>
     <string name="reset_all_settings_message">Restore all wallpaper and global settings to their default values?</string>

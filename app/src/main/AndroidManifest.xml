@@ -100,6 +100,13 @@
             android:theme="@style/Theme.WallpaperSettings"
             android:exported="true" />
 
+        <!-- 纯壁纸全屏预览（标题长按进入）：锁方向，系统栏全隐藏 -->
+        <activity
+            android:name="com.reandroid.settings.FullscreenPreviewActivity"
+            android:theme="@style/Theme.WallpaperSettings"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="false" />
+
         <!-- Standalone Polar Clock settings -->
         <activity
             android:label="@string/clock_settings"

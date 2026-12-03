@@ -131,6 +131,9 @@
     <string name="pref_weather_source_openweather_note">需要 API 密钥</string>
     <string name="pref_weather_source_title">天气数据源</string>
     <string name="pref_weather_update_interval">天气更新间隔</string>
+    <string name="preview_fullscreen_landscape">横屏</string>
+    <string name="preview_fullscreen_portrait">竖屏</string>
+    <string name="preview_fullscreen_title">全屏预览 %1$s</string>
     <string name="reset_action_confirm">恢复</string>
     <string name="reset_all_settings_done">已恢复全部默认配置</string>
     <string name="reset_all_settings_message">确定要将所有壁纸和全局设置恢复为默认值吗？</string>

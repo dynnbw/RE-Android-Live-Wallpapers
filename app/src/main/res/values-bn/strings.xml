@@ -131,6 +131,9 @@
     <string name="pref_weather_source_openweather_note">API কী প্রয়োজন</string>
     <string name="pref_weather_source_title">আবহাওয়া ডেটা সূত্র</string>
     <string name="pref_weather_update_interval">আবহাওয়া আপডেট ব্যবধান</string>
+    <string name="preview_fullscreen_landscape">ল্যান্ডস্কেপ</string>
+    <string name="preview_fullscreen_portrait">পোর্ট্রেট</string>
+    <string name="preview_fullscreen_title">পূর্ণস্ক্রিন পূর্বরূপ %1$s</string>
     <string name="reset_action_confirm">পুনরুদ্ধার করুন</string>
     <string name="reset_all_settings_done">সমস্ত সেটিংস ডিফল্টে পুনরুদ্ধার করা হয়েছে</string>
     <string name="reset_all_settings_message">সমস্ত ওয়ালপেপার এবং বৈশ্বিক সেটিংস তাদের ডিফল্ট মানগুলিতে পুনরুদ্ধার করবেন?</string>

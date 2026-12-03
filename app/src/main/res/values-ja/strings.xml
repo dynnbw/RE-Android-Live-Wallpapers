@@ -131,6 +131,9 @@
     <string name="pref_weather_source_openweather_note">APIキーが必要</string>
     <string name="pref_weather_source_title">天気データソース</string>
     <string name="pref_weather_update_interval">天気更新間隔</string>
+    <string name="preview_fullscreen_landscape">横画面</string>
+    <string name="preview_fullscreen_portrait">縦画面</string>
+    <string name="preview_fullscreen_title">全画面プレビュー %1$s</string>
     <string name="reset_action_confirm">リセット</string>
     <string name="reset_all_settings_done">すべてのデフォルト設定に戻しました</string>
     <string name="reset_all_settings_message">すべての壁紙と全体設定をデフォルト値にリセットしますか？</string>

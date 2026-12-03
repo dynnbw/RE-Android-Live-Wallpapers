@@ -131,6 +131,9 @@
     <string name="pref_weather_source_openweather_note">Requiere una clave API</string>
     <string name="pref_weather_source_title">Fuente de datos meteorológicos</string>
     <string name="pref_weather_update_interval">Intervalo de actualización del clima</string>
+    <string name="preview_fullscreen_landscape">Horizontal</string>
+    <string name="preview_fullscreen_portrait">Vertical</string>
+    <string name="preview_fullscreen_title">Vista previa a pantalla completa %1$s</string>
     <string name="reset_action_confirm">Restaurar</string>
     <string name="reset_all_settings_done">Toda la configuración restaurada a los valores predeterminados</string>
     <string name="reset_all_settings_message">¿Restaurar todos los fondos de pantalla y la configuración global a sus valores predeterminados?</string>

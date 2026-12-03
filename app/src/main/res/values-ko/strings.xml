@@ -131,6 +131,9 @@
     <string name="pref_weather_source_openweather_note">API 키 필요</string>
     <string name="pref_weather_source_title">날씨 데이터 소스</string>
     <string name="pref_weather_update_interval">날씨 업데이트 간격</string>
+    <string name="preview_fullscreen_landscape">가로</string>
+    <string name="preview_fullscreen_portrait">세로</string>
+    <string name="preview_fullscreen_title">전체 화면 미리보기 %1$s</string>
     <string name="reset_action_confirm">복원</string>
     <string name="reset_all_settings_done">모든 기본 설정이 복원됨</string>
     <string name="reset_all_settings_message">모든 배경화면 및 전역 설정을 기본값으로 복원하시겠습니까?</string>

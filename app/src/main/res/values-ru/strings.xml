@@ -131,6 +131,9 @@
     <string name="pref_weather_source_openweather_note">Требуется API-ключ</string>
     <string name="pref_weather_source_title">Источник данных о погоде</string>
     <string name="pref_weather_update_interval">Интервал обновления погоды</string>
+    <string name="preview_fullscreen_landscape">Альбомная</string>
+    <string name="preview_fullscreen_portrait">Портретная</string>
+    <string name="preview_fullscreen_title">Полноэкранный просмотр %1$s</string>
     <string name="reset_action_confirm">Восстановить</string>
     <string name="reset_all_settings_done">Все настройки восстановлены до значений по умолчанию</string>
     <string name="reset_all_settings_message">Восстановить все настройки обоев и глобальные параметры до значений по умолчанию?</string>

@@ -131,6 +131,9 @@
     <string name="pref_weather_source_openweather_note">API-Schlüssel erforderlich</string>
     <string name="pref_weather_source_title">Wetterdatenquelle</string>
     <string name="pref_weather_update_interval">Wetteraktualisierungsintervall</string>
+    <string name="preview_fullscreen_landscape">Querformat</string>
+    <string name="preview_fullscreen_portrait">Hochformat</string>
+    <string name="preview_fullscreen_title">Vollbildvorschau %1$s</string>
     <string name="reset_action_confirm">Wiederherstellen</string>
     <string name="reset_all_settings_done">Alle Einstellungen auf Standard zurückgesetzt</string>
     <string name="reset_all_settings_message">Alle Hintergrund- und globalen Einstellungen auf ihre Standardwerte zurücksetzen?</string>
