@@ -16,5 +16,7 @@
   "musicvis_bg_color_label_#F0FFFF": "Светло-зелёный",
   "musicvis_bg_color_label_#EDDEFF": "Светло-фиолетовый",
   "musicvis_follow_volume": "Следовать системной громкости",
-  "musicvis_follow_volume_summary": "Громкость медиа определяет размер визуализации"
+  "musicvis_follow_volume_summary": "Громкость медиа определяет размер визуализации",
+  "vis5_use_sensor": "Следовать повороту устройства",
+  "vis5_use_sensor_summary": "Сцена поворачивается вместе с телефоном"
 }

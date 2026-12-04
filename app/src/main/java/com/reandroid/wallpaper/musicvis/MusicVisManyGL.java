@@ -6,6 +6,7 @@ import android.opengl.Matrix;
 
 import com.reandroid.gles.GLESScene;
 import com.reandroid.utils.AssetLoader;
+import com.reandroid.utils.DeviceRotationSensor;
 import com.reandroid.utils.GLTextureUtils;
 
 import java.nio.ByteBuffer;
@@ -19,8 +20,12 @@ import java.nio.FloatBuffer;
 public class MusicVisManyGL extends GLESScene {
 
     private static final int LINE_COUNT = 256;
+
     private final Context mContext;
     private final ManyScene mScene;
+    private final DeviceRotationSensor mRotationSensor = new DeviceRotationSensor();
+    private final float[] mSensorDelta = new float[16];
+    private final float[] mSensorBase = new float[16];
 
     // Quad program
     private int mQuadProgram;
@@ -88,6 +93,7 @@ public class MusicVisManyGL extends GLESScene {
         super(width, height);
         mContext = context;
         mScene = new ManyScene(width, height, context);
+        mRotationSensor.init(context);
         // vis5 的 Scene 不走 AudioVisBase，音量增益来源在这里接上（只有这里拿得到 Context）
         mScene.setVolumeGainSource(
                 AudioVisBase.volumeGainSource(context, mScene::followsSystemVolume));
@@ -110,16 +116,25 @@ public class MusicVisManyGL extends GLESScene {
         super.resize(width, height);
         mScene.resizeWaves(width, height);
         mScene.updateProjection();
+        // 屏幕方向只在尺寸变化时读一次，别每帧查 WindowManager。
+        mRotationSensor.setDisplayRotation(DeviceRotationSensor.getDisplayRotation(mContext));
     }
 
     @Override
     public void start() {
         mScene.start();
+        if (mScene.mUseSensor) {
+            mRotationSensor.init(mContext);
+            mRotationSensor.setDisplayRotation(DeviceRotationSensor.getDisplayRotation(mContext));
+            mRotationSensor.resetReference();
+            mRotationSensor.start();
+        }
     }
 
     @Override
     public void stop() {
         mScene.stop();
+        mRotationSensor.stop();
     }
 
     @Override
@@ -135,7 +150,12 @@ public class MusicVisManyGL extends GLESScene {
         ManyScene s = mScene;
 
         s.updateRenderMode();
-        s.updateAutoRotation(timeMs);
+        boolean sensorActive = syncRotationSensor();
+        if (!sensorActive) {
+            s.updateAutoRotation(timeMs);
+        } else {
+            mRotationSensor.copyDeltaViewMatrix(mSensorDelta);
+        }
         s.updateNeedle();
         s.updateWaveData();
         s.updateWaveDataFFT();
@@ -155,6 +175,11 @@ public class MusicVisManyGL extends GLESScene {
         Matrix.translateM(base, 0, 0f, 1.0f, 0f); // camera height offset
         Matrix.rotateM(base, 0, s.mTilt, 1f, 0f, 0f);
         Matrix.rotateM(base, 0, s.mAutoRotation + s.mRotate, 0f, 1f, 0f);
+        if (sensorActive) {
+            // 相机空间里的旋转乘在左侧：左右转/俯仰同向，滚转反向，见传感器类。
+            Matrix.multiplyMM(mSensorBase, 0, mSensorDelta, 0, base, 0);
+            base = mSensorBase;
+        }
 
         float[] reflect = mReflectMatrix;
         System.arraycopy(base, 0, reflect, 0, 16);
@@ -450,6 +475,24 @@ public class MusicVisManyGL extends GLESScene {
         GLES30.glDrawArrays(GLES30.GL_TRIANGLE_STRIP, 0, 4);
         GLES30.glDisableVertexAttribArray(mQuadPosLoc);
         GLES30.glDisableVertexAttribArray(mQuadTexLoc);
+    }
+
+    // ---- device rotation ----
+
+    /** 按设置启停传感器；返回这一帧是否真的在用传感器朝向。 */
+    private boolean syncRotationSensor() {
+        if (mContext == null) {
+            return false;
+        }
+        boolean want = mScene.mUseSensor;
+        if (want && !mRotationSensor.isStarted()) {
+            mRotationSensor.init(mContext);
+            mRotationSensor.resetReference();
+            mRotationSensor.start();
+        } else if (!want && mRotationSensor.isStarted()) {
+            mRotationSensor.stop();
+        }
+        return want && mRotationSensor.isStarted();
     }
 
     // ---- shader helpers ----

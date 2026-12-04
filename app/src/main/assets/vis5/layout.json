@@ -13,6 +13,13 @@
           "default": "false"
         },
         {
+          "type": "switch",
+          "key": "vis5_use_sensor",
+          "title": "vis5_use_sensor",
+          "summary": "vis5_use_sensor_summary",
+          "default": false
+        },
+        {
           "type": "list",
           "key": "musicvis_wave_mode",
           "title": "pref_vis5_wave_mode",

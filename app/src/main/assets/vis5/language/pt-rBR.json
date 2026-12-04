@@ -16,5 +16,7 @@
   "musicvis_bg_color_label_#F0FFFF": "Verde claro",
   "musicvis_bg_color_label_#EDDEFF": "Roxo claro",
   "musicvis_follow_volume": "Seguir o volume do sistema",
-  "musicvis_follow_volume_summary": "O volume de mídia define o tamanho da visualização"
+  "musicvis_follow_volume_summary": "O volume de mídia define o tamanho da visualização",
+  "vis5_use_sensor": "Seguir a rotação do dispositivo",
+  "vis5_use_sensor_summary": "A cena gira quando você gira o telefone"
 }

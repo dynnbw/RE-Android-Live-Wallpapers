@@ -52,6 +52,8 @@ final class ManyScene {
 
     float mAutoRotation = 0f;
     long mLastTimeMs = 0L;
+    /** 跟随设备朝向旋转；关闭时保持原来的缓慢自转。 */
+    boolean mUseSensor;
 
     boolean mUseTriangleStrip = true;
     boolean mHasPrefInit = false;
@@ -178,6 +180,7 @@ final class ManyScene {
             mUseTriangleStrip = pref;
         }
         mFollowSystemVolume = p.getBoolean(AudioCapture.PREF_FOLLOW_VOLUME, false);
+        mUseSensor = p.getBoolean("vis5_use_sensor", false);
         mWaveMode = Integer.parseInt(p.getString("musicvis_wave_mode", "0"));
         // Sync static HSL + FFT config from vis2/vis3 prefs (only on first call — dynamic hue
         // manages itself)

@@ -8,6 +8,7 @@ import android.view.WindowManager;
 
 import com.reandroid.astronomy.DayNightResolver;
 import com.reandroid.astronomy.DeviceLocation;
+import com.reandroid.utils.DeviceRotationSensor;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -38,7 +39,7 @@ final class NightSkyScene {
     final float[] proj = new float[16];
     final float[] currentViewRot = new float[16];
 
-    final NightSkySensorController sensorController = new NightSkySensorController();
+    final DeviceRotationSensor sensorController = new DeviceRotationSensor();
     final DeviceLocation deviceLocation = new DeviceLocation();
     final NightSkyTouchTimeController touchTimeController = new NightSkyTouchTimeController();
 

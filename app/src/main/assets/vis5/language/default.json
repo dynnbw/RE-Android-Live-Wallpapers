@@ -17,5 +17,7 @@
   "musicvis_bg_color_label_#EDDEFF": "Light purple",
   "musicvis_follow_volume": "Follow system volume",
   "musicvis_follow_volume_summary": "Let the media volume change how large the visualization looks",
+  "vis5_use_sensor": "Follow device rotation",
+  "vis5_use_sensor_summary": "Rotate the scene as you turn the phone",
   "desc": "All music visualizations together, slowly revolving in 3D."
 }

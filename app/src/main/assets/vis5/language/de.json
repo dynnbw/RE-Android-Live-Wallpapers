@@ -16,5 +16,7 @@
   "musicvis_bg_color_label_#F0FFFF": "Hellgrün",
   "musicvis_bg_color_label_#EDDEFF": "Hellviolett",
   "musicvis_follow_volume": "Systemlautstärke folgen",
-  "musicvis_follow_volume_summary": "Die Medienlautstärke bestimmt, wie groß die Visualisierung aussieht"
+  "musicvis_follow_volume_summary": "Die Medienlautstärke bestimmt, wie groß die Visualisierung aussieht",
+  "vis5_use_sensor": "Gerätedrehung folgen",
+  "vis5_use_sensor_summary": "Die Szene dreht sich mit, wenn du das Gerät drehst"
 }

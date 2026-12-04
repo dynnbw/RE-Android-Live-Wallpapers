@@ -12,6 +12,7 @@ import com.reandroid.plugin.VkPassFrame;
 import com.reandroid.plugin.VkPassRendererDelegate;
 import com.reandroid.plugin.VkPassScene;
 import com.reandroid.utils.AssetLoader;
+import com.reandroid.utils.DeviceRotationSensor;
 import com.reandroid.utils.MathUtils;
 
 import java.nio.ByteBuffer;
@@ -411,7 +412,7 @@ final class NightSkyVkDelegate extends VkPassRendererDelegate {
         NightSkyScene scene = mScene;
         if (scene == null) return;
         boolean want = visible && scene.sensorEnabled;
-        NightSkySensorController controller = scene.sensorController;
+        DeviceRotationSensor controller = scene.sensorController;
         if (want && !controller.isStarted()) {
             controller.start();
         } else if (!want && controller.isStarted()) {

@@ -16,5 +16,7 @@
   "musicvis_bg_color_label_#F0FFFF": "薄緑",
   "musicvis_bg_color_label_#EDDEFF": "薄紫",
   "musicvis_follow_volume": "システム音量に追従",
-  "musicvis_follow_volume_summary": "メディア音量に応じて画面の振幅が変わります"
+  "musicvis_follow_volume_summary": "メディア音量に応じて画面の振幅が変わります",
+  "vis5_use_sensor": "端末の回転に合わせる",
+  "vis5_use_sensor_summary": "端末を回すと画面も回転します"
 }

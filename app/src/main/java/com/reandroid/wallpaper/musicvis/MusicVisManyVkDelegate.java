@@ -12,6 +12,7 @@ import com.reandroid.plugin.VkPassFrame;
 import com.reandroid.plugin.VkPassRendererDelegate;
 import com.reandroid.plugin.VkPassScene;
 import com.reandroid.utils.AssetLoader;
+import com.reandroid.utils.DeviceRotationSensor;
 import com.reandroid.utils.Mat4;
 
 import java.nio.ByteBuffer;
@@ -203,6 +204,10 @@ public final class MusicVisManyVkDelegate extends VkPassRendererDelegate {
     /** 希望采音频吗 —— 不可见时挂起，重新可见时恢复。 */
     private boolean mAudioRequested = true;
 
+    private final DeviceRotationSensor mRotationSensor = new DeviceRotationSensor();
+    private final float[] mSensorDelta = new float[16];
+    private final float[] mSensorBase = new float[16];
+
     private int mWidth;
     private int mHeight;
 
@@ -216,6 +221,7 @@ public final class MusicVisManyVkDelegate extends VkPassRendererDelegate {
                 context.getApplicationContext() != null ? context.getApplicationContext() : context;
         mPrefsProvider = pluginId ->
                 appContext.getSharedPreferences("plugin_" + pluginId, Context.MODE_PRIVATE);
+        mRotationSensor.init(appContext);
     }
 
     @Override
@@ -236,6 +242,8 @@ public final class MusicVisManyVkDelegate extends VkPassRendererDelegate {
     @Override
     public void ensureScene(int width, int height) {
         if (width <= 0 || height <= 0) return;
+        // 屏幕方向只在尺寸变化时读一次，别每帧查 WindowManager。
+        mRotationSensor.setDisplayRotation(DeviceRotationSensor.getDisplayRotation(context));
         ManyScene scene = mScene;
         if (scene == null) {
             scene = new ManyScene(width, height, context);
@@ -318,11 +326,32 @@ public final class MusicVisManyVkDelegate extends VkPassRendererDelegate {
     private void startAudio() {
         ManyScene scene = mScene;
         if (scene != null && mRendererBuilt) scene.start();
+        if (scene != null && scene.mUseSensor) {
+            mRotationSensor.resetReference();
+            mRotationSensor.start();
+        }
     }
 
     private void stopAudio() {
         ManyScene scene = mScene;
         if (scene != null) scene.stop();
+        mRotationSensor.stop();
+    }
+
+    /** 按设置启停传感器；返回这一帧是否真的在用传感器朝向。 */
+    private boolean syncRotationSensor() {
+        ManyScene scene = mScene;
+        if (scene == null) {
+            return false;
+        }
+        boolean want = scene.mUseSensor;
+        if (want && !mRotationSensor.isStarted()) {
+            mRotationSensor.resetReference();
+            mRotationSensor.start();
+        } else if (!want && mRotationSensor.isStarted()) {
+            mRotationSensor.stop();
+        }
+        return want && mRotationSensor.isStarted();
     }
 
     // ─────────────────────────── 声明场景 ───────────────────────────
@@ -461,7 +490,12 @@ public final class MusicVisManyVkDelegate extends VkPassRendererDelegate {
         synchronized (s) {
             // 与 MusicVisManyGL.drawFrame 开头逐句一致。
             s.updateRenderMode();
-            s.updateAutoRotation(timeMs);
+            boolean sensorActive = syncRotationSensor();
+            if (!sensorActive) {
+                s.updateAutoRotation(timeMs);
+            } else {
+                mRotationSensor.copyDeltaViewMatrix(mSensorDelta);
+            }
             s.updateNeedle();
             s.updateWaveData();
             s.updateWaveDataFFT();
@@ -479,6 +513,11 @@ public final class MusicVisManyVkDelegate extends VkPassRendererDelegate {
             Mat4.translateM(base, 0f, 1f, 0f); // camera height offset
             Mat4.rotateM(base, s.mTilt, 1f, 0f, 0f);
             Mat4.rotateM(base, s.mAutoRotation + s.mRotate, 0f, 1f, 0f);
+            if (sensorActive) {
+                // 相机空间里的旋转乘在左侧：左右转/俯仰同向，滚转反向，见传感器类。
+                Mat4.multiplyMM(mSensorBase, mSensorDelta, base);
+                base = mSensorBase;
+            }
 
             float[] reflect = mReflect;
             System.arraycopy(base, 0, reflect, 0, 16);
