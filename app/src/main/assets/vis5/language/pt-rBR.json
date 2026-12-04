@@ -1,7 +1,7 @@
 {
   "title": "Múltiplos",
   "pref_vis5_group_audio": "Áudio",
-  "pref_vis5_group_background": "Plano de fundo",
+  "pref_vis5_group_background": "Cena",
   "settings_entry": "Múltiplos",
   "pref_vis5_wave_mode": "Modo de onda",
   "musicvis_wave_mode_label_0": "Forma de onda PCM",
@@ -17,6 +17,8 @@
   "musicvis_bg_color_label_#EDDEFF": "Roxo claro",
   "musicvis_follow_volume": "Seguir o volume do sistema",
   "musicvis_follow_volume_summary": "O volume de mídia define o tamanho da visualização",
-  "vis5_use_sensor": "Seguir a rotação do dispositivo",
-  "vis5_use_sensor_summary": "A cena gira quando você gira o telefone"
+  "vis5_scene_rotation": "Rotação da cena",
+  "vis5_scene_rotation_label_0": "Padrão",
+  "vis5_scene_rotation_label_1": "Sensor",
+  "vis5_scene_rotation_label_2": "Seguir rolagem"
 }

@@ -280,6 +280,15 @@ public final class MusicVisManyVkDelegate extends VkPassRendererDelegate {
     }
 
     @Override
+    public void onScrollStep(float xStep) {
+        ManyScene scene = mScene;
+        if (scene == null) return;
+        synchronized (scene) {
+            scene.setScrollStep(xStep);
+        }
+    }
+
+    @Override
     public void onSceneOffset(float xOffset) {
         ManyScene scene = mScene;
         if (scene == null) return;
@@ -326,7 +335,7 @@ public final class MusicVisManyVkDelegate extends VkPassRendererDelegate {
     private void startAudio() {
         ManyScene scene = mScene;
         if (scene != null && mRendererBuilt) scene.start();
-        if (scene != null && scene.mUseSensor) {
+        if (scene != null && scene.mSceneRotation == ManyScene.ROTATION_SENSOR) {
             mRotationSensor.resetReference();
             mRotationSensor.start();
         }
@@ -344,7 +353,7 @@ public final class MusicVisManyVkDelegate extends VkPassRendererDelegate {
         if (scene == null) {
             return false;
         }
-        boolean want = scene.mUseSensor;
+        boolean want = scene.mSceneRotation == ManyScene.ROTATION_SENSOR;
         if (want && !mRotationSensor.isStarted()) {
             mRotationSensor.resetReference();
             mRotationSensor.start();
@@ -491,9 +500,10 @@ public final class MusicVisManyVkDelegate extends VkPassRendererDelegate {
             // 与 MusicVisManyGL.drawFrame 开头逐句一致。
             s.updateRenderMode();
             boolean sensorActive = syncRotationSensor();
-            if (!sensorActive) {
+            if (!sensorActive && s.mSceneRotation == ManyScene.ROTATION_DEFAULT) {
                 s.updateAutoRotation(timeMs);
-            } else {
+            }
+            if (sensorActive) {
                 mRotationSensor.copyDeltaViewMatrix(mSensorDelta);
             }
             s.updateNeedle();

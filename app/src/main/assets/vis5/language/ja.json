@@ -1,7 +1,7 @@
 {
   "title": "マルチビジュアライズ",
   "pref_vis5_group_audio": "オーディオ",
-  "pref_vis5_group_background": "背景",
+  "pref_vis5_group_background": "シーン",
   "settings_entry": "マルチビジュアライズ",
   "pref_vis5_wave_mode": "波形モード",
   "musicvis_wave_mode_label_0": "PCM 波形",
@@ -17,6 +17,8 @@
   "musicvis_bg_color_label_#EDDEFF": "薄紫",
   "musicvis_follow_volume": "システム音量に追従",
   "musicvis_follow_volume_summary": "メディア音量に応じて画面の振幅が変わります",
-  "vis5_use_sensor": "端末の回転に合わせる",
-  "vis5_use_sensor_summary": "端末を回すと画面も回転します"
+  "vis5_scene_rotation": "シーン回転",
+  "vis5_scene_rotation_label_0": "標準",
+  "vis5_scene_rotation_label_1": "センサー",
+  "vis5_scene_rotation_label_2": "スクロール連動"
 }

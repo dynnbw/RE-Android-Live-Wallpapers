@@ -1,7 +1,7 @@
 {
   "title": "Multitude",
   "pref_vis5_group_audio": "Audio",
-  "pref_vis5_group_background": "Arrière-plan",
+  "pref_vis5_group_background": "Scène",
   "settings_entry": "Multitude",
   "pref_vis5_wave_mode": "Mode vague",
   "musicvis_wave_mode_label_0": "Forme d'onde PCM",
@@ -17,6 +17,8 @@
   "musicvis_bg_color_label_#EDDEFF": "Violet clair",
   "musicvis_follow_volume": "Suivre le volume du système",
   "musicvis_follow_volume_summary": "Le volume multimédia détermine la taille de la visualisation",
-  "vis5_use_sensor": "Suivre la rotation de l'appareil",
-  "vis5_use_sensor_summary": "La scène tourne lorsque vous tournez le téléphone"
+  "vis5_scene_rotation": "Rotation de la scène",
+  "vis5_scene_rotation_label_0": "Par défaut",
+  "vis5_scene_rotation_label_1": "Capteur",
+  "vis5_scene_rotation_label_2": "Suivre le défilement"
 }

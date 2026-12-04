@@ -1,7 +1,7 @@
 {
   "title": "कई",
   "pref_vis5_group_audio": "ऑडियो",
-  "pref_vis5_group_background": "पृष्ठभूमि",
+  "pref_vis5_group_background": "दृश्य",
   "settings_entry": "कई",
   "pref_vis5_wave_mode": "तरंग मोड",
   "musicvis_wave_mode_label_0": "PCM तरंगरूप",
@@ -17,6 +17,8 @@
   "musicvis_bg_color_label_#EDDEFF": "हल्का बैंगनी",
   "musicvis_follow_volume": "सिस्टम वॉल्यूम का पालन करें",
   "musicvis_follow_volume_summary": "मीडिया वॉल्यूम तय करेगा कि विज़ुअलाइज़ेशन कितना बड़ा दिखे",
-  "vis5_use_sensor": "डिवाइस रोटेशन का पालन करें",
-  "vis5_use_sensor_summary": "फ़ोन घुमाने पर दृश्य भी घूमता है"
+  "vis5_scene_rotation": "दृश्य घुमाव",
+  "vis5_scene_rotation_label_0": "डिफ़ॉल्ट",
+  "vis5_scene_rotation_label_1": "सेंसर",
+  "vis5_scene_rotation_label_2": "स्क्रॉल के साथ"
 }

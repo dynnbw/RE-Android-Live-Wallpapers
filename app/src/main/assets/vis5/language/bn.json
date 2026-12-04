@@ -1,7 +1,7 @@
 {
   "title": "একাধিক",
   "pref_vis5_group_audio": "অডিও",
-  "pref_vis5_group_background": "পটভূমি",
+  "pref_vis5_group_background": "দৃশ্য",
   "settings_entry": "একাধিক",
   "pref_vis5_wave_mode": "তরঙ্গ মোড",
   "musicvis_wave_mode_label_0": "PCM তরঙ্গরূপ",
@@ -17,6 +17,8 @@
   "musicvis_bg_color_label_#EDDEFF": "হালকা বেগুনি",
   "musicvis_follow_volume": "সিস্টেমের ভলিউম অনুসরণ করুন",
   "musicvis_follow_volume_summary": "মিডিয়া ভলিউম অনুযায়ী ভিজ্যুয়ালাইজেশনের আকার বদলাবে",
-  "vis5_use_sensor": "ডিভাইস ঘূর্ণন অনুসরণ করুন",
-  "vis5_use_sensor_summary": "ফোন ঘোরালে দৃশ্যও ঘোরে"
+  "vis5_scene_rotation": "দৃশ্য ঘূর্ণন",
+  "vis5_scene_rotation_label_0": "ডিফল্ট",
+  "vis5_scene_rotation_label_1": "সেন্সর",
+  "vis5_scene_rotation_label_2": "স্ক্রলের সাথে"
 }

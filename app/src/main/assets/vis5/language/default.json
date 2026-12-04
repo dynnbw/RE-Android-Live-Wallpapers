@@ -1,7 +1,7 @@
 {
   "title": "Many",
   "pref_vis5_group_audio": "Audio",
-  "pref_vis5_group_background": "Background",
+  "pref_vis5_group_background": "Scene",
   "settings_entry": "Many",
   "pref_vis5_wave_mode": "Wave mode",
   "musicvis_wave_mode_label_0": "PCM Waveform",
@@ -17,7 +17,9 @@
   "musicvis_bg_color_label_#EDDEFF": "Light purple",
   "musicvis_follow_volume": "Follow system volume",
   "musicvis_follow_volume_summary": "Let the media volume change how large the visualization looks",
-  "vis5_use_sensor": "Follow device rotation",
-  "vis5_use_sensor_summary": "Rotate the scene as you turn the phone",
+  "vis5_scene_rotation": "Scene rotation",
+  "vis5_scene_rotation_label_0": "Default",
+  "vis5_scene_rotation_label_1": "Sensor",
+  "vis5_scene_rotation_label_2": "Follow scroll",
   "desc": "All music visualizations together, slowly revolving in 3D."
 }

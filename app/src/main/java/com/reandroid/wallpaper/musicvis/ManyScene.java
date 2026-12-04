@@ -52,8 +52,17 @@ final class ManyScene {
 
     float mAutoRotation = 0f;
     long mLastTimeMs = 0L;
-    /** 跟随设备朝向旋转；关闭时保持原来的缓慢自转。 */
-    boolean mUseSensor;
+    /** 场景旋转方式：默认缓慢自转 / 跟随传感器 / 随屏幕滚动。 */
+    static final int ROTATION_DEFAULT = 0;
+
+    static final int ROTATION_SENSOR = 1;
+    static final int ROTATION_SCROLL = 2;
+    /** 随屏幕滚动模式下每翻一页转过的角度：正好对齐相邻的下一块面板。 */
+    static final float PAGE_ROTATION_DEG = 60f;
+
+    volatile int mSceneRotation = ROTATION_DEFAULT;
+    /** 桌面每页的 xOffset 步长，来自 onOffsetsChanged 的 xStep；<= 0 表示拿不到。 */
+    private float mScrollStep;
 
     boolean mUseTriangleStrip = true;
     boolean mHasPrefInit = false;
@@ -145,8 +154,25 @@ final class ManyScene {
         return capture.getVolumeGain();
     }
 
+    void setScrollStep(float xStep) {
+        mScrollStep = xStep;
+    }
+
     void setOffset(float xOffset, float yOffset, int xPixels, int yPixels) {
-        mRotate = (xOffset - 0.5f) * 90f;
+        if (mSceneRotation == ROTATION_SCROLL) {
+            // 优先用桌面上报的每页步长，翻一页正好是 PAGE_ROTATION_DEG；
+            // 拿不到步长时才退回按像素宽度估算。
+            float pages;
+            if (mScrollStep > 0f) {
+                pages = xOffset / mScrollStep;
+            } else {
+                int width = mWave.mWidth;
+                pages = width > 0 ? xPixels / (float) width : 0f;
+            }
+            mRotate = -pages * PAGE_ROTATION_DEG;
+        } else {
+            mRotate = (xOffset - 0.5f) * 90f;
+        }
     }
 
     // ---- point data init ----
@@ -180,7 +206,20 @@ final class ManyScene {
             mUseTriangleStrip = pref;
         }
         mFollowSystemVolume = p.getBoolean(AudioCapture.PREF_FOLLOW_VOLUME, false);
-        mUseSensor = p.getBoolean("vis5_use_sensor", false);
+        int rotation = ROTATION_DEFAULT;
+        try {
+            rotation = Integer.parseInt(p.getString("vis5_scene_rotation", "0"));
+        } catch (NumberFormatException ignored) {
+            // 非法值按默认处理
+        }
+        if (rotation < ROTATION_DEFAULT || rotation > ROTATION_SCROLL) {
+            rotation = ROTATION_DEFAULT;
+        }
+        if (rotation != mSceneRotation) {
+            mSceneRotation = rotation;
+            // 进入随屏滚动时，从当前页的零角度开始，不带着之前自转的累计值。
+            if (rotation == ROTATION_SCROLL) mAutoRotation = 0f;
+        }
         mWaveMode = Integer.parseInt(p.getString("musicvis_wave_mode", "0"));
         // Sync static HSL + FFT config from vis2/vis3 prefs (only on first call — dynamic hue
         // manages itself)

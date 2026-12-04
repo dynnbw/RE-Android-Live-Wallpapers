@@ -123,7 +123,7 @@ public class MusicVisManyGL extends GLESScene {
     @Override
     public void start() {
         mScene.start();
-        if (mScene.mUseSensor) {
+        if (mScene.mSceneRotation == ManyScene.ROTATION_SENSOR) {
             mRotationSensor.init(mContext);
             mRotationSensor.setDisplayRotation(DeviceRotationSensor.getDisplayRotation(mContext));
             mRotationSensor.resetReference();
@@ -135,6 +135,13 @@ public class MusicVisManyGL extends GLESScene {
     public void stop() {
         mScene.stop();
         mRotationSensor.stop();
+    }
+
+    @Override
+    public void setScrollStep(float xStep) {
+        super.setScrollStep(xStep);
+        // 随屏滚动模式需要真实步长来换算每页角度。
+        mScene.setScrollStep(xStep);
     }
 
     @Override
@@ -151,9 +158,10 @@ public class MusicVisManyGL extends GLESScene {
 
         s.updateRenderMode();
         boolean sensorActive = syncRotationSensor();
-        if (!sensorActive) {
+        if (!sensorActive && s.mSceneRotation == ManyScene.ROTATION_DEFAULT) {
             s.updateAutoRotation(timeMs);
-        } else {
+        }
+        if (sensorActive) {
             mRotationSensor.copyDeltaViewMatrix(mSensorDelta);
         }
         s.updateNeedle();
@@ -484,7 +492,7 @@ public class MusicVisManyGL extends GLESScene {
         if (mContext == null) {
             return false;
         }
-        boolean want = mScene.mUseSensor;
+        boolean want = mScene.mSceneRotation == ManyScene.ROTATION_SENSOR;
         if (want && !mRotationSensor.isStarted()) {
             mRotationSensor.init(mContext);
             mRotationSensor.resetReference();

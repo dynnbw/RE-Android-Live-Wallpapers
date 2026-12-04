@@ -1,7 +1,7 @@
 {
   "title": "Varios",
   "pref_vis5_group_audio": "Audio",
-  "pref_vis5_group_background": "Fondo",
+  "pref_vis5_group_background": "Escena",
   "settings_entry": "Varios",
   "pref_vis5_wave_mode": "Modo de onda",
   "musicvis_wave_mode_label_0": "Forma de onda PCM",
@@ -17,6 +17,8 @@
   "musicvis_bg_color_label_#EDDEFF": "Púrpura claro",
   "musicvis_follow_volume": "Seguir el volumen del sistema",
   "musicvis_follow_volume_summary": "El volumen multimedia determina el tamaño de la visualización",
-  "vis5_use_sensor": "Seguir la rotación del dispositivo",
-  "vis5_use_sensor_summary": "La escena gira al girar el teléfono"
+  "vis5_scene_rotation": "Rotación de escena",
+  "vis5_scene_rotation_label_0": "Predeterminado",
+  "vis5_scene_rotation_label_1": "Sensor",
+  "vis5_scene_rotation_label_2": "Seguir desplazamiento"
 }

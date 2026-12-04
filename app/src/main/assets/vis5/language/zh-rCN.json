@@ -1,7 +1,7 @@
 {
   "title": "缤纷",
   "pref_vis5_group_audio": "音频",
-  "pref_vis5_group_background": "背景",
+  "pref_vis5_group_background": "场景",
   "settings_entry": "缤纷",
   "pref_vis5_wave_mode": "波形模式",
   "musicvis_wave_mode_label_0": "PCM 声波",
@@ -17,7 +17,9 @@
   "musicvis_bg_color_label_#EDDEFF": "浅紫",
   "musicvis_follow_volume": "跟随系统音量",
   "musicvis_follow_volume_summary": "媒体音量将改变画面的幅度大小",
-  "vis5_use_sensor": "跟随手机旋转",
-  "vis5_use_sensor_summary": "转动手机时画面跟着旋转",
+  "vis5_scene_rotation": "场景旋转",
+  "vis5_scene_rotation_label_0": "默认",
+  "vis5_scene_rotation_label_1": "传感器",
+  "vis5_scene_rotation_label_2": "随屏滚动",
   "desc": "汇聚所有的音乐可视化效果，使用三维效果缓慢旋转。"
 }

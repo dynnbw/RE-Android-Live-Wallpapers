@@ -1,7 +1,7 @@
 {
   "title": "다수",
   "pref_vis5_group_audio": "오디오",
-  "pref_vis5_group_background": "배경",
+  "pref_vis5_group_background": "장면",
   "settings_entry": "다수",
   "pref_vis5_wave_mode": "파형 모드",
   "musicvis_wave_mode_label_0": "PCM 파형",
@@ -17,6 +17,8 @@
   "musicvis_bg_color_label_#EDDEFF": "연한 보라",
   "musicvis_follow_volume": "시스템 볼륨 따르기",
   "musicvis_follow_volume_summary": "미디어 볼륨에 따라 화면의 진폭이 달라집니다",
-  "vis5_use_sensor": "기기 회전 따라가기",
-  "vis5_use_sensor_summary": "기기를 돌리면 화면도 함께 회전합니다"
+  "vis5_scene_rotation": "장면 회전",
+  "vis5_scene_rotation_label_0": "기본",
+  "vis5_scene_rotation_label_1": "센서",
+  "vis5_scene_rotation_label_2": "스크롤 연동"
 }

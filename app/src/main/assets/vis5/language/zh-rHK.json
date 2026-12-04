@@ -1,7 +1,7 @@
 {
   "title": "繽紛",
   "pref_vis5_group_audio": "音訊",
-  "pref_vis5_group_background": "背景",
+  "pref_vis5_group_background": "場景",
   "settings_entry": "繽紛",
   "pref_vis5_wave_mode": "波形模式",
   "musicvis_wave_mode_label_0": "PCM 聲波",
@@ -17,7 +17,9 @@
   "musicvis_bg_color_label_#EDDEFF": "淺紫",
   "musicvis_follow_volume": "跟隨系統音量",
   "musicvis_follow_volume_summary": "媒體音量將改變畫面的幅度大小",
-  "vis5_use_sensor": "跟隨手機旋轉",
-  "vis5_use_sensor_summary": "轉動手機時畫面跟著旋轉",
+  "vis5_scene_rotation": "場景旋轉",
+  "vis5_scene_rotation_label_0": "預設",
+  "vis5_scene_rotation_label_1": "感測器",
+  "vis5_scene_rotation_label_2": "隨螢幕捲動",
   "desc": "以 3D 模式旋轉顯示所有音樂視覺效果。"
 }

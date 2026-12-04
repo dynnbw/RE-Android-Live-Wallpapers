@@ -1,7 +1,7 @@
 {
   "title": "Всё сразу",
   "pref_vis5_group_audio": "Аудио",
-  "pref_vis5_group_background": "Фон",
+  "pref_vis5_group_background": "Сцена",
   "settings_entry": "Всё сразу",
   "pref_vis5_wave_mode": "Режим волны",
   "musicvis_wave_mode_label_0": "PCM-волна",
@@ -17,6 +17,8 @@
   "musicvis_bg_color_label_#EDDEFF": "Светло-фиолетовый",
   "musicvis_follow_volume": "Следовать системной громкости",
   "musicvis_follow_volume_summary": "Громкость медиа определяет размер визуализации",
-  "vis5_use_sensor": "Следовать повороту устройства",
-  "vis5_use_sensor_summary": "Сцена поворачивается вместе с телефоном"
+  "vis5_scene_rotation": "Вращение сцены",
+  "vis5_scene_rotation_label_0": "По умолчанию",
+  "vis5_scene_rotation_label_1": "Датчик",
+  "vis5_scene_rotation_label_2": "По прокрутке"
 }

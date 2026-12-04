@@ -1,7 +1,7 @@
 {
   "title": "Viele",
   "pref_vis5_group_audio": "Audio",
-  "pref_vis5_group_background": "Hintergrund",
+  "pref_vis5_group_background": "Szene",
   "settings_entry": "Viele",
   "pref_vis5_wave_mode": "Wellenmodus",
   "musicvis_wave_mode_label_0": "PCM-Wellenform",
@@ -17,6 +17,8 @@
   "musicvis_bg_color_label_#EDDEFF": "Hellviolett",
   "musicvis_follow_volume": "Systemlautstärke folgen",
   "musicvis_follow_volume_summary": "Die Medienlautstärke bestimmt, wie groß die Visualisierung aussieht",
-  "vis5_use_sensor": "Gerätedrehung folgen",
-  "vis5_use_sensor_summary": "Die Szene dreht sich mit, wenn du das Gerät drehst"
+  "vis5_scene_rotation": "Szenendrehung",
+  "vis5_scene_rotation_label_0": "Standard",
+  "vis5_scene_rotation_label_1": "Sensor",
+  "vis5_scene_rotation_label_2": "Mit Scrollen"
 }
