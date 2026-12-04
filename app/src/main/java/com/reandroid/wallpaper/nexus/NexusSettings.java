@@ -24,17 +24,21 @@ final class NexusSettings {
     final int trailSize;
     final int maxDelay;
     final int mode;
+    /** true = Nexus S 行为（脉冲尺寸/速度一起按 scale 缩放）；false = 2009 原版（尺寸固定）。 */
+    final boolean pulseScaling;
 
-    private NexusSettings(int maxPulses,
-                          int maxExtras,
-                          int pulseSize,
-                          int glowSize,
-                          float speed,
-                          float speedDeltaMin,
-                          float speedDeltaMax,
-                          int trailSize,
-                          int maxDelay,
-                          int mode) {
+    private NexusSettings(
+            int maxPulses,
+            int maxExtras,
+            int pulseSize,
+            int glowSize,
+            float speed,
+            float speedDeltaMin,
+            float speedDeltaMax,
+            int trailSize,
+            int maxDelay,
+            int mode,
+            boolean pulseScaling) {
         this.maxPulses = maxPulses;
         this.maxExtras = maxExtras;
         this.pulseSize = pulseSize;
@@ -47,6 +51,7 @@ final class NexusSettings {
         this.trailSize = trailSize;
         this.maxDelay = maxDelay;
         this.mode = mode;
+        this.pulseScaling = pulseScaling;
     }
 
     static NexusSettings load(Resources resources) {
@@ -66,11 +71,27 @@ final class NexusSettings {
         float speedDeltaMax = getInt(prefs, "nexus_speed_delta_max", 170) / 100.0f;
         int trailSize = getInt(prefs, "nexus_trail_size", DEFAULT_TRAIL_SIZE);
 
+        // 0 = Nexus S 行为（默认，保持现有观感）；1 = 2009 原版：尺寸固定、速度系数 0.7–1.3。
+        boolean pulseScaling = true;
+        if (prefs != null) {
+            pulseScaling = !"1".equals(prefs.getString("nexus_pulse_style", "0"));
+        }
+        if (!pulseScaling) {
+            // 2009 原版不使用界面上被禁用的尺寸值，回退到默认。
+            pulseSize = DEFAULT_PULSE_SIZE;
+            glowSize = DEFAULT_GLOW_SIZE;
+            speedDeltaMin = 0.7f;
+            speedDeltaMax = 1.3f;
+        }
+
         int mode = 0;
         if (prefs != null) {
             try {
                 mode = Integer.parseInt(prefs.getString("nexus_mode", "0"));
-            } catch (Exception e) { Log.w("NexusSettings", "Failed to parse nexus_mode", e); mode = 0; }
+            } catch (Exception e) {
+                Log.w("NexusSettings", "Failed to parse nexus_mode", e);
+                mode = 0;
+            }
         }
         if (mode == 0 && resources != null) {
             try {
@@ -90,8 +111,8 @@ final class NexusSettings {
                 speedDeltaMax,
                 trailSize,
                 DEFAULT_MAX_DELAY,
-                mode
-        );
+                mode,
+                pulseScaling);
     }
 
     private static int getInt(SharedPreferences prefs, String key, int fallback) {
@@ -100,6 +121,9 @@ final class NexusSettings {
         }
         try {
             return prefs.getInt(key, fallback);
-        } catch (Exception e) { Log.w("NexusSettings", "Failed to read int pref: " + key, e); return fallback; }
+        } catch (Exception e) {
+            Log.w("NexusSettings", "Failed to read int pref: " + key, e);
+            return fallback;
+        }
     }
 }

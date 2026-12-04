@@ -17,6 +17,8 @@ final class NexusBackgroundManager {
     private String lastBackgroundUri;
     private String lastBackgroundPreset;
     private float backgroundAspect = 1.0f;
+    private int backgroundWidth = 960;
+    private int backgroundHeight = 800;
     private SharedPreferences mPluginPrefs;
 
     void setPluginPrefs(SharedPreferences prefs) {
@@ -52,7 +54,8 @@ final class NexusBackgroundManager {
         if (useCustom) {
             changed = lastBackgroundUri == null || !customUri.equals(lastBackgroundUri);
         } else {
-            changed = lastBackgroundUri != null || lastBackgroundPreset == null
+            changed = lastBackgroundUri != null
+                    || lastBackgroundPreset == null
                     || !preset.equals(lastBackgroundPreset);
         }
 
@@ -61,7 +64,7 @@ final class NexusBackgroundManager {
         }
 
         if (currentTexture != 0) {
-            int[] tex = new int[] { currentTexture };
+            int[] tex = new int[] {currentTexture};
             GLES30.glDeleteTextures(1, tex, 0);
             currentTexture = 0;
         }
@@ -80,6 +83,14 @@ final class NexusBackgroundManager {
 
     float getBackgroundAspect() {
         return backgroundAspect;
+    }
+
+    int getBackgroundWidth() {
+        return backgroundWidth;
+    }
+
+    int getBackgroundHeight() {
+        return backgroundHeight;
     }
 
     private int loadBackgroundTexture(Context context) {
@@ -126,15 +137,21 @@ final class NexusBackgroundManager {
 
             if (bmp.getWidth() > 0 && bmp.getHeight() > 0) {
                 backgroundAspect = bmp.getWidth() / (float) bmp.getHeight();
+                backgroundWidth = bmp.getWidth();
+                backgroundHeight = bmp.getHeight();
             }
 
             int[] tex = new int[1];
             GLES30.glGenTextures(1, tex, 0);
             GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, tex[0]);
-            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MIN_FILTER, GLES30.GL_LINEAR);
-            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MAG_FILTER, GLES30.GL_LINEAR);
-            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_S, GLES30.GL_CLAMP_TO_EDGE);
-            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_T, GLES30.GL_CLAMP_TO_EDGE);
+            GLES30.glTexParameteri(
+                    GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MIN_FILTER, GLES30.GL_LINEAR);
+            GLES30.glTexParameteri(
+                    GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MAG_FILTER, GLES30.GL_LINEAR);
+            GLES30.glTexParameteri(
+                    GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_S, GLES30.GL_CLAMP_TO_EDGE);
+            GLES30.glTexParameteri(
+                    GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_T, GLES30.GL_CLAMP_TO_EDGE);
             GLUtils.texImage2D(GLES30.GL_TEXTURE_2D, 0, bmp, 0);
             bmp.recycle();
             return tex[0];
@@ -149,15 +166,21 @@ final class NexusBackgroundManager {
         if (bitmap == null) return 0;
         if (bitmap.getWidth() > 0 && bitmap.getHeight() > 0) {
             backgroundAspect = bitmap.getWidth() / (float) bitmap.getHeight();
+            backgroundWidth = bitmap.getWidth();
+            backgroundHeight = bitmap.getHeight();
         }
 
         int[] textureHandle = new int[1];
         GLES30.glGenTextures(1, textureHandle, 0);
         GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, textureHandle[0]);
-        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MIN_FILTER, GLES30.GL_LINEAR);
-        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MAG_FILTER, GLES30.GL_LINEAR);
-        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_S, GLES30.GL_CLAMP_TO_EDGE);
-        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_T, GLES30.GL_CLAMP_TO_EDGE);
+        GLES30.glTexParameteri(
+                GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MIN_FILTER, GLES30.GL_LINEAR);
+        GLES30.glTexParameteri(
+                GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MAG_FILTER, GLES30.GL_LINEAR);
+        GLES30.glTexParameteri(
+                GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_S, GLES30.GL_CLAMP_TO_EDGE);
+        GLES30.glTexParameteri(
+                GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_T, GLES30.GL_CLAMP_TO_EDGE);
         GLUtils.texImage2D(GLES30.GL_TEXTURE_2D, 0, bitmap, 0);
         bitmap.recycle();
         return textureHandle[0];

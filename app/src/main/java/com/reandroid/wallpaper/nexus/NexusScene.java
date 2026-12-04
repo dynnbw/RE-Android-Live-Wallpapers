@@ -1,7 +1,6 @@
 package com.reandroid.wallpaper.nexus;
 
 import android.opengl.Matrix;
-import android.os.SystemClock;
 
 /**
  * Nexus 壁纸场景逻辑层（纯 Java，仅 Matrix.orthoM 用于投影矩阵）。
@@ -21,6 +20,20 @@ final class NexusScene {
     float SPEED_DELTA_MAX;
     int TRAIL_SIZE;
     int MAX_DELAY;
+    /** true = 脉冲尺寸随速度缩放（Nexus S）；false = 2009 原版固定尺寸。 */
+    boolean PULSE_SCALING = true;
+
+    // 背景网格适配：设置里的尺寸/速度按背景纹理像素理解，绘制前按背景在屏幕上的缩放换算。
+    private int mBasePulseSize = 14;
+    private int mBaseGlowSize = 64;
+    private float mBaseSpeed = 0.2f;
+    /** 背景纹理 1 像素对应多少模型单位。 */
+    float GRID_SCALE = 1f;
+    /** 背景网格一格（14 个纹理像素）对应的模型单位。 */
+    float GRID_CELL = 14f;
+
+    float GRID_OFFSET_X;
+    float GRID_OFFSET_Y;
 
     // 纹理UV坐标数据（从raw加载）
     float[] mUv0;
@@ -43,6 +56,7 @@ final class NexusScene {
 
     /** 配色模式:0 = 原版 4 色循环(默认);1-7 = 本项目加的单色;8 = 本项目加的 8 色"多彩"。 */
     static final int MODE_DEFAULT = 0;
+
     static final int MODE_MULTI = 8;
 
     // 投影矩阵（正交投影）
@@ -80,19 +94,46 @@ final class NexusScene {
         NexusSettings s = settings != null ? settings : mDefaultSettings;
         MAX_PULSES = s.maxPulses;
         MAX_EXTRAS = s.maxExtras;
-        PULSE_SIZE = s.pulseSize;
-        HALF_PULSE_SIZE = s.halfPulseSize;
-        GLOW_SIZE = s.glowSize;
-        HALF_GLOW_SIZE = s.halfGlowSize;
-        SPEED = s.speed;
+        mBasePulseSize = s.pulseSize;
+        mBaseGlowSize = s.glowSize;
+        mBaseSpeed = s.speed;
         SPEED_DELTA_MIN = s.speedDeltaMin;
         SPEED_DELTA_MAX = s.speedDeltaMax;
         TRAIL_SIZE = s.trailSize;
         MAX_DELAY = s.maxDelay;
+        PULSE_SCALING = s.pulseScaling;
+        mPulseController.setPulseScaling(PULSE_SCALING);
         mMode = s.mode;
         // 默认模式沿用原版的 4 色循环;"多彩"(MODE_MULTI)是 8 色
         mPulseController.setPaletteSize(s.mode == MODE_MULTI ? 8 : 4);
         mPulseController.ensureCapacity(MAX_PULSES, MAX_EXTRAS);
+        updateEffectiveMetrics();
+    }
+
+    /**
+     * 背景网格信息由渲染器每帧算好后传进来：纹理像素到模型单位的比例，以及第一格相对
+     * 绘制矩形原点的偏移。设置里的 14/64/40 都是背景纹理像素，乘上这个比例才能在
+     * 高分屏上保持与背景格子同样大、且落在格线上。
+     */
+    void setBackgroundGrid(float cellScale, float offsetModelX, float offsetModelY) {
+        if (cellScale <= 0f) {
+            return;
+        }
+        GRID_SCALE = cellScale;
+        GRID_CELL = 14f * cellScale;
+        GRID_OFFSET_X = offsetModelX;
+        GRID_OFFSET_Y = offsetModelY;
+        updateEffectiveMetrics();
+    }
+
+    /** 把设置里的纹理像素尺寸/速度换算成模型单位。 */
+    private void updateEffectiveMetrics() {
+        PULSE_SIZE = Math.max(1, Math.round(mBasePulseSize * GRID_SCALE));
+        HALF_PULSE_SIZE = PULSE_SIZE / 2;
+        GLOW_SIZE = Math.max(1, Math.round(mBaseGlowSize * GRID_SCALE));
+        HALF_GLOW_SIZE = GLOW_SIZE / 2;
+        SPEED = mBaseSpeed * GRID_SCALE;
+        mPulseController.setGrid(GRID_CELL, GRID_OFFSET_X, GRID_OFFSET_Y);
     }
 
     /**
@@ -144,8 +185,7 @@ final class NexusScene {
                 SPEED_DELTA_MIN,
                 SPEED_DELTA_MAX,
                 MAX_DELAY,
-                nowMs
-        );
+                nowMs);
     }
 
     /**

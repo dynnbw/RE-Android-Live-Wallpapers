@@ -134,6 +134,9 @@ final class NexusVkDelegate extends VkPassRendererDelegate {
     /** 背景图片的宽高比；加载失败时沿用上一次的值（与 GLES 的 Manager 一致）。 */
     private float mBackgroundAspect = 1.0f;
 
+    private int mBackgroundWidth = 960;
+    private int mBackgroundHeight = 800;
+
     private String mLastBackgroundUri;
     private String mLastBackgroundPreset;
 
@@ -392,6 +395,7 @@ final class NexusVkDelegate extends VkPassRendererDelegate {
         float right = scene.mRotate ? mHeight * 2f : mWidth * 2f;
         float bottom = scene.mRotate ? mWidth : mHeight;
         buildBackgroundUv(right, bottom);
+        applyBackgroundGrid(scene, right, bottom);
 
         mBgVertices.clear();
         // 顶点顺序与 GLES 一致：左上、右上、左下、右下（TRIANGLE_STRIP）。
@@ -431,6 +435,20 @@ final class NexusVkDelegate extends VkPassRendererDelegate {
         mBgUv[5] = v1;
         mBgUv[6] = u1;
         mBgUv[7] = v1;
+    }
+
+    /** 同 GLES：按背景纹理的 14px 格子算出模型单位比例和第一格偏移。 */
+    private void applyBackgroundGrid(NexusScene scene, float drawWidth, float drawHeight) {
+        float texW = Math.max(1, mBackgroundWidth);
+        float texH = Math.max(1, mBackgroundHeight);
+        float uSpan = Math.max(1e-4f, mBgUv[2] - mBgUv[0]);
+        float vSpan = Math.max(1e-4f, mBgUv[5] - mBgUv[1]);
+        float scaleX = drawWidth / (uSpan * texW);
+        float scaleY = drawHeight / (vSpan * texH);
+        float cellScale = (scaleX + scaleY) * 0.5f;
+        float phaseX = (14f - ((mBgUv[0] * texW) % 14f)) % 14f;
+        float phaseY = (14f - ((mBgUv[1] * texH) % 14f)) % 14f;
+        scene.setBackgroundGrid(cellScale, phaseX * cellScale, phaseY * cellScale);
     }
 
     private void putBgVertex(
@@ -715,6 +733,8 @@ final class NexusVkDelegate extends VkPassRendererDelegate {
         if (bitmap == null) return;
         if (bitmap.getWidth() > 0 && bitmap.getHeight() > 0) {
             mBackgroundAspect = bitmap.getWidth() / (float) bitmap.getHeight();
+            mBackgroundWidth = bitmap.getWidth();
+            mBackgroundHeight = bitmap.getHeight();
         }
         uploadBitmap(BG_TEXTURE, bitmap);
     }
@@ -746,6 +766,8 @@ final class NexusVkDelegate extends VkPassRendererDelegate {
             if (bitmap == null) return false;
             if (bitmap.getWidth() > 0 && bitmap.getHeight() > 0) {
                 mBackgroundAspect = bitmap.getWidth() / (float) bitmap.getHeight();
+                mBackgroundWidth = bitmap.getWidth();
+                mBackgroundHeight = bitmap.getHeight();
             }
             return uploadBitmap(BG_TEXTURE, bitmap);
         } catch (Exception e) {

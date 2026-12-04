@@ -6,6 +6,20 @@
       "title": "pref_nexus_group_pulses",
       "prefs": [
         {
+          "type": "list",
+          "key": "nexus_pulse_style",
+          "title": "nexus_pulse_style",
+          "default": "0",
+          "values": [
+            "0",
+            "1"
+          ],
+          "labels": [
+            "nexus_pulse_style_label_0",
+            "nexus_pulse_style_label_1"
+          ]
+        },
+        {
           "type": "seekbar",
           "key": "nexus_max_pulses",
           "title": "nexus_max_pulses",
@@ -27,7 +41,8 @@
           "title": "nexus_pulse_size",
           "default": "14",
           "min": 5,
-          "max": 100
+          "max": 100,
+          "disableOn": "nexus_pulse_style=1"
         },
         {
           "type": "seekbar",
@@ -35,7 +50,8 @@
           "title": "nexus_glow_size",
           "default": "64",
           "min": 10,
-          "max": 200
+          "max": 200,
+          "disableOn": "nexus_pulse_style=1"
         },
         {
           "type": "seekbar",

@@ -66,7 +66,7 @@ public final class DynamicPreferenceFactory {
 
         /** 这个 key 是否是本项的依赖父项。 */
         boolean dependsOn(String key) {
-            return key.equals(dependencyKey(dependency)) || key.equals(disableOn);
+            return key.equals(dependencyKey(dependency)) || key.equals(dependencyKey(disableOn));
         }
 
         void evaluate(SharedPreferences prefs) {
@@ -407,7 +407,16 @@ public final class DynamicPreferenceFactory {
                 return false;
             }
         }
-        if (dk != null && !dk.isEmpty() && prefs.getBoolean(dk, dkDefFalse)) return false;
+        if (dk != null && !dk.isEmpty()) {
+            int eq = dk.indexOf('=');
+            if (eq > 0) {
+                String key = dk.substring(0, eq);
+                String value = dk.substring(eq + 1);
+                if (value.equals(prefs.getString(key, ""))) return false;
+            } else if (prefs.getBoolean(dk, dkDefFalse)) {
+                return false;
+            }
+        }
         return true;
     }
 

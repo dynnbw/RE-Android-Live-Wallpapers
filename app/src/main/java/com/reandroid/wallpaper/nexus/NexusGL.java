@@ -10,9 +10,9 @@ import android.os.SystemClock;
 import android.util.Log;
 import android.view.MotionEvent;
 
-import com.reandroid.utils.AssetLoader;
 import com.reandroid.gles.GLESScene;
 import com.reandroid.gles.GLESWallpaper;
+import com.reandroid.utils.AssetLoader;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -104,7 +104,7 @@ public class NexusGL extends GLESScene {
     @Override
     public void release() {
         // 释放纹理资源
-        int[] tex = new int[] { mTexBackground, mTexPulse, mTexGlow };
+        int[] tex = new int[] {mTexBackground, mTexPulse, mTexGlow};
         GLES30.glDeleteTextures(tex.length, tex, 0);
         mTexBackground = 0;
         mTexPulse = 0;
@@ -150,7 +150,9 @@ public class NexusGL extends GLESScene {
      * @param z 额外参数（未使用）
      */
     private void handleTap(int x, int y) {
-        if (mScene.mPulseController.getExtras() == null || mScene.MAX_EXTRAS <= 0 || mScene.PULSE_SIZE <= 0) {
+        if (mScene.mPulseController.getExtras() == null
+                || mScene.MAX_EXTRAS <= 0
+                || mScene.PULSE_SIZE <= 0) {
             return;
         }
         // 竖屏时修正X坐标（适配偏移）
@@ -268,10 +270,12 @@ public class NexusGL extends GLESScene {
 
         // 初始化顶点缓冲区（4个顶点，每个顶点4个浮点值）
         mVertexBuffer = ByteBuffer.allocateDirect(4 * 4 * 4)
-                .order(ByteOrder.nativeOrder()).asFloatBuffer();
+                .order(ByteOrder.nativeOrder())
+                .asFloatBuffer();
         // 初始化纹理坐标缓冲区（4个顶点，每个顶点2个浮点值）
         mTexCoordBuffer = ByteBuffer.allocateDirect(4 * 2 * 4)
-                .order(ByteOrder.nativeOrder()).asFloatBuffer();
+                .order(ByteOrder.nativeOrder())
+                .asFloatBuffer();
 
         mGLInitialized = true;
     }
@@ -307,11 +311,15 @@ public class NexusGL extends GLESScene {
         // 绑定纹理
         GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, textureHandle[0]);
         // 设置纹理过滤模式（线性过滤）
-        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MIN_FILTER, GLES30.GL_LINEAR);
-        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MAG_FILTER, GLES30.GL_LINEAR);
+        GLES30.glTexParameteri(
+                GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MIN_FILTER, GLES30.GL_LINEAR);
+        GLES30.glTexParameteri(
+                GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MAG_FILTER, GLES30.GL_LINEAR);
         // 设置纹理环绕模式（边缘夹紧）
-        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_S, GLES30.GL_CLAMP_TO_EDGE);
-        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_T, GLES30.GL_CLAMP_TO_EDGE);
+        GLES30.glTexParameteri(
+                GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_S, GLES30.GL_CLAMP_TO_EDGE);
+        GLES30.glTexParameteri(
+                GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_T, GLES30.GL_CLAMP_TO_EDGE);
         // 将位图数据上传到纹理
         GLUtils.texImage2D(GLES30.GL_TEXTURE_2D, 0, bitmap, 0);
         // 回收位图（释放内存）
@@ -346,16 +354,34 @@ public class NexusGL extends GLESScene {
         float right = mScene.mRotate ? mHeight * 2f : mWidth * 2f;
         float bottom = mScene.mRotate ? mWidth : mHeight;
         float[] bgUv = buildBackgroundUv(right, bottom);
+        applyBackgroundGrid(right, bottom, bgUv);
         // 绘制背景矩形
         drawTexturedRect(mTexBackground, 0f, 0f, right, bottom, bgUv, mMVPMatrix);
+    }
+
+    /**
+     * 背景纹理的格子是 14 像素；按背景在屏幕上的实际缩放算出模型单位比例和第一格偏移，
+     * 供脉冲尺寸/速度/起点对齐使用。
+     */
+    private void applyBackgroundGrid(float drawWidth, float drawHeight, float[] uv) {
+        float texW = Math.max(1, mBackgroundManager.getBackgroundWidth());
+        float texH = Math.max(1, mBackgroundManager.getBackgroundHeight());
+        float uSpan = Math.max(1e-4f, uv[2] - uv[0]);
+        float vSpan = Math.max(1e-4f, uv[5] - uv[1]);
+        float scaleX = drawWidth / (uSpan * texW);
+        float scaleY = drawHeight / (vSpan * texH);
+        float cellScale = (scaleX + scaleY) * 0.5f;
+        float phaseX = (14f - ((uv[0] * texW) % 14f)) % 14f;
+        float phaseY = (14f - ((uv[1] * texH) % 14f)) % 14f;
+        mScene.setBackgroundGrid(cellScale, phaseX * cellScale, phaseY * cellScale);
     }
 
     /** 结果写进 {@link #mBackgroundUv} 并返回（调用方只读取，见 drawTexturedRect）。 */
     private float[] buildBackgroundUv(float drawWidth, float drawHeight) {
         float viewAspect = drawHeight > 0f ? drawWidth / drawHeight : 1f;
         float bgAspect = mBackgroundManager.getBackgroundAspect() > 0f
-            ? mBackgroundManager.getBackgroundAspect()
-            : 1f;
+                ? mBackgroundManager.getBackgroundAspect()
+                : 1f;
 
         float u0 = 0f;
         float v0 = 0f;
@@ -375,10 +401,14 @@ public class NexusGL extends GLESScene {
         }
 
         float[] uv = mBackgroundUv;
-        uv[0] = u0; uv[1] = v0;
-        uv[2] = u1; uv[3] = v0;
-        uv[4] = u0; uv[5] = v1;
-        uv[6] = u1; uv[7] = v1;
+        uv[0] = u0;
+        uv[1] = v0;
+        uv[2] = u1;
+        uv[3] = v0;
+        uv[4] = u0;
+        uv[5] = v1;
+        uv[6] = u1;
+        uv[7] = v1;
         return uv;
     }
 
@@ -416,7 +446,12 @@ public class NexusGL extends GLESScene {
                     Matrix.translateM(mModelMatrix, 0, -(mScene.mXOffset * mWidth), 0f, 0f);
                 }
                 // 应用脉冲缩放和屏幕适配缩放
-                Matrix.scaleM(mModelMatrix, 0, p.scale * mScene.mWorldScaleX, p.scale * mScene.mWorldScaleY, 1.0f);
+                Matrix.scaleM(
+                        mModelMatrix,
+                        0,
+                        p.scale * mScene.mWorldScaleX,
+                        p.scale * mScene.mWorldScaleY,
+                        1.0f);
                 // 计算MVP矩阵
                 Matrix.multiplyMM(mMVPMatrix, 0, mScene.mProjectionMatrix, 0, mModelMatrix, 0);
 
@@ -442,18 +477,26 @@ public class NexusGL extends GLESScene {
                                 mScene.SPEED_DELTA_MIN,
                                 mScene.SPEED_DELTA_MAX,
                                 mScene.MAX_DELAY,
-                                SystemClock.uptimeMillis()
-                        );
+                                SystemClock.uptimeMillis());
                     } else {
                         // 绘制脉冲纹理
-                        drawTexturedRect(mTexPulse, x, y, xx, y + mScene.PULSE_SIZE, mScene.mUv0, mMVPMatrix);
+                        drawTexturedRect(
+                                mTexPulse,
+                                x,
+                                y,
+                                xx,
+                                y + mScene.PULSE_SIZE,
+                                mScene.mUv0,
+                                mMVPMatrix);
                         // 绘制光晕纹理（居中对齐）
-                        drawTexturedRect(mTexGlow,
+                        drawTexturedRect(
+                                mTexGlow,
                                 x + mScene.HALF_PULSE_SIZE - mScene.HALF_GLOW_SIZE,
                                 y + mScene.HALF_PULSE_SIZE - mScene.HALF_GLOW_SIZE,
                                 x + mScene.HALF_PULSE_SIZE + mScene.HALF_GLOW_SIZE,
                                 y + mScene.HALF_PULSE_SIZE + mScene.HALF_GLOW_SIZE,
-                                mScene.mUv0, mMVPMatrix);
+                                mScene.mUv0,
+                                mMVPMatrix);
                     }
                 } else if (p.dx > 0) {
                     // 向右移动
@@ -470,18 +513,26 @@ public class NexusGL extends GLESScene {
                                 mScene.SPEED_DELTA_MIN,
                                 mScene.SPEED_DELTA_MAX,
                                 mScene.MAX_DELAY,
-                                SystemClock.uptimeMillis()
-                        );
+                                SystemClock.uptimeMillis());
                     } else {
                         // 绘制脉冲纹理（180度旋转）
-                        drawTexturedRect(mTexPulse, xx, y, x, y + mScene.PULSE_SIZE, mScene.mUv180, mMVPMatrix);
+                        drawTexturedRect(
+                                mTexPulse,
+                                xx,
+                                y,
+                                x,
+                                y + mScene.PULSE_SIZE,
+                                mScene.mUv180,
+                                mMVPMatrix);
                         // 绘制光晕纹理（居中对齐，180度旋转）
-                        drawTexturedRect(mTexGlow,
+                        drawTexturedRect(
+                                mTexGlow,
                                 x - mScene.HALF_PULSE_SIZE - mScene.HALF_GLOW_SIZE,
                                 y + mScene.HALF_PULSE_SIZE - mScene.HALF_GLOW_SIZE,
                                 x - mScene.HALF_PULSE_SIZE + mScene.HALF_GLOW_SIZE,
                                 y + mScene.HALF_PULSE_SIZE + mScene.HALF_GLOW_SIZE,
-                                mScene.mUv180, mMVPMatrix);
+                                mScene.mUv180,
+                                mMVPMatrix);
                     }
                 } else if (p.dy < 0) {
                     // 向上移动
@@ -497,18 +548,26 @@ public class NexusGL extends GLESScene {
                                 mScene.SPEED_DELTA_MIN,
                                 mScene.SPEED_DELTA_MAX,
                                 mScene.MAX_DELAY,
-                                SystemClock.uptimeMillis()
-                        );
+                                SystemClock.uptimeMillis());
                     } else {
                         // 绘制脉冲纹理（270度旋转）
-                        drawTexturedRect(mTexPulse, x, y, x + mScene.PULSE_SIZE, yy, mScene.mUv270, mMVPMatrix);
+                        drawTexturedRect(
+                                mTexPulse,
+                                x,
+                                y,
+                                x + mScene.PULSE_SIZE,
+                                yy,
+                                mScene.mUv270,
+                                mMVPMatrix);
                         // 绘制光晕纹理（居中对齐，270度旋转）
-                        drawTexturedRect(mTexGlow,
+                        drawTexturedRect(
+                                mTexGlow,
                                 x + mScene.HALF_PULSE_SIZE - mScene.HALF_GLOW_SIZE,
                                 y + mScene.HALF_PULSE_SIZE - mScene.HALF_GLOW_SIZE,
                                 x + mScene.HALF_PULSE_SIZE + mScene.HALF_GLOW_SIZE,
                                 y + mScene.HALF_PULSE_SIZE + mScene.HALF_GLOW_SIZE,
-                                mScene.mUv270, mMVPMatrix);
+                                mScene.mUv270,
+                                mMVPMatrix);
                     }
                 } else if (p.dy > 0) {
                     // 向下移动
@@ -525,18 +584,26 @@ public class NexusGL extends GLESScene {
                                 mScene.SPEED_DELTA_MIN,
                                 mScene.SPEED_DELTA_MAX,
                                 mScene.MAX_DELAY,
-                                SystemClock.uptimeMillis()
-                        );
+                                SystemClock.uptimeMillis());
                     } else {
                         // 绘制脉冲纹理（90度旋转）
-                        drawTexturedRect(mTexPulse, x, yy, x + mScene.PULSE_SIZE, y, mScene.mUv90, mMVPMatrix);
+                        drawTexturedRect(
+                                mTexPulse,
+                                x,
+                                yy,
+                                x + mScene.PULSE_SIZE,
+                                y,
+                                mScene.mUv90,
+                                mMVPMatrix);
                         // 绘制光晕纹理（居中对齐，90度旋转）
-                        drawTexturedRect(mTexGlow,
+                        drawTexturedRect(
+                                mTexGlow,
                                 x + mScene.HALF_PULSE_SIZE - mScene.HALF_GLOW_SIZE,
                                 y - mScene.HALF_PULSE_SIZE - mScene.HALF_GLOW_SIZE,
                                 x + mScene.HALF_PULSE_SIZE + mScene.HALF_GLOW_SIZE,
                                 y - mScene.HALF_PULSE_SIZE + mScene.HALF_GLOW_SIZE,
-                                mScene.mUv90, mMVPMatrix);
+                                mScene.mUv90,
+                                mMVPMatrix);
                     }
                 }
             }
@@ -545,14 +612,14 @@ public class NexusGL extends GLESScene {
 
     /** 配色模式 1-7 的单色(本项目新增,原版没有)。 */
     private static final float[] SINGLE_COLORS = {
-            0f, 0f, 0f,          // 占位,index 0 不用
-            0.9f, 0.1f, 0.1f,    // 1 红
-            0.1f, 0.9f, 0.1f,    // 2 绿
-            0.1f, 0.1f, 0.9f,    // 3 蓝
-            0.9f, 0.9f, 0.9f,    // 4 白
-            0.3f, 0.9f, 0.9f,    // 5 青
-            0.9f, 0.3f, 0.9f,    // 6 紫
-            0.95f, 0.7f, 0.75f,  // 7 粉
+        0f, 0f, 0f, // 占位,index 0 不用
+        0.9f, 0.1f, 0.1f, // 1 红
+        0.1f, 0.9f, 0.1f, // 2 绿
+        0.1f, 0.1f, 0.9f, // 3 蓝
+        0.9f, 0.9f, 0.9f, // 4 白
+        0.3f, 0.9f, 0.9f, // 5 青
+        0.9f, 0.3f, 0.9f, // 6 紫
+        0.95f, 0.7f, 0.75f, // 7 粉
     };
 
     /**
@@ -560,22 +627,22 @@ public class NexusGL extends GLESScene {
      * #FF0000 / #009900 / #0066CC / #FFCC00)。
      */
     private static final float[] ORIGINAL_COLORS = {
-            1.0f, 0.0f, 0.0f, 0.8f,
-            0.0f, 0.6f, 0.0f, 0.8f,
-            0.0f, 0.4f, 0.8f, 0.8f,
-            1.0f, 0.8f, 0.0f, 0.8f,
+        1.0f, 0.0f, 0.0f, 0.8f,
+        0.0f, 0.6f, 0.0f, 0.8f,
+        0.0f, 0.4f, 0.8f, 0.8f,
+        1.0f, 0.8f, 0.0f, 0.8f,
     };
 
     /** "多彩"模式(本项目新增):8 色循环。 */
     private static final float[] MULTI_COLORS = {
-            1.0f, 0.0f, 0.0f, 0.8f,   // 红
-            0.0f, 0.8f, 0.0f, 0.8f,   // 绿
-            0.0f, 0.4f, 0.9f, 0.8f,   // 蓝
-            1.0f, 0.8f, 0.0f, 0.8f,   // 黄
-            0.9f, 0.3f, 0.9f, 0.8f,   // 品红
-            0.9f, 0.9f, 0.9f, 0.8f,   // 白
-            0.3f, 0.9f, 0.9f, 0.8f,   // 青
-            0.95f, 0.7f, 0.75f, 0.8f, // 粉
+        1.0f, 0.0f, 0.0f, 0.8f, // 红
+        0.0f, 0.8f, 0.0f, 0.8f, // 绿
+        0.0f, 0.4f, 0.9f, 0.8f, // 蓝
+        1.0f, 0.8f, 0.0f, 0.8f, // 黄
+        0.9f, 0.3f, 0.9f, 0.8f, // 品红
+        0.9f, 0.9f, 0.9f, 0.8f, // 白
+        0.3f, 0.9f, 0.9f, 0.8f, // 青
+        0.95f, 0.7f, 0.75f, 0.8f, // 粉
     };
 
     /**
@@ -618,13 +685,31 @@ public class NexusGL extends GLESScene {
      * @param uv 纹理UV坐标数组
      * @param mvp MVP矩阵
      */
-    private void drawTexturedRect(int textureId, float left, float top, float right, float bottom,
-                                  float[] uv, float[] mvp) {
+    private void drawTexturedRect(
+            int textureId,
+            float left,
+            float top,
+            float right,
+            float bottom,
+            float[] uv,
+            float[] mvp) {
         // 构建顶点数据（矩形，三角带方式绘制），复用预分配数组
-        mRectVertices[0] = left;  mRectVertices[1] = top;    mRectVertices[2] = 0f; mRectVertices[3] = 1f;
-        mRectVertices[4] = right; mRectVertices[5] = top;    mRectVertices[6] = 0f; mRectVertices[7] = 1f;
-        mRectVertices[8] = left;  mRectVertices[9] = bottom; mRectVertices[10] = 0f; mRectVertices[11] = 1f;
-        mRectVertices[12] = right; mRectVertices[13] = bottom; mRectVertices[14] = 0f; mRectVertices[15] = 1f;
+        mRectVertices[0] = left;
+        mRectVertices[1] = top;
+        mRectVertices[2] = 0f;
+        mRectVertices[3] = 1f;
+        mRectVertices[4] = right;
+        mRectVertices[5] = top;
+        mRectVertices[6] = 0f;
+        mRectVertices[7] = 1f;
+        mRectVertices[8] = left;
+        mRectVertices[9] = bottom;
+        mRectVertices[10] = 0f;
+        mRectVertices[11] = 1f;
+        mRectVertices[12] = right;
+        mRectVertices[13] = bottom;
+        mRectVertices[14] = 0f;
+        mRectVertices[15] = 1f;
 
         // 填充顶点缓冲区
         mVertexBuffer.clear();
@@ -649,7 +734,8 @@ public class NexusGL extends GLESScene {
 
         // 启用纹理坐标属性
         GLES30.glEnableVertexAttribArray(mTexCoordHandle);
-        GLES30.glVertexAttribPointer(mTexCoordHandle, 2, GLES30.GL_FLOAT, false, 8, mTexCoordBuffer);
+        GLES30.glVertexAttribPointer(
+                mTexCoordHandle, 2, GLES30.GL_FLOAT, false, 8, mTexCoordBuffer);
 
         // 绘制三角带（4个顶点）
         GLES30.glDrawArrays(GLES30.GL_TRIANGLE_STRIP, 0, 4);
