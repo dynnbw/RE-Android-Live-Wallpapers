@@ -1,0 +1,5 @@
+{
+  "plugin": "com.reandroid.wallpaper.water.WaterPlugin",
+  "previewClass": "com.reandroid.wallpaper.water.WaterGL",
+  "hidden": true
+}
