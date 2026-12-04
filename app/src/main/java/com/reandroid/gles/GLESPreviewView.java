@@ -54,6 +54,19 @@ public class GLESPreviewView extends SurfaceView
     }
 
     @Override
+    public void setPreviewScroll(float page, int pages) {
+        float step = pages > 1 ? 1f / (pages - 1) : 0f;
+        float xOffset = step * page;
+        synchronized (mSceneLock) {
+            GLESScene scene = mScene;
+            if (scene == null) return;
+            scene.setScrollStep(step);
+            int width = Math.max(0, getWidth());
+            scene.setOffset(xOffset, 0f, (int) (xOffset * width), 0);
+        }
+    }
+
+    @Override
     public void surfaceCreated(SurfaceHolder holder) {
         startRenderer(holder);
     }

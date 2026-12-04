@@ -20,4 +20,20 @@ public interface WallpaperPreview {
 
     /** 预览正在使用的场景对象；没有就返回 null。 */
     Object getScene();
+
+    /**
+     * 模拟桌面翻页，让「随屏滚动」这类效果在全屏预览里也能看到。
+     *
+     * @param page  当前页，从 0 开始
+     * @param pages 总页数
+     */
+    default void setPreviewPage(int page, int pages) {
+        setPreviewScroll(page, pages);
+    }
+
+    /**
+     * 连续翻页位置：0 表示第一页，1.5 表示停在第一页和第二页之间。
+     * 拖动过程中按手指位置连续下发，松手后再平滑收尾到整数页。
+     */
+    default void setPreviewScroll(float page, int pages) {}
 }

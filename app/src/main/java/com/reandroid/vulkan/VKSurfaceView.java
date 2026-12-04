@@ -246,6 +246,14 @@ public class VKSurfaceView extends SurfaceView
         return mDelegate.getScene();
     }
 
+    @Override
+    public void setPreviewScroll(float page, int pages) {
+        float step = pages > 1 ? 1f / (pages - 1) : 0f;
+        float xOffset = step * page;
+        mDelegate.onScrollStep(step);
+        mDelegate.onSceneOffset(xOffset, (int) (xOffset * Math.max(0, mWidth)));
+    }
+
     protected void ensureScene() {
         mDelegate.ensureScene(mWidth, mHeight);
     }
