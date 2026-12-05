@@ -351,7 +351,8 @@ public class FireworksGL extends GLESScene {
         // 绘制背景
         drawBackground(mWidth, mHeight, offsetX);
 
-        // 更新所有粒子状态（物理计算）
+        // 更新所有粒子状态（物理计算）。增强模式的自动发射要落在当前可见屏内。
+        mScene.setLaunchAnchorX(offsetX);
         mScene.update();
 
         // 设置混合模式（粒子：加法混合，实现发光效果）
@@ -390,6 +391,7 @@ public class FireworksGL extends GLESScene {
         mBackdrop.drawStars(mProjectionMatrix);
 
         // 更新所有粒子状态（物理计算）
+        mScene.setLaunchAnchorX(offsetX);
         mScene.update();
 
         // 烟花：加法混合，发光效果，绘制于星星之上、草叶之下

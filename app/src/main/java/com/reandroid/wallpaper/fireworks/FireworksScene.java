@@ -164,6 +164,19 @@ final class FireworksScene {
     int mTapY;
 
     /**
+     * 自动火箭的发射锚点（世界坐标，= 当前桌面偏移 * 屏宽）。
+     *
+     * <p>每帧由渲染层在 {@link #update()} 之前写入；预览与第一屏都是 0。
+     * 只有增强模式的自动发射用它 —— 那种模式按"目标点"构图，发射点得跟着当前屏走。
+     */
+    private float mLaunchAnchorX;
+
+    /** 写入当前可见屏的左上角世界坐标；渲染层每帧调用。 */
+    void setLaunchAnchorX(float x) {
+        mLaunchAnchorX = x;
+    }
+
+    /**
      * 构造方法
      * @param width 场景宽度
      * @param height 场景高度
@@ -174,7 +187,8 @@ final class FireworksScene {
         // 尺寸未知(0/负)时退回参考屏高,避免整场烟花缩成 0
         float refHeight = height > 0 ? height : REFERENCE_HEIGHT;
         mScale = refHeight / REFERENCE_HEIGHT;
-        int shortSide = Math.min(width > 0 ? width : (int) REFERENCE_HEIGHT,
+        int shortSide = Math.min(
+                width > 0 ? width : (int) REFERENCE_HEIGHT,
                 height > 0 ? height : (int) REFERENCE_HEIGHT);
         mBurstScale = shortSide / REFERENCE_HEIGHT;
         mSpeed = SPEED * mScale;
@@ -259,8 +273,11 @@ final class FireworksScene {
     boolean applySettings(int count, boolean tails, boolean enhanced, boolean vivid) {
         int n = normalGroups(count);
         int e = extraGroups(count);
-        if (n == mNormalGroups && e == mExtraGroups && tails == mTailsEnabled
-                && enhanced == mEnhanced && vivid == mVivid) {
+        if (n == mNormalGroups
+                && e == mExtraGroups
+                && tails == mTailsEnabled
+                && enhanced == mEnhanced
+                && vivid == mVivid) {
             return false;
         }
         mNormalGroups = n;
@@ -486,8 +503,8 @@ final class FireworksScene {
             p.g = g;
             p.b = b;
             p.hue = baseHue;
-            // 随机初始位置（屏幕宽度2倍范围内）
-            p.posX = (int) randf(mSceneWidth * 2.0f);
+            // 随机初始位置（覆盖 2 倍屏宽的可滚动世界）
+            p.posX = (int) randf(worldWidth());
             // 增强模式的火箭带一圈外辉，停在屏幕底部会露出半个光点；
             // 未发射时把它停到画面外，起飞时再从下面升上来。
             p.posY = (int) (mEnhanced ? rocketParkY() : mSceneHeight);
@@ -623,7 +640,8 @@ final class FireworksScene {
                 // 更新位置
                 float lastPos = (float) Math.sqrt(e.posX * e.posX + e.posY * e.posY);
                 e.posX = e.posX + (e.dx + vec[0] * delta * mSpeed * 0.5f) * delta * mSpeed;
-                e.posY = e.posY + (e.dy + (GRAVITY + vec[1]) * delta * mSpeed * 0.5f) * delta * mSpeed;
+                e.posY = e.posY
+                        + (e.dy + (GRAVITY + vec[1]) * delta * mSpeed * 0.5f) * delta * mSpeed;
                 float curPos = (float) Math.sqrt(e.posX * e.posX + e.posY * e.posY);
                 e.ds += (int) Math.abs(curPos - lastPos);
                 genTails(e, false);
@@ -657,7 +675,7 @@ final class FireworksScene {
             // 增强模式:实时单位物理 + 目标点缓动,原版那条路径完全不参与
             mDeltaSec = (mNow - mPrevNow) / 1000.0f;
             if (mDeltaSec < 0.0f) mDeltaSec = 0.0f;
-            if (mDeltaSec > 0.05f) mDeltaSec = 0.05f;   // 切后台回来不跳帧
+            if (mDeltaSec > 0.05f) mDeltaSec = 0.05f; // 切后台回来不跳帧
             mPrevNow = mNow;
             for (int i = 0; i < mNormalGroups; i++) {
                 updateGroupEnhanced(mNormal, i * STRIDE, i);
@@ -724,11 +742,12 @@ final class FireworksScene {
     /* ==================== 增强模式实现 ==================== */
 
     /** 鲜艳配色的基色相（度）。 */
-    private static final float[] HUE_BASE = { 0f, 15f, 35f, 50f, 168f, 192f, 215f, 265f, 300f, 330f };
+    private static final float[] HUE_BASE = {0f, 15f, 35f, 50f, 168f, 192f, 215f, 265f, 300f, 330f};
     /** 自动发射的火箭时长（秒）。 */
     private static final float ROCKET_DUR_AUTO = 3.0f;
     /** 点击发射的时长下限/上限（秒）与距离基数（基准屏高下的 px/s）。 */
     private static final float ROCKET_DUR_MIN = 0.5f;
+
     private static final float ROCKET_DUR_MAX = 1.25f;
     private static final float ROCKET_SPEED_REF = 900.0f;
     /** 垂柳固定金色的色相（同参考实现）。 */
@@ -741,14 +760,15 @@ final class FireworksScene {
      * 在高分屏上直接看不见。这里取与原版量级相当的值。
      */
     static final float ROCKET_GLOW_SIZE = 60.0f;
+
     static final float ROCKET_CORE_SIZE = 22.0f;
 
     /** 增强模式的火箭状态：从起点缓动飞向目标点、抵达即炸。 */
     private static final class Rocket {
-        float sx, sy;   // 起点
-        float tx, ty;   // 目标
-        float t;        // 已飞行秒数
-        float dur;      // 总时长（秒）
+        float sx, sy; // 起点
+        float tx, ty; // 目标
+        float t; // 已飞行秒数
+        float dur; // 总时长（秒）
     }
 
     private Rocket[] rockets() {
@@ -767,8 +787,19 @@ final class FireworksScene {
         return mSceneHeight + getRocketGlowSize() * 0.5f + 8.0f * mScale;
     }
 
-    private void launchRocket(FireworkParticle[] arr, int index, int slot,
-                              float tx, float ty, boolean isTap) {
+    /**
+     * 场景的可滚动世界宽度：2 倍屏宽。
+     *
+     * <p>世界坐标里 0..W 是滚动起点那一屏，W..2W 是终点那一屏：绘制时整场按
+     * {@code -xOffset*屏宽} 平移，xOffset 从 0 到 1 正好扫过这 2 倍宽。点击可以落在其中
+     * 任意位置，所以它的夹取上界必须按这个世界宽度算。
+     */
+    private int worldWidth() {
+        return mSceneWidth * 2;
+    }
+
+    private void launchRocket(
+            FireworkParticle[] arr, int index, int slot, float tx, float ty, boolean isTap) {
         FireworkParticle p = arr[index];
         Rocket r = rockets()[slot];
         if (r == null) {
@@ -780,12 +811,13 @@ final class FireworksScene {
         r.sy = rocketParkY();
         r.t = 0.0f;
         if (isTap) {
-            // 起点在点击点附近；时长随距离，全程速度大致恒定
-            r.sx = clamp(tx + randf2(-70.0f, 70.0f), 18.0f, mSceneWidth - 18.0f);
+            // 起点在点击点附近；时长随距离，全程速度大致恒定。
+            // 上界跟世界宽度走：第二屏上的点击不能被夹回第一屏。
+            r.sx = clamp(tx + randf2(-70.0f, 70.0f), 18.0f, worldWidth() - 18.0f);
             float d = (float) Math.hypot(tx - r.sx, ty - r.sy);
             r.dur = clamp(d / (ROCKET_SPEED_REF * mScale), ROCKET_DUR_MIN, ROCKET_DUR_MAX);
         } else {
-            r.sx = randf2(mSceneWidth * 0.12f, mSceneWidth * 0.88f);
+            r.sx = mLaunchAnchorX + randf2(mSceneWidth * 0.12f, mSceneWidth * 0.88f);
             r.dur = ROCKET_DUR_AUTO;
         }
         p.posX = r.sx;
@@ -795,10 +827,18 @@ final class FireworksScene {
         p.time = mNow;
     }
 
-    /** 自动发射：起点在底部、目标落在屏高的 8%~38%（构图天然与分辨率无关）。 */
+    /**
+     * 自动发射：起点在世界底部、目标落在当前可见屏的横向 8%~92%、屏高的 8%~38%。
+     *
+     * <p>横向要加 {@link #mLaunchAnchorX}：画面整场按桌面偏移平移，发射点若只按
+     * 0..W 生成，滚到第二屏后就会全被推出画面 —— 表现成"只会在第一屏发射"。
+     */
     private void launchRocketAuto(FireworkParticle[] arr, int index, int slot) {
-        launchRocket(arr, index, slot,
-                randf2(mSceneWidth * 0.08f, mSceneWidth * 0.92f),
+        launchRocket(
+                arr,
+                index,
+                slot,
+                mLaunchAnchorX + randf2(mSceneWidth * 0.08f, mSceneWidth * 0.92f),
                 randf2(mSceneHeight * 0.08f, mSceneHeight * 0.38f),
                 false);
     }
@@ -924,12 +964,31 @@ final class FireworksScene {
         float r1;
         float g1;
         float b1;
-        if (hp < 1.0f)      { r1 = c; g1 = x; b1 = 0.0f; }
-        else if (hp < 2.0f) { r1 = x; g1 = c; b1 = 0.0f; }
-        else if (hp < 3.0f) { r1 = 0.0f; g1 = c; b1 = x; }
-        else if (hp < 4.0f) { r1 = 0.0f; g1 = x; b1 = c; }
-        else if (hp < 5.0f) { r1 = x; g1 = 0.0f; b1 = c; }
-        else                { r1 = c; g1 = 0.0f; b1 = x; }
+        if (hp < 1.0f) {
+            r1 = c;
+            g1 = x;
+            b1 = 0.0f;
+        } else if (hp < 2.0f) {
+            r1 = x;
+            g1 = c;
+            b1 = 0.0f;
+        } else if (hp < 3.0f) {
+            r1 = 0.0f;
+            g1 = c;
+            b1 = x;
+        } else if (hp < 4.0f) {
+            r1 = 0.0f;
+            g1 = x;
+            b1 = c;
+        } else if (hp < 5.0f) {
+            r1 = x;
+            g1 = 0.0f;
+            b1 = c;
+        } else {
+            r1 = c;
+            g1 = 0.0f;
+            b1 = x;
+        }
         float m = l - c * 0.5f;
         out[0] = r1 + m;
         out[1] = g1 + m;
@@ -967,29 +1026,29 @@ final class FireworksScene {
  * 存储单个烟花粒子的状态和物理属性
  */
 class FireworkParticle {
-    int time;           // 粒子最近一次更新时间
-    int ds;             // 粒子移动距离累计
-    int type;           // 粒子类型（常规/额外）
-    boolean active;     // 粒子是否激活
-    boolean hasTails;   // 是否生成拖尾
-    int r;              // 颜色R通道值
-    int g;              // 颜色G通道值
-    int b;              // 颜色B通道值
-    float life;         // 粒子生命值（原版模式 0~1；增强模式为剩余秒数）
-    float fade;         // 粒子衰减速度
-    float posX;         // X坐标
-    float posY;         // Y坐标
-    float dx;           // X方向速度
-    float dy;           // Y方向速度
+    int time; // 粒子最近一次更新时间
+    int ds; // 粒子移动距离累计
+    int type; // 粒子类型（常规/额外）
+    boolean active; // 粒子是否激活
+    boolean hasTails; // 是否生成拖尾
+    int r; // 颜色R通道值
+    int g; // 颜色G通道值
+    int b; // 颜色B通道值
+    float life; // 粒子生命值（原版模式 0~1；增强模式为剩余秒数）
+    float fade; // 粒子衰减速度
+    float posX; // X坐标
+    float posY; // Y坐标
+    float dx; // X方向速度
+    float dy; // Y方向速度
 
     // ---- 以下仅增强模式使用（见 FireworksScene.mEnhanced）----
-    float maxLife;      // 总寿命(秒)，用于算渲染用的 life/maxLife
-    float grav;         // 重力 px/s²（已乘屏高比例）
-    float damp;         // 指数阻尼 1/s
-    float size;         // 基准直径 px（已乘屏高比例）
-    float hue;          // 基色相（度），鲜艳配色用
-    float phase;        // 闪烁相位
-    boolean twinkle;    // 是否闪烁（仅星尘形态）
+    float maxLife; // 总寿命(秒)，用于算渲染用的 life/maxLife
+    float grav; // 重力 px/s²（已乘屏高比例）
+    float damp; // 指数阻尼 1/s
+    float size; // 基准直径 px（已乘屏高比例）
+    float hue; // 基色相（度），鲜艳配色用
+    float phase; // 闪烁相位
+    boolean twinkle; // 是否闪烁（仅星尘形态）
 }
 
 /**
@@ -997,10 +1056,10 @@ class FireworkParticle {
  * 存储烟花粒子的拖尾效果数据
  */
 class TailParticle {
-    FireworkParticle root;  // 关联的主烟花粒子
-    int time;               // 拖尾生成时间
-    int type;               // 拖尾类型（普通拖尾/闪光）
-    float life;             // 拖尾生命值
-    float posX;             // X坐标
-    float posY;             // Y坐标
+    FireworkParticle root; // 关联的主烟花粒子
+    int time; // 拖尾生成时间
+    int type; // 拖尾类型（普通拖尾/闪光）
+    float life; // 拖尾生命值
+    float posX; // X坐标
+    float posY; // Y坐标
 }

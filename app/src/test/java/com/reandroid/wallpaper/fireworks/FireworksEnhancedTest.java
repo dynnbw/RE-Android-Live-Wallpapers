@@ -1,12 +1,12 @@
 package com.reandroid.wallpaper.fireworks;
 
-import java.util.Random;
-
-import org.junit.Test;
-
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+
+import org.junit.Test;
+
+import java.util.Random;
 
 /**
  * 烟花增强模式(形态库 / 实时单位物理 / 目标点发射)回归测试。
@@ -25,13 +25,13 @@ public class FireworksEnhancedTest {
 
     /** 结构化形态:只依赖 u = i/n,因此点数翻倍(同一 u)必须给出同一速度。 */
     private static final int[] STRUCTURED = {
-            FireworksShapes.CHRYSANTHEMUM,
-            FireworksShapes.RING,
-            FireworksShapes.DOUBLE_RING,
-            FireworksShapes.HEART,
-            FireworksShapes.STAR,
-            FireworksShapes.PALM,
-            FireworksShapes.SPIRAL,
+        FireworksShapes.CHRYSANTHEMUM,
+        FireworksShapes.RING,
+        FireworksShapes.DOUBLE_RING,
+        FireworksShapes.HEART,
+        FireworksShapes.STAR,
+        FireworksShapes.PALM,
+        FireworksShapes.SPIRAL,
     };
 
     /** 形态函数只依赖 u = i/n:点数翻倍时同一个 u 必须给出同一个速度。 */
@@ -56,8 +56,7 @@ public class FireworksEnhancedTest {
         for (int i = 0; i < 74; i++) {
             float[] v = new float[2];
             FireworksShapes.fillVelocity(FireworksShapes.RING, i, 74, new Random(1), v);
-            assertEquals("环形速度恒定 i=" + i, 260.0f,
-                    (float) Math.hypot(v[0], v[1]), 1.0E-3f);
+            assertEquals("环形速度恒定 i=" + i, 260.0f, (float) Math.hypot(v[0], v[1]), 1.0E-3f);
         }
     }
 
@@ -69,8 +68,11 @@ public class FireworksEnhancedTest {
             FireworksShapes.fillVelocity(FireworksShapes.DOUBLE_RING, i, 74, new Random(1), v);
             boolean inner = (i / 74.0f) < 0.44f;
             float expect = inner ? 155.0f : 300.0f;
-            assertEquals("双环 i=" + i + (inner ? " 内环" : " 外环"), expect,
-                    (float) Math.hypot(v[0], v[1]), 1.0E-3f);
+            assertEquals(
+                    "双环 i=" + i + (inner ? " 内环" : " 外环"),
+                    expect,
+                    (float) Math.hypot(v[0], v[1]),
+                    1.0E-3f);
         }
     }
 
@@ -135,8 +137,7 @@ public class FireworksEnhancedTest {
         float r33 = meanBurstRadius(33);
         float r16 = meanBurstRadius(16);
         float diff = Math.abs(r33 - r16) / r33;
-        assertTrue("帧率无关 33ms=" + r33 + " 16ms=" + r16 + " 偏差 " + diff,
-                diff < 0.15f);
+        assertTrue("帧率无关 33ms=" + r33 + " 16ms=" + r16 + " 偏差 " + diff, diff < 0.15f);
     }
 
     /** 反复发一炮,量爆开后 1.0 秒时子粒子到爆心的平均距离。 */
@@ -148,7 +149,7 @@ public class FireworksEnhancedTest {
             scene.initialize(T0);
             scene.applySettings(2, false, true, false);
             FireworkParticle leader = scene.mNormal[0];
-            leader.time = scene.mNow;      // 无延迟,立刻发射
+            leader.time = scene.mNow; // 无延迟,立刻发射
             // 推进到爆炸发生
             int guard = 0;
             while (leader.active && guard++ < 2000) {
@@ -174,5 +175,44 @@ public class FireworksEnhancedTest {
             if (n > 0) sum += s / n;
         }
         return (float) (sum / trials);
+    }
+
+    /**
+     * 自动火箭要落在当前可见屏内，不能只在第一屏发射。
+     *
+     * <p>绘制时整场按 {@code -xOffset*屏宽} 平移。若发射点只按 {@code [0,W]} 生成，
+     * 桌面滚到第二屏后（xOffset &gt; 0）整场烟花就被推出屏幕，看起来只在第一屏放。
+     */
+    @Test
+    public void autoLaunchesFollowTheVisibleScreen() {
+        FireworksScene scene = new FireworksScene(1080, 2400);
+        scene.initialize(T0);
+        scene.applySettings(30, true, true, true);
+        scene.setLaunchAnchorX(1080.0f); // 滚到第二屏
+
+        // 30 组常规烟花立刻发射，读取各自的发射起点
+        for (int i = 0; i < scene.mNormalGroups; i++) {
+            scene.mNormal[i * FireworksScene.STRIDE].time = scene.mNow;
+        }
+        scene.mNow += 16;
+        scene.update();
+
+        for (int i = 0; i < scene.mNormalGroups; i++) {
+            FireworkParticle leader = scene.mNormal[i * FireworksScene.STRIDE];
+            assertTrue("发射点要落在当前屏内，实测 x=" + leader.posX, leader.posX > 1080.0f);
+            assertTrue("发射点不应越过世界右边界，实测 x=" + leader.posX, leader.posX < 2160.0f);
+        }
+    }
+
+    /** 第二屏上的点击，火箭起点也应该在第二屏附近，而不是被夹回第一屏右边缘。 */
+    @Test
+    public void tapOnLaterScreenLaunchesNearTheTap() {
+        FireworksScene scene = new FireworksScene(1080, 2400);
+        scene.initialize(T0);
+        scene.applySettings(30, true, true, true);
+
+        scene.addTap(1620, 600);
+        FireworkParticle leader = scene.mExtras[0];
+        assertTrue("点击火箭起点应靠近点击点，实测 x=" + leader.posX, leader.posX > 1080.0f);
     }
 }

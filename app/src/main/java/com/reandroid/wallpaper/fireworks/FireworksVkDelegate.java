@@ -348,6 +348,8 @@ final class FireworksVkDelegate extends VkPassRendererDelegate {
             syncBackgroundIfChanged();
             buildBackground(offsetX);
 
+            // 增强模式的自动发射要落在当前可见屏内（与 GLES 路径一致）
+            scene.setLaunchAnchorX(offsetX);
             scene.update();
 
             buildParticles(offsetX);
