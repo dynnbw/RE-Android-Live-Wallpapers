@@ -92,8 +92,6 @@ public class WaterGL extends GLESScene {
     private final WaterRippleField mRipples = new WaterRippleField();
     /** 上一帧的时间戳；-1 表示还没有基准。 */
     private long mLastFrameMs = -1L;
-    /** 涟漪生成的时间累加器，单位是参考帧。 */
-    private float mDropSpawnAccum;
 
     private final float[] mLeafX = new float[LEAVES_COUNT];
     private final float[] mLeafY = new float[LEAVES_COUNT];
@@ -213,16 +211,8 @@ public class WaterGL extends GLESScene {
         float frameScale = advanceTime(timeMs);
         consumePendingDrop();
 
-        // 参考实现每帧生成一圈涟漪；按时间累加，换刷新率时密度不变。
-        mDropSpawnAccum += frameScale;
-        while (mDropSpawnAccum >= 1f) {
-            mDropSpawnAccum -= 1f;
-            if (anyDropDecayed()) {
-                int i = mRandom.nextInt(LEAVES_COUNT);
-                genLeafDrop(i, mRandom.nextFloat() * 0.3f + 0.1f);
-            }
-        }
-
+        // 涟漪只来自真实的落水事件（叶片落水、点击），不再按帧在漂浮叶片处自动生成：
+        // 那会让水面上的叶子看起来在反复"触发"波纹。
         generateRipples(frameScale);
         uploadMesh();
 
@@ -452,15 +442,6 @@ public class WaterGL extends GLESScene {
         }
 
         mRipples.advance(frameScale);
-    }
-
-    private boolean anyDropDecayed() {
-        for (int i = 0; i < WaterRippleField.MAX_DROPS; i++) {
-            if (mRipples.amplitude(i) < 0.005f) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private void drop(float x, float y, float amp) {
