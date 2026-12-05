@@ -161,7 +161,7 @@ nav .gh:hover { background: var(--surface-hover); }
   background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--radius); overflow: hidden;
   transition: all .3s; position: relative;
-  /* Default accent = brand green (Grass theme); per-card overrides below */
+  /* Default accent = brand green; every card uses the same scheme */
   --card-accent: var(--green);
   --card-glow: var(--green-glow);
   --card-badge-bg: rgba(34,197,94,.15);
@@ -175,23 +175,6 @@ nav .gh:hover { background: var(--surface-hover); }
   box-shadow: 0 12px 40px rgba(0,0,0,.08), 0 0 60px var(--card-glow);
 }
 
-/* Per-card accents sampled from each wallpaper's palette */
-.card-fall {
-  --card-accent: #d97706;
-  --card-glow: rgba(217,119,6,.15);
-  --card-badge-bg: rgba(217,119,6,.14);
-  --card-badge-bd: rgba(217,119,6,.28);
-  --card-btn: #d97706;
-  --card-btn-hover: #b45309;
-}
-.card-galaxy {
-  --card-accent: #7c3aed;
-  --card-glow: rgba(124,58,237,.15);
-  --card-badge-bg: rgba(124,58,237,.14);
-  --card-badge-bd: rgba(124,58,237,.28);
-  --card-btn: #7c3aed;
-  --card-btn-hover: #6d28d9;
-}
 .card-media {
   position: relative; height: 220px; overflow: hidden;
   background: linear-gradient(135deg, #18181b, #27272a);
