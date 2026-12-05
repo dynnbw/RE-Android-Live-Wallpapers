@@ -42,15 +42,18 @@ import java.util.Random;
 public class WaterGL extends GLESScene {
 
     private static final int MESH_RESOLUTION = 48;
-    private static final int MAX_DROPS = 10;
     private static final int LEAVES_COUNT = 14;
     private static final int LEAVES_TEXTURES = 4;
     private static final float LEAF_SIZE = 0.55f;
     private static final float GL_WIDTH = 2.0f;
-    /** 参考实现每帧固定步进，不按时间归一化。 */
+    /** 参考实现的逻辑帧率：逐帧常量按 30fps 写，运行时再按真实帧间隔换算。 */
+    private static final float REFERENCE_FPS = 30f;
+    /** 每参考帧（30fps）的下落步进，乘时间系数后与实际刷新率无关。 */
     private static final float LEAF_FALL_STEP = 0.005f;
     /** 涟漪对 UV 的扰动强度。参考实现的 0.005 在实际分辨率下几乎看不见，这里加强到可感知。 */
     private static final float RIPPLE_UV_SCALE = 5.0f;
+    /** 云层（天空反射）的不透明度；icon 里的云是水面主体，不能只做淡叠层。 */
+    private static final float CLOUD_ALPHA = 0.85f;
 
     private final Context mContext;
 
@@ -86,11 +89,11 @@ public class WaterGL extends GLESScene {
     private FloatBuffer mTexBuffer;
     private ShortBuffer mIndexBuffer;
 
-    private final float[] mDropAmpS = new float[MAX_DROPS];
-    private final float[] mDropAmpE = new float[MAX_DROPS];
-    private final float[] mDropSpread = new float[MAX_DROPS];
-    private final float[] mDropX = new float[MAX_DROPS];
-    private final float[] mDropY = new float[MAX_DROPS];
+    private final WaterRippleField mRipples = new WaterRippleField();
+    /** 上一帧的时间戳；-1 表示还没有基准。 */
+    private long mLastFrameMs = -1L;
+    /** 涟漪生成的时间累加器，单位是参考帧。 */
+    private float mDropSpawnAccum;
 
     private final float[] mLeafX = new float[LEAVES_COUNT];
     private final float[] mLeafY = new float[LEAVES_COUNT];
@@ -158,7 +161,7 @@ public class WaterGL extends GLESScene {
         mLeavesTex = loadTexture("water/drawable/leaves.png");
         mCloudsTex = loadTexture("water/drawable/clouds.jpg");
 
-        initDrops();
+        mRipples.reset();
         buildMesh();
         initLeaves();
         mSkySpeedX = random(-0.001f, 0.001f);
@@ -207,21 +210,20 @@ public class WaterGL extends GLESScene {
         if (!mReady) {
             return;
         }
+        float frameScale = advanceTime(timeMs);
         consumePendingDrop();
 
-        boolean add = false;
-        for (int i = 0; i < MAX_DROPS; i++) {
-            if (mDropAmpE[i] < 0.005f) {
-                add = true;
-                break;
+        // 参考实现每帧生成一圈涟漪；按时间累加，换刷新率时密度不变。
+        mDropSpawnAccum += frameScale;
+        while (mDropSpawnAccum >= 1f) {
+            mDropSpawnAccum -= 1f;
+            if (anyDropDecayed()) {
+                int i = mRandom.nextInt(LEAVES_COUNT);
+                genLeafDrop(i, mRandom.nextFloat() * 0.3f + 0.1f);
             }
         }
-        if (add) {
-            int i = mRandom.nextInt(LEAVES_COUNT);
-            genLeafDrop(i, mRandom.nextFloat() * 0.3f + 0.1f);
-        }
 
-        generateRipples();
+        generateRipples(frameScale);
         uploadMesh();
 
         GLES30.glClearColor(0f, 0f, 0f, 1f);
@@ -234,17 +236,23 @@ public class WaterGL extends GLESScene {
         }
         Matrix.multiplyMM(mMvp, 0, mProj, 0, mModel, 0);
 
-        drawWater(mRiverbedTex, 0.5f, -1f, 0.5f * mXOffset, 0f, 1f,
-                GLES30.GL_ONE, GLES30.GL_ONE);
-        drawWater(mCloudsTex, 1f, 1f, mSkyX + mXOffset, mSkyY, 0.5f,
-                GLES30.GL_SRC_ALPHA, GLES30.GL_ONE_MINUS_SRC_ALPHA);
+        drawWater(mRiverbedTex, 0.5f, -1f, 0.5f * mXOffset, 0f, 1f, GLES30.GL_ONE, GLES30.GL_ONE);
+        drawWater(
+                mCloudsTex,
+                1f,
+                1f,
+                mSkyX + mXOffset,
+                mSkyY,
+                CLOUD_ALPHA,
+                GLES30.GL_SRC_ALPHA,
+                GLES30.GL_ONE_MINUS_SRC_ALPHA);
 
-        mSkyX += mSkySpeedX;
-        mSkyY += mSkySpeedY;
+        mSkyX += mSkySpeedX * frameScale;
+        mSkyY += mSkySpeedY * frameScale;
         if (mSkyX > 1f || mSkyX < -1f) mSkyX = 0f;
         if (mSkyY > 1f) mSkyY = 0f;
 
-        drawLeaves();
+        drawLeaves(frameScale);
     }
 
     private void consumePendingDrop() {
@@ -257,6 +265,31 @@ public class WaterGL extends GLESScene {
             mPendingDropX = Float.NaN;
         }
         addDrop(px, py);
+    }
+
+    /**
+     * 把相邻两帧的真实间隔换算成"参考帧数"（30fps 下 1 帧 = 1）。
+     *
+     * <p>第一帧按一帧算；间隔为负或异常大时夹住，避免切后台回来动画瞬移。
+     */
+    private float advanceTime(long timeMs) {
+        float scale = frameScale(mLastFrameMs, timeMs);
+        mLastFrameMs = timeMs;
+        return scale;
+    }
+
+    static float frameScale(long previousMs, long nowMs) {
+        if (previousMs < 0L) {
+            return 1f;
+        }
+        float dt = (nowMs - previousMs) / 1000f;
+        if (dt < 0f) {
+            dt = 0f;
+        }
+        if (dt > 0.1f) {
+            dt = 0.1f;
+        }
+        return dt * REFERENCE_FPS;
     }
 
     private void buildMesh() {
@@ -326,11 +359,14 @@ public class WaterGL extends GLESScene {
         }
 
         mPosBuffer = ByteBuffer.allocateDirect(vertexCount * 3 * 4)
-                .order(ByteOrder.nativeOrder()).asFloatBuffer();
+                .order(ByteOrder.nativeOrder())
+                .asFloatBuffer();
         mTexBuffer = ByteBuffer.allocateDirect(vertexCount * 2 * 4)
-                .order(ByteOrder.nativeOrder()).asFloatBuffer();
+                .order(ByteOrder.nativeOrder())
+                .asFloatBuffer();
         mIndexBuffer = ByteBuffer.allocateDirect(indices.length * 2)
-                .order(ByteOrder.nativeOrder()).asShortBuffer();
+                .order(ByteOrder.nativeOrder())
+                .asShortBuffer();
         mIndexBuffer.put(indices).position(0);
 
         updateProjection();
@@ -341,14 +377,6 @@ public class WaterGL extends GLESScene {
         float xHalf = mRotate ? mWidth / (float) mHeight : 1f;
         float yHalf = mRotate ? 1f : mHeight / (float) mWidth;
         Matrix.orthoM(mProj, 0, -xHalf, xHalf, -yHalf, yHalf, -1f, 1f);
-    }
-
-    private void initDrops() {
-        for (int i = 0; i < MAX_DROPS; i++) {
-            mDropAmpS[i] = 0f;
-            mDropAmpE[i] = 0f;
-            mDropSpread[i] = 1f;
-        }
     }
 
     private void initLeaves() {
@@ -368,7 +396,7 @@ public class WaterGL extends GLESScene {
         }
     }
 
-    private void generateRipples() {
+    private void generateRipples(float frameScale) {
         int width = mMeshW;
         int height = mMeshH;
         float ratio = width / GL_WIDTH;
@@ -380,15 +408,16 @@ public class WaterGL extends GLESScene {
             int row = y * width;
             for (int x = 0; x < width; x++) {
                 float z = 0f;
-                for (int d = 0; d < MAX_DROPS; d++) {
-                    if (mDropAmpE[d] > 0.01f) {
-                        float dx = (mDropX[d] - xShift) - x;
-                        float dy = mDropY[d] - y;
+                for (int d = 0; d < WaterRippleField.MAX_DROPS; d++) {
+                    float amp = mRipples.amplitude(d);
+                    if (amp > 0.01f) {
+                        float dx = (mRipples.x(d) - xShift) - x;
+                        float dy = mRipples.y(d) - y;
                         float dist2 = dx * dx + dy * dy;
-                        float spread = mDropSpread[d];
+                        float spread = mRipples.spread(d);
                         if (dist2 < spread * spread) {
                             float dist = (float) Math.sqrt(dist2);
-                            float a = mDropAmpE[d] * (dist / spread);
+                            float a = amp * (dist / spread);
                             z += (float) Math.sin(spread - dist) * a;
                         }
                     }
@@ -422,30 +451,21 @@ public class WaterGL extends GLESScene {
             }
         }
 
-        for (int d = 0; d < MAX_DROPS; d++) {
-            updateDrop(d);
-        }
+        mRipples.advance(frameScale);
     }
 
-    private void updateDrop(int i) {
-        mDropSpread[i] += 1f;
-        mDropAmpE[i] = mDropAmpS[i] / mDropSpread[i];
+    private boolean anyDropDecayed() {
+        for (int i = 0; i < WaterRippleField.MAX_DROPS; i++) {
+            if (mRipples.amplitude(i) < 0.005f) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void drop(float x, float y, float amp) {
-        int iMin = 0;
-        float minAmp = 10000f;
-        for (int i = 0; i < MAX_DROPS; i++) {
-            if (mDropAmpE[i] < minAmp) {
-                iMin = i;
-                minAmp = mDropAmpE[i];
-            }
-        }
-        mDropAmpS[iMin] = amp;
-        mDropSpread[iMin] = 0f;
-        mDropX[iMin] = (int) x;
-        mDropY[iMin] = (int) (mMeshH - (int) y - 1f);
-        updateDrop(iMin);
+        // 网格行号在参考实现里是向下取整后再翻转的，这里保持逐位一致
+        mRipples.add((int) x, (int) (mMeshH - (int) y - 1f), amp);
     }
 
     private void addDrop(float x, float y) {
@@ -474,8 +494,15 @@ public class WaterGL extends GLESScene {
         mTexBuffer.position(0);
     }
 
-    private void drawWater(int texture, float sx, float sy, float tx, float ty,
-                           float alpha, int srcBlend, int dstBlend) {
+    private void drawWater(
+            int texture,
+            float sx,
+            float sy,
+            float tx,
+            float ty,
+            float alpha,
+            int srcBlend,
+            int dstBlend) {
         GLES30.glUseProgram(mWaterProgram);
         GLES30.glBlendFunc(srcBlend, dstBlend);
         GLES30.glUniformMatrix4fv(mWaterMvpHandle, 1, false, mMvp, 0);
@@ -497,7 +524,7 @@ public class WaterGL extends GLESScene {
         GLES30.glDisableVertexAttribArray(mWaterTexHandle);
     }
 
-    private void drawLeaves() {
+    private void drawLeaves(float frameScale) {
         GLES30.glUseProgram(mLeafProgram);
         GLES30.glBlendFunc(GLES30.GL_SRC_ALPHA, GLES30.GL_ONE_MINUS_SRC_ALPHA);
         GLES30.glUniform1i(mLeafSamplerHandle, 0);
@@ -505,11 +532,11 @@ public class WaterGL extends GLESScene {
         GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, mLeavesTex);
 
         for (int i = 0; i < LEAVES_COUNT; i++) {
-            drawLeaf(i);
+            drawLeaf(i, frameScale);
         }
     }
 
-    private void drawLeaf(int i) {
+    private void drawLeaf(int i, float frameScale) {
         float x = mLeafX[i];
         float y = mLeafY[i];
         float scale = mLeafScale[i];
@@ -534,13 +561,13 @@ public class WaterGL extends GLESScene {
                 mLeafSpin[i] *= 0.25f;
                 mLeafRippled[i] = 1f;
             }
-            mLeafX[i] = x + mLeafDx[i];
-            mLeafY[i] = y + mLeafDy[i];
-            mLeafAngle[i] = angle + mLeafSpin[i];
+            mLeafX[i] = x + mLeafDx[i] * frameScale;
+            mLeafY[i] = y + mLeafDy[i] * frameScale;
+            mLeafAngle[i] = angle + mLeafSpin[i] * frameScale;
         } else {
-            altitude -= LEAF_FALL_STEP;
+            altitude -= LEAF_FALL_STEP * frameScale;
             mLeafAltitude[i] = altitude;
-            mLeafAngle[i] = angle + mLeafSpin[i] * 2f;
+            mLeafAngle[i] = angle + mLeafSpin[i] * 2f * frameScale;
         }
 
         if (-LEAF_SIZE * scale + x > GL_WIDTH
@@ -550,8 +577,18 @@ public class WaterGL extends GLESScene {
         }
     }
 
-    private void drawLeafQuad(float x, float y, float scale, float rotation, float tz,
-                              float u1, float u2, float r, float g, float b, float alpha) {
+    private void drawLeafQuad(
+            float x,
+            float y,
+            float scale,
+            float rotation,
+            float tz,
+            float u1,
+            float u2,
+            float r,
+            float g,
+            float b,
+            float alpha) {
         Matrix.setIdentityM(mLeafModel, 0);
         if (mRotate) {
             Matrix.rotateM(mLeafModel, 0, 90f, 0f, 0f, 1f);
@@ -624,10 +661,8 @@ public class WaterGL extends GLESScene {
                 GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MIN_FILTER, GLES30.GL_LINEAR);
         GLES30.glTexParameteri(
                 GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MAG_FILTER, GLES30.GL_LINEAR);
-        GLES30.glTexParameteri(
-                GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_S, GLES30.GL_REPEAT);
-        GLES30.glTexParameteri(
-                GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_T, GLES30.GL_REPEAT);
+        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_S, GLES30.GL_REPEAT);
+        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_T, GLES30.GL_REPEAT);
         GLUtils.texImage2D(GLES30.GL_TEXTURE_2D, 0, bitmap, 0);
         bitmap.recycle();
         return tex[0];
