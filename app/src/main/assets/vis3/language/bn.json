@@ -11,6 +11,8 @@
   "musicvis_page_rotation_mode_label_beat": "বিটে লাফ",
   "musicvis_use_triangle_strip": "লিগ্যাসি ত্রিভুজ স্ট্রিপ মেশ ব্যবহার করুন",
   "musicvis_fft_size": "রেজোলিউশন",
+  "musicvis_slow_fall": "আরও ধীরে পতন",
+  "musicvis_slow_fall_summary": "মূল নির্দিষ্ট ধাপের বদলে মসৃণ, ধীর ক্ষয়",
   "musicvis_recolor": "পুনরায় রঙ করুন",
   "musicvis_recolor_mode": "পুনরায় রঙ করার মোড",
   "musicvis_bg_color": "পটভূমির রঙ",

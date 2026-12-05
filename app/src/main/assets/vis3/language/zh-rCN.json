@@ -10,6 +10,8 @@
   "musicvis_page_rotation_mode_label_per_page": "每页 120°",
   "musicvis_page_rotation_mode_label_beat": "随节奏跳变",
   "musicvis_fft_size": "分辨率",
+  "musicvis_slow_fall": "更缓慢的下落",
+  "musicvis_slow_fall_summary": "回落改为平滑的缓慢衰减，代替原版的固定步进",
   "musicvis_use_triangle_strip": "使用原版三角条带网格",
   "musicvis_recolor": "着色模式",
   "musicvis_recolor_mode": "着色模式",

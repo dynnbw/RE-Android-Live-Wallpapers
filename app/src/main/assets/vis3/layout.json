@@ -31,6 +31,13 @@
           ]
         },
         {
+          "type": "switch",
+          "key": "musicvis_slow_fall",
+          "title": "musicvis_slow_fall",
+          "summary": "musicvis_slow_fall_summary",
+          "default": "false"
+        },
+        {
           "type": "list",
           "key": "musicvis_idle_mode",
           "title": "musicvis_idle_mode",

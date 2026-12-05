@@ -41,6 +41,9 @@ final class ManyScene {
     private int mIdle = 0;
     private int mWaveCounter = 0;
 
+    /** 上一帧的时间戳，用于把 FFT 的回落按 30fps 参考帧归一；-1 = 还没跑过。 */
+    private long mLastFftUpdateMs = -1L;
+
     private int fadeoutcounter = 0;
     private int fadeincounter = 0;
     private int wave1pos = 0, wave1amp = 0;
@@ -411,7 +414,10 @@ final class ManyScene {
 
     // ---- FFT wave data (reuses WaveScene FFT, same as vis3) ----
 
-    void updateWaveDataFFT() {
+    void updateWaveDataFFT(long nowMs) {
+        float frameScale = WaveScene.frameScale(mLastFftUpdateMs, nowMs);
+        mLastFftUpdateMs = nowMs;
+
         if (mAudioCapture == null) return;
         int[] fft = mAudioCapture.getFftFormattedData();
         if (fft == null || fft.length == 0) return;
@@ -429,9 +435,9 @@ final class ManyScene {
             int val = val1 * val1 + val2 * val2;
             int newval = val * (i / 16 + 1);
             int oldval = mWaveFFT.mAnalyzer[i];
-            if (newval >= oldval - 800) {
-            } else {
-                newval = oldval - 800;
+            int floor = WaveScene.releaseFloor(oldval, frameScale, mWaveFFT.mSlowFall);
+            if (newval < floor) {
+                newval = floor;
             }
             mWaveFFT.mAnalyzer[i] = newval;
         }

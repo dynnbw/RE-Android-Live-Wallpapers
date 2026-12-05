@@ -1,7 +1,8 @@
 package com.reandroid.wallpaper.musicvis;
 
-import org.junit.Test;
 import static org.junit.Assert.*;
+
+import org.junit.Test;
 
 /**
  * Tests for WaveScene mathematical logic: FFT bin mapping, PCM data distribution,
@@ -59,24 +60,97 @@ public class WaveSceneMathTest {
     // ---- FFT bin processing (Visualization3RS style) ----
 
     @Test
-    public void fftBinProcessing_peakDecay() {
+    public void fftBinProcessing_defaultDropsBy800() {
         int oldval = 50000;
         int newval = 10000;
-        // If newval < oldval - 800, decay oldval by 800
-        if (newval < oldval - 800) {
-            newval = oldval - 800;
+        int floor = WaveScene.releaseFloor(oldval, 1f, false);
+        if (newval < floor) {
+            newval = floor;
         }
-        assertEquals("Should decay to oldval-800", 49200, newval);
+        assertEquals("Original step at 30fps", 49200, newval);
     }
 
     @Test
     public void fftBinProcessing_noDecayWhenClose() {
         int oldval = 50000;
         int newval = 49800;
-        if (newval < oldval - 800) {
-            newval = oldval - 800;
+        int floor = WaveScene.releaseFloor(oldval, 1f, false);
+        if (newval < floor) {
+            newval = floor;
         }
         assertEquals("Should keep new value (no decay)", 49800, newval);
+    }
+
+    @Test
+    public void fftBinProcessing_slowFallUsesDecay() {
+        int oldval = 50000;
+        int newval = 10000;
+        int floor = WaveScene.releaseFloor(oldval, 1f, true);
+        if (newval < floor) {
+            newval = floor;
+        }
+        assertEquals("Slow fall keeps 95% per reference frame", 47500, newval);
+    }
+
+    // ---- 下落速度：按 30fps 参考帧等效 ----
+
+    @Test
+    public void frameScale_firstFrame() {
+        assertEquals("First frame counts as one", 1f, WaveScene.frameScale(-1L, 123456L), 0.001f);
+    }
+
+    @Test
+    public void frameScale_thirtyFpsOneFrame() {
+        assertEquals("33ms at 30fps", 1f, WaveScene.frameScale(1000L, 1033L), 0.02f);
+    }
+
+    @Test
+    public void frameScale_sixtyFpsHalfFrame() {
+        float scale = WaveScene.frameScale(1000L, 1017L);
+        assertTrue("17ms at 60fps: " + scale, scale > 0.45f && scale < 0.55f);
+    }
+
+    @Test
+    public void frameScale_negativeDeltaClampsToZero() {
+        assertEquals("Clock went backwards", 0f, WaveScene.frameScale(2000L, 1990L), 0.001f);
+    }
+
+    @Test
+    public void frameScale_longGapClampsToThree() {
+        assertEquals("0.1s at 30fps", 3f, WaveScene.frameScale(1000L, 9000L), 0.001f);
+    }
+
+    @Test
+    public void fallStep_matchesOriginalAtThirtyFps() {
+        assertEquals("Original 800 at 30fps", 800, WaveScene.fallStep(1f));
+    }
+
+    @Test
+    public void fallStep_halvesAtSixtyFps() {
+        assertEquals("400 per frame at 60fps", 400, WaveScene.fallStep(0.5f));
+    }
+
+    @Test
+    public void fallFactor_thirtyFpsKeeps95Percent() {
+        assertEquals("Reference frame keeps 0.95", 0.95f, WaveScene.fallFactor(1f), 0.0001f);
+    }
+
+    @Test
+    public void fallFactor_sixtyFpsKeepsSquareRoot() {
+        assertEquals(
+                "Half a reference frame", Math.sqrt(0.95f), WaveScene.fallFactor(0.5f), 0.0001f);
+    }
+
+    @Test
+    public void releasePerSecondIsSameAcrossFrameRates() {
+        float at30 = 48000f, at60 = 48000f;
+        for (int i = 0; i < 30; i++) {
+            at30 *= WaveScene.fallFactor(1f);
+        }
+        for (int i = 0; i < 60; i++) {
+            at60 *= WaveScene.fallFactor(0.5f);
+        }
+        assertEquals("Same level after one second", at30, at60, 1f);
     }
 
     // ---- PCM data processing ----

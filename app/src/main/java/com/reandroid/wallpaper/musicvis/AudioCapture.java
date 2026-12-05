@@ -58,6 +58,8 @@ public class AudioCapture implements VisualizerArbiter.Owner {
     private CaptureThread mCaptureThread;
     private volatile boolean mRunning;
     private volatile boolean mHasData;
+    /** 最近一次采集是否为静音帧；用来把轮询降频。 */
+    private volatile boolean mLastFrameSilent;
 
     private long mLastValidCaptureTimeMs;
 
@@ -355,35 +357,45 @@ public class AudioCapture implements VisualizerArbiter.Owner {
                     Log.e(TAG, "capture IllegalStateException");
                 }
 
+                int writeIndex = mCaptureIndex;
                 if (pcmStatus == Visualizer.SUCCESS) {
-                    byte[] captured = (mCaptureIndex == 0) ? bufA : bufB;
+                    byte[] captured = (writeIndex == 0) ? bufA : bufB;
                     // FFT data has null value 0, not 0x80 — match the original
                     // Android source which selects nullValue based on capture type.
                     boolean isPcm = (mType != TYPE_FFT);
-                    if (!isAllSilence(captured, isPcm)) {
-                        mLastValidCaptureTimeMs = System.currentTimeMillis();
+                    boolean silent = isAllSilence(captured, isPcm);
+                    long now = System.currentTimeMillis();
+                    mLastFrameSilent = silent;
+                    if (!silent) {
+                        mLastValidCaptureTimeMs = now;
                         mHasData = true;
-                        // Only publish when there is real audio — keep the last
-                        // valid frame in the buffer so the scene's fade-out has
-                        // something to fade from.
-                        mReadyRawBuffer = captured;
-                        mReadyFormattedBuffer = (mCaptureIndex == 0) ? fmtA : fmtB;
-                        mCaptureIndex ^= 1;
-                    } else if ((System.currentTimeMillis() - mLastValidCaptureTimeMs)
-                            > MAX_IDLE_TIME_MS) {
+                    } else if ((now - mLastValidCaptureTimeMs) > MAX_IDLE_TIME_MS) {
                         mHasData = false;
                     }
-                    // Silent: don't publish, don't toggle — last valid data stays.
+                    if (mHasData) {
+                        // Publish silent frames as well: scenes need to see the
+                        // audio actually stop so their release can run, instead
+                        // of holding the last loud frame until the idle timeout.
+                        mReadyRawBuffer = captured;
+                        mReadyFormattedBuffer = (writeIndex == 0) ? fmtA : fmtB;
+                    }
                 }
 
                 if (mType == TYPE_BOTH && fftStatus == Visualizer.SUCCESS) {
-                    byte[] fftCaptured = (mCaptureIndex == 0) ? fftA : fftB;
+                    byte[] fftCaptured = (writeIndex == 0) ? fftA : fftB;
                     if (!isAllSilence(fftCaptured, false)) {
                         mFftHasData = true;
-                        mReadyFftRaw = fftCaptured;
-                        mReadyFftFmt = (mCaptureIndex == 0) ? fftFmtA : fftFmtB;
                     }
-                    // Silent FFT: don't publish — keep last valid frame.
+                    if (mFftHasData) {
+                        // Same as PCM: publish silent frames so the FFT side can
+                        // release toward zero instead of holding its last peak.
+                        mReadyFftRaw = fftCaptured;
+                        mReadyFftFmt = (writeIndex == 0) ? fftFmtA : fftFmtB;
+                    }
+                }
+
+                if (pcmStatus == Visualizer.SUCCESS) {
+                    mCaptureIndex ^= 1;
                 }
 
                 // 长时间收不到数据就重建一次采集实例：被同进程另一个 Visualizer
@@ -399,9 +411,9 @@ public class AudioCapture implements VisualizerArbiter.Owner {
                     rebuildVisualizer();
                 }
 
-                // Adaptive polling: fast (200 Hz) when audio is present,
-                // slow (5 Hz) during silence to save CPU.
-                long delay = mHasData ? 5 : 200;
+                // Adaptive polling: fast (200 Hz) while audio is present, slow
+                // (5 Hz) during silence to save CPU.
+                long delay = (mHasData && !mLastFrameSilent) ? 5 : 200;
                 try {
                     Thread.sleep(delay);
                 } catch (InterruptedException ignored) {

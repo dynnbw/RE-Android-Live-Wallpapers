@@ -11,6 +11,8 @@
   "musicvis_page_rotation_mode_label_beat": "ビートでジャンプ",
   "musicvis_use_triangle_strip": "クラシック版三角形ストリップメッシュを使用",
   "musicvis_fft_size": "解像度",
+  "musicvis_slow_fall": "ゆっくりした下降",
+  "musicvis_slow_fall_summary": "原作の固定ステップの代わりに、滑らかにゆっくり減衰します",
   "musicvis_recolor": "再着色",
   "musicvis_recolor_mode": "再着色モード",
   "musicvis_bg_color": "背景色",

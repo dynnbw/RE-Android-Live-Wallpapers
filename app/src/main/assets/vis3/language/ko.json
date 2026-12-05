@@ -11,6 +11,8 @@
   "musicvis_page_rotation_mode_label_beat": "비트에 따라 점프",
   "musicvis_use_triangle_strip": "클래식 버전 삼각형 스트립 메시 사용",
   "musicvis_fft_size": "해상도",
+  "musicvis_slow_fall": "느린 하강",
+  "musicvis_slow_fall_summary": "원본의 고정 감소 대신 부드럽고 느린 감쇠를 사용합니다",
   "musicvis_recolor": "다시 칠하기",
   "musicvis_recolor_mode": "다시 칠하기 모드",
   "musicvis_bg_color": "배경 색상",

@@ -23,6 +23,18 @@ public final class WaveScene extends AudioVisBase {
     private static final float FADEOUT_FACTOR = 0.95f;
     private static final int FADEIN_LENGTH = 15;
 
+    /** 原版按 30fps 写；所有按帧的速率都按这个参考帧归一。 */
+    static final float REFERENCE_FPS = 30f;
+
+    /** 原版每帧最多掉多少个分析值（30fps 一帧）。 */
+    static final int FALL_STEP = 800;
+
+    /**
+     * 「更缓慢的下落」开关打开后，每个参考帧（30fps）保留的比例。
+     * 默认关着，保持原版每帧 800 的回落。
+     */
+    static final float FALL_DECAY = 0.95f;
+
     final Mode mMode;
 
     // Wave data — GL renderer reads these arrays after update
@@ -45,6 +57,9 @@ public final class WaveScene extends AudioVisBase {
     /** 翻页旋转模式；默认原版整圈，见 {@link PageRotation}。 */
     String mRotationMode = PageRotation.MODE_LEGACY;
 
+    /** 「更缓慢的下落」开关；默认关，保持原版每帧 800 的回落。 */
+    boolean mSlowFall;
+
     private final BeatDetector mBeatDetector = new BeatDetector();
     private final BeatRotation mBeatRotation = new BeatRotation();
     /** 上一帧的低频 bin，用于算频谱通量。 */
@@ -52,6 +67,9 @@ public final class WaveScene extends AudioVisBase {
 
     /** 通量需要上一帧做基准；切换进节拍模式后的第一帧只填基准，不判节拍。 */
     private boolean mFluxPrimed;
+
+    /** 上一帧的时间戳；-1 表示还没跑过第一帧。 */
+    private long mLastUpdateMs = -1L;
 
     int fadeoutcounter = 0;
     int fadeincounter = 0;
@@ -172,6 +190,7 @@ public final class WaveScene extends AudioVisBase {
             mFluxPrimed = false;
         }
         mRotationMode = mode;
+        mSlowFall = p.getBoolean("musicvis_slow_fall", false);
     }
 
     /** 桌面每页的偏移步长，来自 {@code onOffsetsChanged} 的 xStep。 */
@@ -204,7 +223,49 @@ public final class WaveScene extends AudioVisBase {
 
     // ---- wave data update ----
 
+    /**
+     * 把相邻两帧的真实间隔换算成「参考帧数」：30fps 下 1 帧 = 1。
+     *
+     * <p>按帧写的速率都乘这个比例，保证每秒的变化量与原版 30fps 相同。
+     * 第一帧按一帧算；间隔为负或异常大时夹住，避免切后台回来一下掉光。
+     */
+    private float advanceTime(long nowMs) {
+        float scale = frameScale(mLastUpdateMs, nowMs);
+        mLastUpdateMs = nowMs;
+        return scale;
+    }
+
+    static float frameScale(long previousMs, long nowMs) {
+        if (previousMs < 0L) {
+            return 1f;
+        }
+        float dt = (nowMs - previousMs) / 1000f;
+        if (dt < 0f) {
+            dt = 0f;
+        }
+        if (dt > 0.1f) {
+            dt = 0.1f;
+        }
+        return dt * REFERENCE_FPS;
+    }
+
+    /** 这一帧保留多少：0.95 的「参考帧数」次方，60fps 下每帧约 0.975。 */
+    static float fallFactor(float frameScale) {
+        return (float) Math.pow(FALL_DECAY, frameScale);
+    }
+
+    /** 这一帧最多掉多少个分析值（30fps 参考帧下即原版的 800）。 */
+    static int fallStep(float frameScale) {
+        return Math.round(FALL_STEP * frameScale);
+    }
+
+    /** 这一帧允许落到的最低值：默认原版步进，开「更缓慢的下落」后改用 0.95 衰减。 */
+    static int releaseFloor(int oldval, float frameScale, boolean slowFall) {
+        return slowFall ? (int) (oldval * fallFactor(frameScale)) : oldval - fallStep(frameScale);
+    }
+
     void updateWaveData(long nowMs) {
+        float frameScale = advanceTime(nowMs);
         int len = 0;
         if (mAudioCapture != null) {
             if (mMode == Mode.PCM) {
@@ -259,8 +320,9 @@ public final class WaveScene extends AudioVisBase {
                 int val = val1 * val1 + val2 * val2;
                 int newval = val * (i / 16 + 1);
                 int oldval = mAnalyzer[i];
-                if (newval < oldval - 800) {
-                    newval = oldval - 800;
+                int floor = releaseFloor(oldval, frameScale, mSlowFall);
+                if (newval < floor) {
+                    newval = floor;
                 }
                 mAnalyzer[i] = newval;
             }

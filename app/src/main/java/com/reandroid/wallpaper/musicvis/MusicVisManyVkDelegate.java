@@ -508,7 +508,7 @@ public final class MusicVisManyVkDelegate extends VkPassRendererDelegate {
             }
             s.updateNeedle();
             s.updateWaveData();
-            s.updateWaveDataFFT();
+            s.updateWaveDataFFT(timeMs);
             s.applyIdleAndFade();
             s.updateLineBuffers();
             s.updateAdjustBuffer();

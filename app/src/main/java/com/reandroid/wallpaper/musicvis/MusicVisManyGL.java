@@ -166,7 +166,7 @@ public class MusicVisManyGL extends GLESScene {
         }
         s.updateNeedle();
         s.updateWaveData();
-        s.updateWaveDataFFT();
+        s.updateWaveDataFFT(timeMs);
         s.applyIdleAndFade();
         s.updateLineBuffers();
         s.updateAdjustBuffer();

@@ -11,6 +11,8 @@
   "musicvis_page_rotation_mode_label_beat": "Beat-Sprünge",
   "musicvis_use_triangle_strip": "Altes Dreiecksstreifen-Mesh verwenden",
   "musicvis_fft_size": "Auflösung",
+  "musicvis_slow_fall": "Langsameres Absinken",
+  "musicvis_slow_fall_summary": "Sanftes, langsames Abklingen statt des ursprünglichen festen Schritts",
   "musicvis_recolor": "Neu einfärben",
   "musicvis_recolor_mode": "Umfärbungsmodus",
   "musicvis_bg_color": "Hintergrundfarbe",

@@ -11,6 +11,8 @@
   "musicvis_page_rotation_mode_label_beat": "Saltos al ritmo",
   "musicvis_use_triangle_strip": "Usar malla de tiras de triángulos heredada",
   "musicvis_fft_size": "Resolución",
+  "musicvis_slow_fall": "Caída más lenta",
+  "musicvis_slow_fall_summary": "Usa una caída suave y lenta en lugar del paso fijo original",
   "musicvis_recolor": "Recolorear",
   "musicvis_recolor_mode": "Modo de recoloreo",
   "musicvis_bg_color": "Color de fondo",
